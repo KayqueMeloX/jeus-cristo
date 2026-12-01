@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { VslPlayer } from "./VslPlayer";
 import { rememberPurchase } from "@/lib/upsell-flow";
+import { firePurchasePixel } from "@/lib/purchase-pixel";
 
 export interface UpsellShellProps {
   eyebrow: string;
@@ -20,6 +21,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
   const [orderItem, setOrderItem] = useState("");
   useEffect(() => {
     rememberPurchase(window.location.search);
+    try { firePurchasePixel(window.location.search, localStorage, (window as unknown as { fbq?: unknown }).fbq); } catch { /* pixel blocked */ }
     setOrderItem(new URLSearchParams(window.location.search).get("amt") ?? "");
   }, []);
 

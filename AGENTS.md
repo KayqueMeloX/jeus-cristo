@@ -39,3 +39,6 @@ use the editor.
 - Mundpay postbacks: enforce `?token=` only when `MUNDPAY_WEBHOOK_SECRET` is set (Mundpay has no signing field); otherwise rely on strict payload validation. Paid orders are also sent to UTMify from the webhook as a backup to Mundpay's native integration, reusing the Mundpay order id so UTMify merges instead of duplicating.
 - Read Meta CAPI credentials from server secrets during dispatch, including the managed Meta connection, so no private token is embedded in the client-reachable module.
 - Mundpay products are identified by name before price, because several products share $47; each paid order emails every product it contains (order bumps included).
+
+## Meta Purchase (browser)
+- Upsell pages fire Pixel Purchase once per order via `src/lib/purchase-pixel.ts`, using the order id as eventID so Meta merges it with the webhook CAPI event.
