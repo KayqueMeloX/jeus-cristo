@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sendMetaConversionEvent } from "@/lib/meta-capi";
 import { pdfFileFor } from "@/lib/prayer-tiers";
 import { UPSELL_NAMES, UPSELL_PDFS } from "@/lib/whop-webhook";
-import { parseMundpaySale, productsForSale } from "@/lib/mundpay";
+import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
 
@@ -28,11 +28,10 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         }
         const sale = parseMundpaySale(validated.data);
 
-        const products = productsForSale(sale.offers);
-        if (sale.status !== "paid" || products.length === 0 || !sale.email) {
-          if (sale.status === "paid") console.error("[mundpay] paid order with no recognised product", sale.orderId);
-          return OK();
-        }
+        if (!isPaidStatus(sale.status) || !sale.email) return OK();
+        // A paid order is never dropped: unrecognised products still reach Meta and UTMify.
+        const products = productsForPaidSale(sale);
+        if (products.length === 0) console.error("[mundpay] paid order with no recognised product", sale.orderId);
 
         await sendMetaConversionEvent({ eventName: "Purchase", eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`, userData: { email: sale.email }, customData: { value: sale.amount, currency: sale.currency } });
 
@@ -40,11 +39,13 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const utmifyToken = process.env["UTMIFY_API_TOKEN"];
         if (utmifyToken) {
           try {
-            const first = products[0]!;
+            const first = products[0];
             const order = buildUtmifyOrder({
               orderId: sale.orderId, email: sale.email, name: sale.name, amount: sale.amount,
-              prayerCount: first.kind === "tier" ? first.count : 0,
-              productName: products.map((p) => p.kind === "tier" ? `Seed of Faith — ${p.count} Sacred Prayers` : UPSELL_NAMES[p.key]).join(" + "),
+              prayerCount: first?.kind === "tier" ? first.count : 0,
+              productName: products.length
+                ? products.map((p) => p.kind === "tier" ? `Seed of Faith — ${p.count} Sacred Prayers` : UPSELL_NAMES[p.key]).join(" + ")
+                : sale.offers[0]?.name || "Seed of Faith",
               platform: "Mundpay", approvedAt: new Date(), tracking: sale.tracking,
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
 
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
-        if (!lovableKey || !brevoKey) return OK();
+        if (!lovableKey || !brevoKey || products.length === 0) return OK();
         const items = products.map((product) => ({
           title: product.kind === "tier" ? `Your ${product.count} Sacred Prayers` : UPSELL_NAMES[product.key],
           pdf: product.kind === "tier" ? pdfFileFor(product.count) : UPSELL_PDFS[product.key],

@@ -38,3 +38,20 @@ describe("mundpay product names", () => {
     expect(items).toEqual([{ kind: "tier", count: 60 }, { kind: "upsell", key: "protection" }]);
   });
 });
+
+describe("paid order safety net", () => {
+  it("accepts every paid status variant", async () => {
+    const { isPaidStatus } = await import("./mundpay");
+    for (const s of ["paid", "approved", "completed", "authorized", "succeeded"]) expect(isPaidStatus(s)).toBe(true);
+    for (const s of ["refunded", "chargeback", "pending"]) expect(isPaidStatus(s)).toBe(false);
+  });
+  it("reads $77 whether sent as 77 or 7700", async () => {
+    const { toUsd } = await import("./mundpay");
+    expect(toUsd(77)).toBe(77);
+    expect(toUsd("7700")).toBe(77);
+  });
+  it("falls back to the order total when no offer is recognised", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount: 77 })).toEqual([{ kind: "tier", count: 60 }]);
+  });
+});

@@ -9,7 +9,24 @@ export interface MundpaySale {
   amount: number; currency: string; offers: MundpayOffer[]; tracking: Record<string, string>;
 }
 
-/** Normalises the Mundpay sales webhook JSON (amounts arrive in cents). */
+/**
+ * Converts a Mundpay amount to US dollars. Mundpay documents cents, but a value
+ * below 1000 cannot be cents for this catalog (cheapest offer is 2700 cents), so it is
+ * read as dollars; this keeps "77" and "7700" both as $77.
+ */
+export function toUsd(raw: unknown): number {
+  const n = Number(raw ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return n < 1000 ? n : n / 100;
+}
+
+/** Every status Mundpay (or its variants) uses for a successfully paid order. */
+const PAID_STATUSES = new Set(["paid", "approved", "completed", "complete", "authorized", "succeeded", "success", "confirmed"]);
+export function isPaidStatus(status: string): boolean {
+  return PAID_STATUSES.has(status.trim().toLowerCase());
+}
+
+/** Normalises the Mundpay sales webhook JSON. */
 export function parseMundpaySale(body: unknown): MundpaySale {
   const b = (body ?? {}) as Record<string, unknown>;
   const data = (b["data"] && typeof b["data"] === "object" ? b["data"] : b) as Record<string, unknown>;
@@ -17,14 +34,13 @@ export function parseMundpaySale(body: unknown): MundpaySale {
   const trackingRaw = (data["tracking"] || {}) as Record<string, unknown>;
   const tracking: Record<string, string> = {};
   for (const [k, v] of Object.entries(trackingRaw)) if (typeof v === "string" && v) tracking[k] = v;
-  const cents = Number(data["amount"] ?? 0);
   return {
     orderId: String(data["id"] ?? ""),
-    status: String(data["status"] || data["event_type"] || b["event"] || "").replace(/^order\./, ""),
+    status: String(data["status"] || data["event_type"] || b["event"] || "").replace(/^order\./, "").trim().toLowerCase(),
     email: String(customer["email"] ?? "").trim().toLowerCase(),
     name: String(customer["name"] ?? "").trim() || "Blessed Friend",
     phone: String(customer["phone"] ?? ""),
-    amount: Number.isFinite(cents) ? cents / 100 : 0,
+    amount: toUsd(data["amount"]),
     currency: String(data["currency"] ?? "USD").toUpperCase(),
     offers: Array.isArray(data["offers"]) ? (data["offers"] as MundpayOffer[]) : [],
     tracking,
@@ -36,7 +52,7 @@ export function parseMundpaySale(body: unknown): MundpaySale {
  * the $47 activation downsell and the $47 Holy Seals share a price.
  */
 export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
-  const usd = Math.round(Number(offer.price ?? 0) / 100);
+  const usd = Math.round(toUsd(offer.price));
   const name = (offer.name ?? "").toLowerCase();
   if (name.includes("seal") || name.includes("protection")) return { kind: "upsell", key: "protection" };
   if (name.includes("activation")) {
@@ -65,4 +81,15 @@ export function productsForSale(offers: MundpayOffer[]): MundpayProduct[] {
     if (!seen.has(key)) { seen.add(key); out.push(p); }
   }
   return out;
+}
+
+/**
+ * Products for a paid sale, never empty when the total matches a known price:
+ * when no offer is recognised, the order total picks the tier so the sale is not dropped.
+ */
+export function productsForPaidSale(sale: Pick<MundpaySale, "offers" | "amount">): MundpayProduct[] {
+  const found = productsForSale(sale.offers);
+  if (found.length > 0) return found;
+  const byTotal = productForOffer({ price: Math.round(sale.amount * 100) });
+  return byTotal ? [byTotal] : [];
 }
