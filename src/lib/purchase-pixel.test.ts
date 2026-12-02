@@ -17,4 +17,10 @@ describe("purchase pixel", () => {
     expect(fbq).toHaveBeenCalledTimes(1);
     expect(fbq).toHaveBeenCalledWith("track", "Purchase", expect.objectContaining({ value: 47 }), { eventID: "x1" });
   });
+  it("fires from an order id alone, using the chosen seed as value", () => {
+    expect(purchasePayloadFromSearch("?order_id=o9", "77")).toEqual({ eventId: "o9", value: 77, currency: "USD" });
+  });
+  it("still ignores a page with no paid flag and no order id", () => {
+    expect(purchasePayloadFromSearch("?utm_source=fb", "77")).toBeNull();
+  });
 });

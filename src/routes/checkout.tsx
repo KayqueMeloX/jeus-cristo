@@ -72,7 +72,7 @@ function CheckoutSlug() {
         }
       };
 
-      const timer = setTimeout(doRedirect, 900);
+      const timer = setTimeout(doRedirect, 400);
       return () => clearTimeout(timer);
     }
     return undefined;

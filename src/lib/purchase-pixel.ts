@@ -10,12 +10,14 @@ export interface PurchasePixelPayload {
 }
 
 /** Builds the payload from the thank-you URL, or null when this is not a confirmed purchase. */
-export function purchasePayloadFromSearch(search: string): PurchasePixelPayload | null {
+export function purchasePayloadFromSearch(search: string, fallbackValue?: string | null): PurchasePixelPayload | null {
   const p = new URLSearchParams(search);
-  if (p.get("paid") !== "true") return null;
-  const value = Number(p.get("amt") ?? "");
-  if (!Number.isFinite(value) || value <= 0) return null;
   const orderId = ORDER_ID_PARAMS.map((k) => p.get(k)).find((v): v is string => !!v);
+  // A redirect carrying an order id is a confirmed purchase even without paid=true.
+  if (p.get("paid") !== "true" && !orderId) return null;
+  // Amount from the URL, else the seed the buyer chose on /offer.
+  const value = Number(p.get("amt") ?? p.get("value") ?? fallbackValue ?? "");
+  if (!Number.isFinite(value) || value <= 0) return null;
   // Without an order id, a stable per-amount id still blocks refresh duplicates on this device.
   const eventId = orderId ?? `web-${value}-${p.get("email") ?? "anon"}`;
   return { eventId, value, currency: (p.get("currency") ?? "USD").toUpperCase() };
@@ -23,7 +25,9 @@ export function purchasePayloadFromSearch(search: string): PurchasePixelPayload 
 
 /** Fires Purchase once per eventId on this device; returns true when it fired. */
 export function firePurchasePixel(search: string, storage: Pick<Storage, "getItem" | "setItem">, fbq: unknown): boolean {
-  const payload = purchasePayloadFromSearch(search);
+  let fallback: string | null = null;
+  try { fallback = storage.getItem("faith_selected_seed"); } catch { fallback = null; }
+  const payload = purchasePayloadFromSearch(search, fallback);
   if (!payload || typeof fbq !== "function") return false;
   let fired: string[] = [];
   try { fired = JSON.parse(storage.getItem(FIRED_KEY) ?? "[]") as string[]; } catch { fired = []; }

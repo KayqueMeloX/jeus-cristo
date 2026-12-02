@@ -266,11 +266,6 @@ if(/(^|\.)planfaith\.com$/i.test(h)||/(^|\.)mymichaelguide\.com$/i.test(h)||/(^|
       var v = pfVid();
       if (v) {
         parts.push('sck=pf_' + v);
-        try {
-          navigator.sendBeacon('https://app.planfaith.com/api/visit', JSON.stringify({
-            v: v, fbc: pfCookie('_fbc'), fbp: pfCookie('_fbp'), fbclid: saved.fbclid || null,
-            url: location.origin + location.pathname }));
-        } catch (e) {}
       }
     }
     if (!parts.length) return url;
@@ -719,6 +714,7 @@ function startLoading(){
   }, 160);
 }
 function gotoOffer(){
+  try{ if(typeof fbq==='function' && !window.__leadFired){ window.__leadFired=true; fbq('track','Lead',{content_name:'faith_quiz_complete'},{eventID:'lead_'+Date.now()}); } }catch(e){}
   try{ sessionStorage.setItem('planfaith_offer', JSON.stringify({ fromQuiz:true, name:userName })); }catch(e){}
   var searchStr = window.location.search;
   try {
