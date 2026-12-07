@@ -2,6 +2,7 @@ import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
+import { rememberCheckoutReturn } from "@/lib/back-redirect";
 
 const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
 
@@ -11,7 +12,12 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutSlug,
   head: () => ({
     meta: [
-      { title: "Secure Checkout" },
+      { title: "Seed of Faith — Secure Mundpay Checkout" },
+      { name: "description", content: "Continue to the secure Mundpay checkout for your Seed of Faith guide." },
+      { property: "og:title", content: "Seed of Faith — Secure Checkout" },
+      { property: "og:description", content: "Secure payment for your digital Seed of Faith prayer guide." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "referrer", content: "no-referrer" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
@@ -59,6 +65,7 @@ function CheckoutSlug() {
 
       // Direct navigation to Stripe (escapes all iframes, no-referrer strips origin)
       const doRedirect = () => {
+        try { rememberCheckoutReturn(window.sessionStorage, seed.trim(), search); } catch { /* Do not block checkout. */ }
         try {
           if (window.top && window.top !== window) {
             window.top.location.href = finalUrl;
@@ -89,6 +96,11 @@ function CheckoutSlug() {
         <p className="text-sm text-gray-400 mb-6">Please wait while we connect you to our encrypted payment gateway...</p>
         <a
           href={targetUrl}
+          onClick={() => {
+            const params = new URLSearchParams(window.location.search);
+            const tier = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+            try { rememberCheckoutReturn(window.sessionStorage, tier.trim(), window.location.search); } catch { /* Keep manual checkout usable. */ }
+          }}
           target="_top"
           className="checkout-btn go-to-checkout inline-block w-full bg-[#f3c34e] hover:bg-[#e0a91d] text-[#121008] font-bold text-base py-3 px-5 rounded-xl shadow-lg transition-colors"
         >

@@ -1,12 +1,18 @@
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { installOfferBackRedirect } from "@/lib/back-redirect";
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
   head: () => ({
     meta: [
       { title: "Your Divine Manifestation Script — Plan Faith" },
+      { name: "description", content: "Choose your Seed of Faith digital prayer guide, with instant delivery and a 30-day money-back guarantee." },
+      { property: "og:title", content: "Seed of Faith — Choose Your Prayer Guide" },
+      { property: "og:description", content: "Digital prayer guides for your daily devotional journey, delivered after payment approval." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),
@@ -33,6 +39,7 @@ const SEEDS = [
 ];
 
 export function OfferPage() {
+  useEffect(() => installOfferBackRedirect(window), []);
   const [userName, setUserName] = useState("");
   const [todayDate, setTodayDate] = useState("");
   const [isMuted, setIsMuted] = useState(true);

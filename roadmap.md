@@ -1,3 +1,7 @@
+# Back redirect recovery
+- [x] Add one-time offer exit and checkout-return recovery with attribution preserved.
+- [x] Test the starter checkout and verify Back remains usable on desktop and mobile (external checkout simulated; no real payment submitted).
+
 # Quiz reference matching
 - [x] Match the quiz entrance, name field, spacing, and reward wording to the reference.
 - [x] Verify the complete quiz and offer handoff on desktop and mobile.

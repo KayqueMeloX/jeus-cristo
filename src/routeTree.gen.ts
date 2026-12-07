@@ -24,6 +24,7 @@ import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as OrderCompleteRouteImport } from './routes/order-complete'
 import { Route as PayRouteImport } from './routes/pay'
+import { Route as PaymentHelpRouteImport } from './routes/payment-help'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RefundRouteImport } from './routes/refund'
@@ -109,6 +110,11 @@ const PayRoute = PayRouteImport.update({
   path: '/pay',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentHelpRoute = PaymentHelpRouteImport.update({
+  id: '/payment-help',
+  path: '/payment-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/order-complete'
     | '/pay'
+    | '/payment-help'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/order-complete'
     | '/pay'
+    | '/payment-help'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/offer'
     | '/order-complete'
     | '/pay'
+    | '/payment-help'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   OfferRoute: typeof OfferRoute
   OrderCompleteRoute: typeof OrderCompleteRoute
   PayRoute: typeof PayRoute
+  PaymentHelpRoute: typeof PaymentHelpRoute
   PrivacyRoute: typeof PrivacyRoute
   QuizRoute: typeof QuizRoute
   RefundRoute: typeof RefundRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment-help': {
+      id: '/payment-help'
+      path: '/payment-help'
+      fullPath: '/payment-help'
+      preLoaderRoute: typeof PaymentHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -531,6 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferRoute: OfferRoute,
   OrderCompleteRoute: OrderCompleteRoute,
   PayRoute: PayRoute,
+  PaymentHelpRoute: PaymentHelpRoute,
   PrivacyRoute: PrivacyRoute,
   QuizRoute: QuizRoute,
   RefundRoute: RefundRoute,

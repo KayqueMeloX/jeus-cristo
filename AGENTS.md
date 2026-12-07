@@ -43,3 +43,6 @@ use the editor.
 
 ## Meta Purchase (browser)
 - Upsell pages fire Pixel Purchase once per order via `src/lib/purchase-pixel.ts`, using the order id as eventID so Meta merges it with the webhook CAPI event.
+
+## Back navigation recovery
+- Keep front-offer recovery in the browser-only back-redirect helper, once per tab with fail-open storage and no upsell interception; checkout returns and BFCache must preserve attribution without marking a purchase.

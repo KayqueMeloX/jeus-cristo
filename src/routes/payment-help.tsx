@@ -1,0 +1,59 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowRight, BookOpen, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { claimRecovery, recoveryCheckoutUrl } from "@/lib/back-redirect";
+
+export const Route = createFileRoute("/payment-help")({
+  component: PaymentHelp,
+  head: () => ({ meta: [
+    { title: "Seed of Faith — Payment Help & $27 Starter Plan" },
+    { name: "description", content: "Find payment support or choose the Seed of Faith starter guide with 20 sacred prayers for a one-time payment of $27." },
+    { property: "og:title", content: "Seed of Faith — Payment Help & Starter Plan" },
+    { property: "og:description", content: "Payment support and the 20-prayer starter guide for $27, with a 30-day money-back guarantee." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
+});
+
+function PaymentHelp() {
+  const [checkout, setCheckout] = useState(recoveryCheckoutUrl(""));
+  useEffect(() => {
+    setCheckout(recoveryCheckoutUrl(window.location.search));
+    try { claimRecovery(window.sessionStorage); } catch { /* Storage may be blocked. */ }
+  }, []);
+  return (
+    <div className="theme-sanctuary min-h-screen bg-background font-serif text-foreground">
+      <main className="mx-auto max-w-2xl px-5 py-10 sm:py-16">
+        <p className="mb-4 text-center text-sm text-muted-foreground">My Faith Sanctuary</p>
+        <h1 className="text-center text-3xl font-bold sm:text-4xl">Seed of Faith</h1>
+        <p className="mx-auto mt-4 max-w-lg text-center text-lg text-muted-foreground">A smaller first step for your daily prayer journey.</p>
+        <img src="/seed-of-faith-27.jpg" alt="Seed of Faith starter guide" width={320} height={320} className="mx-auto my-7 aspect-square w-full max-w-64 rounded-lg object-cover" />
+        <h2 className="text-center text-2xl font-bold">20 Sacred Prayers — $27</h2>
+        <p className="mt-2 text-center text-muted-foreground">One-time payment · Digital PDF guide · No subscription</p>
+        <ul className="mx-auto my-6 max-w-sm space-y-3 text-sm">
+          <li className="flex items-center gap-3"><BookOpen className="h-5 w-5 shrink-0 text-primary" />20 prayers for your daily devotional practice</li>
+          <li className="flex items-center gap-3"><ArrowRight className="h-5 w-5 shrink-0 text-primary" />Download link delivered after payment approval</li>
+          <li className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />30-day money-back guarantee</li>
+        </ul>
+        <Button asChild className="h-auto min-h-12 w-full whitespace-normal px-4 py-4 text-base">
+          <a href={checkout}>Choose the $27 starter plan <ArrowRight /></a>
+        </Button>
+        <section className="mt-9 border-t border-border pt-6">
+          <h2 className="text-xl font-bold">Having trouble paying?</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">If your payment was declined, check the message from your bank. Confirm any verification request in your banking app, or contact your bank before trying again. Another card may be an option. A lower price does not guarantee approval.</p>
+          <p className="mt-3 text-sm text-muted-foreground">If you see a pending charge, contact support before making another payment.</p>
+          <Button variant="link" asChild className="mt-3 h-auto px-0"><a href="/support">Contact support</a></Button>
+        </section>
+        <Button variant="ghost" className="mt-5 h-auto w-full whitespace-normal" onClick={() => {
+          if (window.history.length > 1) window.history.back();
+          else window.location.replace("/quiz");
+        }}>No thanks, continue back</Button>
+        <footer className="mt-8 flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
+          <a href="/refund" className="underline">Refund policy</a><a href="/terms" className="underline">Terms</a><a href="/privacy" className="underline">Privacy</a>
+        </footer>
+      </main>
+    </div>
+  );
+}
