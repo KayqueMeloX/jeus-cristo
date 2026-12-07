@@ -27,18 +27,31 @@ export const OFFER_KITS: readonly OfferKit[] = [
   { amt: "100", price: "$100", name: "Complete Kingdom Kit", prayers: 80, rhythm: "Nearly three months of daily prayer", mundpayName: "Seed of Faith — Complete Kingdom Kit (80 Sacred Prayers + Bonus)", img: "/seed-of-faith-100.jpg", fallback: "/seed-of-faith-100.jpg" },
 ];
 
-/** Free bonus delivered with every kit. */
-export const KIT_BONUS = {
-  title: "Faith Daily Sanctuary",
-  summary: "30 morning devotionals, SOS prayers and an answered-prayer journal",
-  pdf: "Faith-Daily-Sanctuary-Devotional.pdf",
-} as const;
+export interface KitBonus { title: string; summary: string; pdf: string }
 
-/** Included in every kit besides the prayers and the bonus. */
+/** Free bonus guides (PDF) emailed with every kit. Each file must exist in /media/ebooks. */
+export const KIT_BONUSES: readonly KitBonus[] = [
+  { title: "Midnight Peace Prayers", summary: "14 night prayers for anxious and sleepless nights", pdf: "Midnight-Peace-Prayers.pdf" },
+  { title: "21-Day Provision Declarations", summary: "A daily verse, declaration and small step about provision", pdf: "21-Day-Provision-Declarations.pdf" },
+  { title: "Faith Daily Sanctuary", summary: "30 morning devotionals, SOS prayers and an answered-prayer journal", pdf: "Faith-Daily-Sanctuary-Devotional.pdf" },
+];
+
+export interface AppFeature { title: string; summary: string }
+
+/** What the members web app already unlocks for every buyer; names match the app's own screens. */
+export const APP_FEATURES: readonly AppFeature[] = [
+  { title: "21-Day Activation Journey", summary: "A guided step for each day" },
+  { title: "Midnight War Room", summary: "Prayers and calming audio for fear and sleepless nights" },
+  { title: "5-Minute Morning Sacred Ritual", summary: "Timer, decree and breathwork to start the day" },
+  { title: "Guided Prayer Audios", summary: "Listen and pray along on your phone" },
+  { title: "Daily Archangel Word", summary: "A new word and blessing to draw each day" },
+  { title: "Certificate of Divine Covenant", summary: "A keepsake with your name" },
+];
+
+/** Practical facts shown on every kit. */
 export const KIT_INCLUDES: readonly string[] = [
   "Prayers for 12 areas of life: protection, family, finances, healing, debt, guidance and more",
-  "Members web app with prayer audios — no login or password",
-  "Sent to your email right after payment · read on phone, tablet or computer",
+  "Sent to your email right after payment · no login or password",
 ];
 
 export function kitFor(amt: string | null | undefined): OfferKit | undefined {

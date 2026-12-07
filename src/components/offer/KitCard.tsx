@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
-import { BookOpen, Check, Gift } from "lucide-react";
-import { KIT_BONUS, KIT_INCLUDES, type OfferKit } from "@/lib/offer-kits";
+import { BookOpen, Check, Gift, Smartphone } from "lucide-react";
+import { APP_FEATURES, KIT_BONUSES, KIT_INCLUDES, type OfferKit } from "@/lib/offer-kits";
 
 export interface KitCardProps {
   kit: OfferKit;
@@ -53,10 +53,17 @@ export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
         ))}
       </ul>
 
-      <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-xl border border-primary bg-primary/10 p-3 text-[15px] leading-snug">
-        <Gift aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-        <span><b className="text-primary">Free bonus: {KIT_BONUS.title}</b> — {KIT_BONUS.summary}.</span>
-      </p>
+      <div className="space-y-2.5 rounded-xl border border-primary bg-primary/10 p-3 text-[15px] leading-snug">
+        <p className="text-center text-sm font-bold uppercase tracking-wide text-primary">Also included — free</p>
+        <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+          <Gift aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <span><b>{KIT_BONUSES.length} bonus guides:</b> {KIT_BONUSES.map((b) => b.title).join(" · ")}</span>
+        </p>
+        <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+          <Smartphone aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <span><b>Members app:</b> {APP_FEATURES.map((f) => f.title).join(" · ")}</span>
+        </p>
+      </div>
 
       <a
         href={href}

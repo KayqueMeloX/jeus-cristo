@@ -1,5 +1,6 @@
 # Offer kits
 - [x] Present each tier as a complete kit with a free devotional bonus, delivered by email and on the confirmation page.
+- [x] Add the two new bonus guides and highlight what the members app includes on every kit, with delivery and tests.
 - [ ] Rename the four products in Mundpay with the supplied kit names — waiting on the user (no Mundpay access from here).
 
 # Back redirect recovery

@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, CircleAlert, Gift, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, CircleAlert, Gift, ShieldCheck, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { claimRecovery, recoveryCheckoutUrl } from "@/lib/back-redirect";
-import { KIT_BONUS } from "@/lib/offer-kits";
+import { APP_FEATURES, KIT_BONUSES } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/payment-help")({
   component: PaymentHelp,
@@ -41,7 +41,8 @@ function PaymentHelp() {
         <p className="mt-2 text-center text-muted-foreground">One-time payment · Digital PDF guide + members app · No subscription</p>
         <ul className="mx-auto my-6 max-w-sm space-y-3 text-sm">
           <li className="flex items-center gap-3"><BookOpen className="h-5 w-5 shrink-0 text-primary" />40 prayers for your daily devotional practice</li>
-          <li className="flex items-center gap-3"><Gift className="h-5 w-5 shrink-0 text-primary" />Free bonus: {KIT_BONUS.title} — {KIT_BONUS.summary}</li>
+          <li className="flex items-center gap-3"><Gift className="h-5 w-5 shrink-0 text-primary" />{KIT_BONUSES.length} free bonus guides: {KIT_BONUSES.map((b) => b.title).join(", ")}</li>
+          <li className="flex items-center gap-3"><Smartphone className="h-5 w-5 shrink-0 text-primary" />Members app: {APP_FEATURES.slice(0, 4).map((f) => f.title).join(", ")} and more</li>
           <li className="flex items-center gap-3"><ArrowRight className="h-5 w-5 shrink-0 text-primary" />Download link delivered after payment approval</li>
           <li className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />30-day money-back guarantee</li>
         </ul>

@@ -4,16 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { installOfferBackRedirect } from "@/lib/back-redirect";
 
 import { KitCard } from "@/components/offer/KitCard";
-import { KIT_BONUS, OFFER_KITS } from "@/lib/offer-kits";
+import { BonusStack } from "@/components/offer/BonusStack";
+import { OFFER_KITS } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
   head: () => ({
     meta: [
       { title: "Your Divine Manifestation Script — Plan Faith" },
-      { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, members app and a free devotional bonus, with a 30-day guarantee." },
+      { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee." },
       { property: "og:title", content: "Seed of Faith — Choose Your Prayer Kit" },
-      { property: "og:description", content: "Sacred Prayers guide, members app and a free devotional bonus, delivered after payment approval." },
+      { property: "og:description", content: "Sacred Prayers guide, 3 free bonus guides and the members app, delivered after payment approval." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
@@ -249,12 +250,7 @@ export function OfferPage() {
 
           {/* What you receive */}
           <div id="cleanInfo" className="my-8">
-            <p className="mx-auto max-w-[640px] text-lg leading-relaxed sm:text-xl">
-              More than a list of prayers: every Seed of Faith is a complete{" "}
-              <b className="text-[#f3c34e]">daily prayer kit</b> — your Sacred Prayers guide for 12
-              areas of life, the members web app with prayer audios, and the{" "}
-              <b className="text-[#f3c34e]">{KIT_BONUS.title}</b> devotional as a free bonus.
-            </p>
+            <BonusStack />
 
             <div className="my-5 flex flex-wrap justify-center gap-3">
               <div className="rounded-[12px] border-2 border-[#f3c34e] bg-[#16120a]/70 px-4 py-3 text-sm font-bold sm:text-base">

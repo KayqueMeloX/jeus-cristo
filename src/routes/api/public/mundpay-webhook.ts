@@ -57,7 +57,8 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const brevoKey = process.env["BREVO_API_KEY"];
         if (!lovableKey || !brevoKey || products.length === 0) return OK();
         const items = deliveryFilesFor(products);
-        const title = items.map((i) => i.title).join(" + ");
+        // The subject names what was bought; free bonuses appear as download buttons only.
+        const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
         const buttons = items.map((i) => `<p><a href="${SITE}/media/ebooks/${i.pdf}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
           method: "POST",

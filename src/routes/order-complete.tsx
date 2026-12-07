@@ -39,11 +39,11 @@ function OrderComplete() {
           <a href={pdfUrl} download className="block rounded-xl bg-primary px-5 py-4 text-center font-bold text-primary-foreground">
             Download my PDF guide
           </a>
-          {d.bonus && (
-            <a href={`/media/ebooks/${d.bonus.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
-              Download my free bonus: {d.bonus.title}
+          {d.bonuses?.map((b) => (
+            <a key={b.pdf} href={`/media/ebooks/${b.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+              Download my free bonus: {b.title}
             </a>
-          )}
+          ))}
           <a href="/faith-app?paid=true" className="block rounded-xl border border-primary px-5 py-3 text-center font-semibold text-primary">
             Open the web devotional app
           </a>
