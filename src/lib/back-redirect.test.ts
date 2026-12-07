@@ -18,8 +18,8 @@ describe("back redirect safeguards", () => {
     const url = recoveryUrl("?utm_content=creative%7C123&fbclid=click1&sck=ad123&paid=true&order_id=abc&email=private");
     expect(url).toBe("/payment-help?utm_content=creative%7C123&fbclid=click1&sck=ad123");
   });
-  it("uses the existing $27 tier instead of the original $100 or upsell", () => {
-    expect(recoveryCheckoutUrl("?seed=100&plan=activation&utm_campaign=Christmas")).toBe("/checkout?utm_campaign=Christmas&seed=27");
+  it("uses the existing $47 tier instead of the original $100 or upsell", () => {
+    expect(recoveryCheckoutUrl("?seed=100&plan=activation&utm_campaign=Christmas")).toBe("/checkout?utm_campaign=Christmas&seed=47");
   });
   it("remembers a front checkout return and clears it on recovery", () => {
     const storage = memoryStorage();

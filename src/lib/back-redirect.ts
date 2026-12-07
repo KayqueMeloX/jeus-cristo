@@ -20,7 +20,7 @@ export function recoveryUrl(search: string): string {
 
 export function recoveryCheckoutUrl(search: string): string {
   const params = attributionParams(search);
-  params.set("seed", "27");
+  params.set("seed", "47");
   return `/checkout?${params.toString()}`;
 }
 

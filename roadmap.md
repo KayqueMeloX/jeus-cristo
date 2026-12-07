@@ -1,4 +1,5 @@
 # Back redirect recovery
+- [x] Highlight possible bank decline or purchase hesitation and switch recovery to the existing $47 prayer tier.
 - [x] Add one-time offer exit and checkout-return recovery with attribution preserved.
 - [x] Test the starter checkout and verify Back remains usable on desktop and mobile (external checkout simulated; no real payment submitted).
 
