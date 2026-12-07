@@ -3,14 +3,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { installOfferBackRedirect } from "@/lib/back-redirect";
 
+import { KitCard } from "@/components/offer/KitCard";
+import { KIT_BONUS, OFFER_KITS } from "@/lib/offer-kits";
+
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
   head: () => ({
     meta: [
       { title: "Your Divine Manifestation Script — Plan Faith" },
-      { name: "description", content: "Choose your Seed of Faith digital prayer guide, with instant delivery and a 30-day money-back guarantee." },
-      { property: "og:title", content: "Seed of Faith — Choose Your Prayer Guide" },
-      { property: "og:description", content: "Digital prayer guides for your daily devotional journey, delivered after payment approval." },
+      { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, members app and a free devotional bonus, with a 30-day guarantee." },
+      { property: "og:title", content: "Seed of Faith — Choose Your Prayer Kit" },
+      { property: "og:description", content: "Sacred Prayers guide, members app and a free devotional bonus, delivered after payment approval." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
@@ -30,13 +33,6 @@ const WINNERS = [
 ];
 
 const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
-
-const SEEDS = [
-  { amt: "27", label: "$27", img: "/seed-of-faith-27.jpg", fallback: "/seed-of-fath-27.jpg" },
-  { amt: "47", label: "$47", img: "/seed-of-faith47.jpg", fallback: "/seed-of-faith47.jpg" },
-  { amt: "77", label: "$77", img: "/seed-of-fath-77.jpg", fallback: "/seed-of-fath-77.jpg" },
-  { amt: "100", label: "$100", img: "/seed-of-faith-100.jpg", fallback: "/seed-of-faith-100.jpg" },
-];
 
 export function OfferPage() {
   useEffect(() => installOfferBackRedirect(window), []);
@@ -254,10 +250,10 @@ export function OfferPage() {
           {/* What you receive */}
           <div id="cleanInfo" className="my-8">
             <p className="mx-auto max-w-[640px] text-lg leading-relaxed sm:text-xl">
-              What you receive: a personalized digital inspirational Script and the complete{" "}
-              <b className="text-[#f3c34e]">Faith &amp; Abundance Blueprint</b> — a 200+ page
-              biblical guide of prayers, scriptures, and daily declarations for every area of your
-              life.
+              More than a list of prayers: every Seed of Faith is a complete{" "}
+              <b className="text-[#f3c34e]">daily prayer kit</b> — your Sacred Prayers guide for 12
+              areas of life, the members web app with prayer audios, and the{" "}
+              <b className="text-[#f3c34e]">{KIT_BONUS.title}</b> devotional as a free bonus.
             </p>
 
             <div className="my-5 flex flex-wrap justify-center gap-3">
@@ -288,39 +284,14 @@ export function OfferPage() {
 
           {/* 4 Seeds Section (Images + Checkout Buttons) */}
           <div id="seeds" className="mx-auto flex max-w-[600px] flex-col gap-8">
-            {SEEDS.map((s) => (
-              <div key={s.amt} className="mx-auto flex w-full max-w-[420px] flex-col gap-3">
-                {/* Seed Card (Image) */}
-                <a
-                  href={getCheckoutUrl(s.amt)}
-                  onClick={(e) => handleCheckoutClick(s.amt, e)}
-                  data-checkout-url={checkoutLink(s.amt)}
-                  className="checkout-btn go-to-checkout block w-full cursor-pointer overflow-hidden rounded-[16px] border-[3px] border-[#f3c34e] shadow-none transition-transform hover:brightness-105 active:scale-[0.98]"
-                >
-                  <img
-                    src={s.img}
-                    alt={`Seed of Faith ${s.label}`}
-                    loading="lazy"
-                    onError={(e) => {
-                      if (s.fallback && e.currentTarget.src !== s.fallback) {
-                        e.currentTarget.src = s.fallback;
-                      }
-                    }}
-                    className="aspect-square w-full object-cover"
-                  />
-                </a>
-
-                {/* Seed CTA Button */}
-                <a
-                  href={getCheckoutUrl(s.amt)}
-                  onClick={(e) => handleCheckoutClick(s.amt, e)}
-                  data-checkout-url={checkoutLink(s.amt)}
-                  className="checkout-btn go-to-checkout block w-full cursor-pointer rounded-[16px] bg-gradient-to-b from-[#f7d873] to-[#e0a91d] py-4 px-3 text-center text-xl font-bold text-[#1a1206] shadow-[0_6px_0_#b8911f] transition-transform active:translate-y-[2px] active:shadow-[0_2px_0_#b8911f] sm:text-2xl"
-                  style={{ textDecoration: "none" }}
-                >
-                  This is the life I choose — {s.label}
-                </a>
-              </div>
+            {OFFER_KITS.map((kit) => (
+              <KitCard
+                key={kit.amt}
+                kit={kit}
+                href={getCheckoutUrl(kit.amt)}
+                checkoutUrl={checkoutLink(kit.amt)}
+                onCheckout={handleCheckoutClick}
+              />
             ))}
           </div>
 

@@ -46,3 +46,7 @@ use the editor.
 
 ## Back navigation recovery
 - Keep front-offer recovery in the browser-only back-redirect helper, once per tab with fail-open storage and no upsell interception; checkout returns and BFCache must preserve attribution without marking a purchase.
+
+## Offer kits
+- Keep front-offer kit names, contents and the free bonus in `src/lib/offer-kits.ts`, and build delivery emails with `deliveryFilesFor`, so pages never promise an item the order does not deliver.
+- Mundpay names for front kits must keep "<N> Sacred Prayers" and avoid "seal", "protection" and "activation", because the webhook identifies products by name.

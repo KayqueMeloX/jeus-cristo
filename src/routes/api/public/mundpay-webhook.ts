@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendMetaConversionEvent } from "@/lib/meta-capi";
-import { pdfFileFor } from "@/lib/prayer-tiers";
-import { UPSELL_NAMES, UPSELL_PDFS } from "@/lib/whop-webhook";
+import { UPSELL_NAMES } from "@/lib/whop-webhook";
+import { deliveryFilesFor } from "@/lib/mundpay-delivery";
 import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
@@ -56,10 +56,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
         if (!lovableKey || !brevoKey || products.length === 0) return OK();
-        const items = products.map((product) => ({
-          title: product.kind === "tier" ? `Your ${product.count} Sacred Prayers` : UPSELL_NAMES[product.key],
-          pdf: product.kind === "tier" ? pdfFileFor(product.count) : UPSELL_PDFS[product.key],
-        })).filter((item, i, all) => all.findIndex((o) => o.pdf === item.pdf) === i);
+        const items = deliveryFilesFor(products);
         const title = items.map((i) => i.title).join(" + ");
         const buttons = items.map((i) => `<p><a href="${SITE}/media/ebooks/${i.pdf}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         const res = await fetch(`${GATEWAY_URL}/smtp/email`, {

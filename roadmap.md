@@ -1,3 +1,7 @@
+# Offer kits
+- [x] Present each tier as a complete kit with a free devotional bonus, delivered by email and on the confirmation page.
+- [ ] Rename the four products in Mundpay with the supplied kit names — waiting on the user (no Mundpay access from here).
+
 # Back redirect recovery
 - [x] Highlight possible bank decline or purchase hesitation and switch recovery to the existing $47 prayer tier.
 - [x] Add one-time offer exit and checkout-return recovery with attribution preserved.
