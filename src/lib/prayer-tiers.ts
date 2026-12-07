@@ -1,11 +1,11 @@
 /** Maps a paid amount (major currency units, USD or EUR) to the number of prayers delivered. */
-export type PrayerCount = 20 | 40 | 60 | 80;
+export type PrayerCount = 60 | 120 | 180 | 240;
 
 export function prayerCountForAmount(amount: number): PrayerCount {
-  if (!Number.isFinite(amount) || amount < 35) return 20; // $27 plan
-  if (amount < 60) return 40; // $47 plan
-  if (amount < 85) return 60; // $77 plan
-  return 80; // $100 plan
+  if (!Number.isFinite(amount) || amount < 35) return 60; // $27 plan
+  if (amount < 60) return 120; // $47 plan
+  if (amount < 85) return 180; // $77 plan
+  return 240; // $100 plan
 }
 
 export function pdfFileFor(count: PrayerCount): string {

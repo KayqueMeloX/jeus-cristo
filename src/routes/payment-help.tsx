@@ -8,9 +8,9 @@ export const Route = createFileRoute("/payment-help")({
   component: PaymentHelp,
   head: () => ({ meta: [
     { title: "Seed of Faith — Payment Help & $47 Prayer Plan" },
-    { name: "description", content: "Find help if your bank declined payment or you chose not to buy. Choose 40 sacred prayers for a one-time payment of $47." },
+    { name: "description", content: "Find help if your bank declined payment or you chose not to buy. Choose 120 sacred prayers for a one-time payment of $47." },
     { property: "og:title", content: "Seed of Faith — Payment Help & $47 Prayer Plan" },
-    { property: "og:description", content: "Payment support and the 40-prayer guide for $47, with a 30-day money-back guarantee." },
+    { property: "og:description", content: "Payment support and the 120-prayer guide for $47, with a 30-day money-back guarantee." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
@@ -31,7 +31,7 @@ function PaymentHelp() {
     setCheckout(recoveryCheckoutUrl(window.location.search));
     try { claimRecovery(window.sessionStorage); } catch { /* Storage may be blocked. */ }
   }, []);
-  const prayers = kit?.prayers ?? 40;
+  const prayers = kit?.prayers ?? 120;
   const kitName = kit?.name ?? "Family & Provision Kit";
 
   return (

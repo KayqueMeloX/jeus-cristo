@@ -1,7 +1,8 @@
 # Offer kits
 - [x] Present each tier as a complete kit with a free devotional bonus, delivered by email and on the confirmation page.
 - [x] Add the two new bonus guides and highlight what the members app includes on every kit, with delivery and tests.
-- [ ] Rename the four products in Mundpay with the supplied kit names — waiting on the user (no Mundpay access from here).
+- [x] Enlarge the kits to 60 / 120 / 180 / 240 prayers, with the new prayers written and delivered in the files and the app reader.
+- [ ] Rename the four products in Mundpay with the new kit names (60 / 120 / 180 / 240 Sacred Prayers) — waiting on the user (no Mundpay access from here).
 
 # Back redirect recovery
 - [x] Highlight possible bank decline or purchase hesitation and switch recovery to the existing $47 prayer tier.

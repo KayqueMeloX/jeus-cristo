@@ -21,10 +21,10 @@ export interface OfferKit {
 }
 
 export const OFFER_KITS: readonly OfferKit[] = [
-  { amt: "27", price: "$27", name: "Essential Blessing Kit", prayers: 20, rhythm: "A prayer a day for almost 3 weeks", mundpayName: "Seed of Faith — Essential Blessing Kit (20 Sacred Prayers + Bonus)", img: "/seed-of-faith-27.jpg", fallback: "/seed-of-fath-27.jpg" },
-  { amt: "47", price: "$47", name: "Family & Provision Kit", prayers: 40, rhythm: "40 days of daily prayer", mundpayName: "Seed of Faith — Family & Provision Kit (40 Sacred Prayers + Bonus)", img: "/seed-of-faith47.jpg", fallback: "/seed-of-faith47.jpg" },
-  { amt: "77", price: "$77", name: "Restoration Kit", prayers: 60, rhythm: "Two months of daily prayer", mundpayName: "Seed of Faith — Restoration Kit (60 Sacred Prayers + Bonus)", img: "/seed-of-fath-77.jpg", fallback: "/seed-of-fath-77.jpg" },
-  { amt: "100", price: "$100", name: "Complete Kingdom Kit", prayers: 80, rhythm: "Nearly three months of daily prayer", mundpayName: "Seed of Faith — Complete Kingdom Kit (80 Sacred Prayers + Bonus)", img: "/seed-of-faith-100.jpg", fallback: "/seed-of-faith-100.jpg" },
+  { amt: "27", price: "$27", name: "Essential Blessing Kit", prayers: 60, rhythm: "Two months of daily prayer", mundpayName: "Seed of Faith — Essential Blessing Kit (60 Sacred Prayers + Bonus)", img: "/seed-of-faith-27.jpg", fallback: "/seed-of-fath-27.jpg" },
+  { amt: "47", price: "$47", name: "Family & Provision Kit", prayers: 120, rhythm: "Four months of daily prayer", mundpayName: "Seed of Faith — Family & Provision Kit (120 Sacred Prayers + Bonus)", img: "/seed-of-faith47.jpg", fallback: "/seed-of-faith47.jpg" },
+  { amt: "77", price: "$77", name: "Restoration Kit", prayers: 180, rhythm: "Six months of daily prayer", mundpayName: "Seed of Faith — Restoration Kit (180 Sacred Prayers + Bonus)", img: "/seed-of-fath-77.jpg", fallback: "/seed-of-fath-77.jpg" },
+  { amt: "100", price: "$100", name: "Complete Kingdom Kit", prayers: 240, rhythm: "Eight months of daily prayer", mundpayName: "Seed of Faith — Complete Kingdom Kit (240 Sacred Prayers + Bonus)", img: "/seed-of-faith-100.jpg", fallback: "/seed-of-faith-100.jpg" },
 ];
 
 export interface KitBonus { title: string; summary: string; pdf: string }

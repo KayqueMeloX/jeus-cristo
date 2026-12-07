@@ -315,7 +315,7 @@
     <!-- Dynamic E-book Delivery Section based on Tier ($27, $47, $77, $100) -->
     <div class="ebook-box" id="ebookDeliveryBox">
       <div class="ebook-badge" id="ebookBadge">✨ E-BOOK UNLOCKED</div>
-      <h3 id="ebookTitle">The 20 Sacred Prayers of Archangel Michael</h3>
+      <h3 id="ebookTitle">The 60 Sacred Prayers of Archangel Michael</h3>
       <p id="ebookSubtitle">
         We deliver your full prayer collection directly to your email inbox via Brevo. Confirm or enter your email address below to receive it right away:
       </p>
@@ -330,7 +330,7 @@
       <div id="statusMsg" class="status-msg"></div>
 
       <div class="ebook-links">
-        <a id="downloadPdfLink" href="/media/ebooks/The-20-Sacred-Prayers-Archangel-Michael.pdf" download class="ebook-link-btn" style="background:#f3c34e;color:#120e04;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800;">
+        <a id="downloadPdfLink" href="/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf" download class="ebook-link-btn" style="background:#f3c34e;color:#120e04;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800;">
           📥 Download PDF E-Book
         </a>
         <a id="readOnlineLink" href="/ebook" target="_blank" class="ebook-link-btn">
@@ -384,7 +384,7 @@
       var p = new URLSearchParams(window.location.search);
       var seed = p.get('seed') || p.get('amt') || p.get('tier') || p.get('value') || localStorage.getItem('faith_selected_seed') || '27';
       
-      var tier = window.getTierInfo ? window.getTierInfo(seed) : { count: 20, seed: '27', title: 'The 20 Sacred Prayers of Archangel Michael' };
+      var tier = window.getTierInfo ? window.getTierInfo(seed) : { count: 60, seed: '27', title: 'The 60 Sacred Prayers of Archangel Michael' };
 
       document.getElementById('ebookBadge').textContent = '✨ ' + tier.count + ' PRAYERS UNLOCKED';
       document.getElementById('ebookTitle').textContent = tier.title;

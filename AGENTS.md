@@ -50,3 +50,5 @@ use the editor.
 ## Offer kits
 - Keep front-offer kit names, contents and the free bonus in `src/lib/offer-kits.ts`, and build delivery emails with `deliveryFilesFor`, so pages never promise an item the order does not deliver.
 - Mundpay names for front kits must keep "<N> Sacred Prayers" and avoid "seal", "protection" and "activation", because the webhook identifies products by name.
+- Prayer counts per kit live in `OFFER_KITS`; the prayers themselves live in `scripts/prayers/*.txt`, and `scripts/build-prayer-guides.py` regenerates the PDFs and `public/media/prayers-data.js` from them, so the page, the app reader and the files never disagree.
+- Mundpay names carrying a pre-enlargement count are mapped to the current guide for that price, so no buyer receives less than the page promises.

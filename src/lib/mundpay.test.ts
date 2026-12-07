@@ -9,10 +9,10 @@ describe("mundpay", () => {
     expect(s.tracking).toEqual({ utm_source: "FB" });
   });
   it("maps $27/$47/$77/$100 to 20/40/60/80 prayers", () => {
-    expect(productForOffer({ price: 2700, type: "principal" })).toEqual({ kind: "tier", count: 20 });
-    expect(productForOffer({ price: 4700, type: "principal" })).toEqual({ kind: "tier", count: 40 });
-    expect(productForOffer({ price: 7700, type: "principal" })).toEqual({ kind: "tier", count: 60 });
-    expect(productForOffer({ price: 10000, type: "principal" })).toEqual({ kind: "tier", count: 80 });
+    expect(productForOffer({ price: 2700, type: "principal" })).toEqual({ kind: "tier", count: 60 });
+    expect(productForOffer({ price: 4700, type: "principal" })).toEqual({ kind: "tier", count: 120 });
+    expect(productForOffer({ price: 7700, type: "principal" })).toEqual({ kind: "tier", count: 180 });
+    expect(productForOffer({ price: 10000, type: "principal" })).toEqual({ kind: "tier", count: 240 });
   });
   it("maps upsells by role", () => {
     expect(productForOffer({ price: 9700, type: "up_sell" })).toEqual({ kind: "upsell", key: "activation" });
@@ -22,7 +22,7 @@ describe("mundpay", () => {
 
 describe("mundpay product names", () => {
   it("tells the three $47 products apart by name", () => {
-    expect(productForOffer({ price: 4700, type: "principal", name: "Seed of Faith — 40 Sacred Prayers" })).toEqual({ kind: "tier", count: 40 });
+    expect(productForOffer({ price: 4700, type: "principal", name: "Seed of Faith — 120 Sacred Prayers" })).toEqual({ kind: "tier", count: 120 });
     expect(productForOffer({ price: 4700, type: "principal", name: "90-Day Faith Activation Plan 50%" })).toEqual({ kind: "upsell", key: "activationDiscount" });
     expect(productForOffer({ price: 4700, type: "principal", name: "The 7 Holy Seals — Family Prayer Study)" })).toEqual({ kind: "upsell", key: "protection" });
   });
@@ -32,10 +32,10 @@ describe("mundpay product names", () => {
   it("delivers every product in an order with bumps", async () => {
     const { productsForSale } = await import("./mundpay");
     const items = productsForSale([
-      { price: 7700, type: "principal", name: "Seed of Faith — 60 Sacred Prayers" },
+      { price: 7700, type: "principal", name: "Seed of Faith — 180 Sacred Prayers" },
       { price: 4700, type: "order_bump", name: "The 7 Holy Seals — Family Prayer Study" },
     ]);
-    expect(items).toEqual([{ kind: "tier", count: 60 }, { kind: "upsell", key: "protection" }]);
+    expect(items).toEqual([{ kind: "tier", count: 180 }, { kind: "upsell", key: "protection" }]);
   });
 });
 
@@ -52,6 +52,18 @@ describe("paid order safety net", () => {
   });
   it("falls back to the order total when no offer is recognised", async () => {
     const { productsForPaidSale } = await import("./mundpay");
-    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount: 77 })).toEqual([{ kind: "tier", count: 60 }]);
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount: 77 })).toEqual([{ kind: "tier", count: 180 }]);
   });
+});
+
+describe("enlarged prayer kits", () => {
+  it.each([[2700, 60], [4700, 120], [7700, 180], [10000, 240]] as const)("a kit sold for %i cents delivers %i prayers", (price, count) => {
+    expect(productForOffer({ price, type: "principal", name: `Seed of Faith — ${count} Sacred Prayers` })).toEqual({ kind: "tier", count });
+  });
+  it.each([[2700, 20, 60], [4700, 40, 120], [7700, 60, 180], [10000, 80, 240]] as const)(
+    "a %i-cent order still named \"%i Sacred Prayers\" in Mundpay gets the %i-prayer guide",
+    (price, oldCount, count) => {
+      expect(productForOffer({ price, type: "principal", name: `Seed of Faith — ${oldCount} Sacred Prayers` })).toEqual({ kind: "tier", count });
+    },
+  );
 });

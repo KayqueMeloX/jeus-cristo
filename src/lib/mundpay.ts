@@ -1,7 +1,8 @@
+import type { PrayerCount } from "@/lib/prayer-tiers";
 import type { UpsellKey } from "@/lib/whop-webhook";
 
 /** What the buyer receives for a Mundpay offer. */
-export type MundpayProduct = { kind: "tier"; count: 20 | 40 | 60 | 80 } | { kind: "upsell"; key: UpsellKey };
+export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey };
 
 export interface MundpayOffer { id?: string; name?: string; price?: number | string; type?: string; sku?: string }
 export interface MundpaySale {
@@ -47,6 +48,17 @@ export function parseMundpaySale(body: unknown): MundpaySale {
   };
 }
 
+const TIER_BY_PRICE: Record<number, PrayerCount> = { 27: 60, 47: 120, 77: 180, 100: 240 };
+/** Counts printed in product names: the current ones, plus the names used before the kits were enlarged. */
+const TIER_BY_NAMED_COUNT: Record<number, PrayerCount> = { 20: 60, 40: 120, 80: 240, 120: 120, 180: 180, 240: 240 };
+
+/** Prayers delivered for a product named "<n> Sacred Prayers", so an old name still gets today's larger guide. */
+function tierForNamedCount(n: number, usd: number): PrayerCount | undefined {
+  // "60" was the $77 kit before the enlargement and is the $27 kit now; only the price tells them apart.
+  if (n === 60) return usd === 77 ? 180 : 60;
+  return TIER_BY_NAMED_COUNT[n];
+}
+
 /**
  * Identifies the product. Product names win over price, because the $47 tier,
  * the $47 activation downsell and the $47 Holy Seals share a price.
@@ -59,14 +71,14 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
     if (usd === 97) return { kind: "upsell", key: "activation" };
     return { kind: "upsell", key: "activationDiscount" };
   }
-  const named = name.match(/(20|40|60|80)\s+sacred\s+prayers/);
-  if (named) return { kind: "tier", count: Number(named[1]) as 20 | 40 | 60 | 80 };
+  const named = name.match(/(\d{2,3})\s+sacred\s+prayers/);
+  const namedCount = named ? tierForNamedCount(Number(named[1]), usd) : undefined;
+  if (namedCount) return { kind: "tier", count: namedCount };
   // No recognisable name: fall back to the offer role and price.
   if (offer.type === "up_sell" && usd === 97) return { kind: "upsell", key: "activation" };
   if (offer.type === "down_sell" && usd === 47) return { kind: "upsell", key: "activationDiscount" };
   if (offer.type === "up_sell" && usd === 47) return { kind: "upsell", key: "protection" };
-  const tiers: Record<number, 20 | 40 | 60 | 80> = { 27: 20, 47: 40, 77: 60, 100: 80 };
-  const count = tiers[usd];
+  const count = TIER_BY_PRICE[usd];
   return count ? { kind: "tier", count } : null;
 }
 
