@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
-import { BookOpen, Check, Gift, Smartphone } from "lucide-react";
-import { APP_FEATURES, KIT_BONUSES, KIT_INCLUDES, type OfferKit } from "@/lib/offer-kits";
+import { BookOpen, Gift, Smartphone } from "lucide-react";
+import { KIT_BONUSES, type OfferKit } from "@/lib/offer-kits";
 
 export interface KitCardProps {
   kit: OfferKit;
@@ -11,7 +11,7 @@ export interface KitCardProps {
   onCheckout: (amt: string, e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-/** One front-offer kit: what it contains, the free bonus and its buy button. */
+/** One front-offer kit: three short lines of what it contains and its buy button. */
 export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
   const headingId = `kit-${kit.amt}`;
   return (
@@ -37,33 +37,23 @@ export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
 
       <div className="text-center">
         <h3 id={headingId} className="font-serif text-2xl font-bold text-primary">{kit.name}</h3>
-        <p className="mt-1 text-base font-semibold">{kit.price} · one-time payment · no subscription</p>
+        <p className="mt-1 text-base font-semibold">{kit.price} · one-time payment</p>
       </div>
 
-      <ul className="space-y-2.5 text-[15px] leading-snug">
+      <ul className="space-y-2 text-base leading-snug">
         <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
           <BookOpen aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <span><b>{kit.prayers} Sacred Prayers guide (PDF)</b> — {kit.rhythm.toLowerCase()}</span>
+          <span><b>{kit.prayers} Sacred Prayers</b> guide</span>
         </li>
-        {KIT_INCLUDES.map((line) => (
-          <li key={line} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
-            <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="space-y-2.5 rounded-xl border border-primary bg-primary/10 p-3 text-[15px] leading-snug">
-        <p className="text-center text-sm font-bold uppercase tracking-wide text-primary">Also included — free</p>
-        <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+        <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
           <Gift aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <span><b>{KIT_BONUSES.length} bonus guides:</b> {KIT_BONUSES.map((b) => b.title).join(" · ")}</span>
-        </p>
-        <p className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+          <span><b>+ {KIT_BONUSES.length} free bonus guides</b></span>
+        </li>
+        <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
           <Smartphone aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <span><b>Members app:</b> {APP_FEATURES.map((f) => f.title).join(" · ")}</span>
-        </p>
-      </div>
+          <span><b>+ Members app</b> with guided prayer audios</span>
+        </li>
+      </ul>
 
       <a
         href={href}

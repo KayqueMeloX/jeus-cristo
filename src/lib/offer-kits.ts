@@ -48,12 +48,6 @@ export const APP_FEATURES: readonly AppFeature[] = [
   { title: "Certificate of Divine Covenant", summary: "A keepsake with your name" },
 ];
 
-/** Practical facts shown on every kit. */
-export const KIT_INCLUDES: readonly string[] = [
-  "Prayers for 12 areas of life: protection, family, finances, healing, debt, guidance and more",
-  "Sent to your email right after payment · no login or password",
-];
-
 export function kitFor(amt: string | null | undefined): OfferKit | undefined {
   return OFFER_KITS.find((k) => k.amt === amt);
 }

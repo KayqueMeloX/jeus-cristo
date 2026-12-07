@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { installOfferBackRedirect } from "@/lib/back-redirect";
 
 import { KitCard } from "@/components/offer/KitCard";
-import { BonusStack } from "@/components/offer/BonusStack";
 import { OFFER_KITS } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/offer")({
@@ -250,26 +249,17 @@ export function OfferPage() {
 
           {/* What you receive */}
           <div id="cleanInfo" className="my-8">
-            <BonusStack />
-
-            <div className="my-5 flex flex-wrap justify-center gap-3">
-              <div className="rounded-[12px] border-2 border-[#f3c34e] bg-[#16120a]/70 px-4 py-3 text-sm font-bold sm:text-base">
-                📩 Delivered instantly by email
-              </div>
-              <div className="rounded-[12px] border-2 border-[#f3c34e] bg-[#16120a]/70 px-4 py-3 text-sm font-bold sm:text-base">
-                📱 100% digital — no shipping
-              </div>
-              <div className="rounded-[12px] border-2 border-[#f3c34e] bg-[#16120a]/70 px-4 py-3 text-sm font-bold sm:text-base">
-                🔒 Secure checkout
-              </div>
-            </div>
-
-            <p className="italic text-[#ffe9ab]">
-              Backed by our 30-day money-back guarantee — see our{" "}
+            <p className="mx-auto max-w-[520px] text-lg text-[#fff7e6]">
+              Every seed includes your Sacred Prayers guide,{" "}
+              <b className="text-[#f3c34e]">3 free bonus guides</b> and the{" "}
+              <b className="text-[#f3c34e]">members app</b>.
+            </p>
+            <p className="mt-2 text-sm italic text-[#ffe9ab]">
+              Sent by email right after payment · 30-day money-back guarantee (
               <a href="/refund" className="font-bold text-[#f3c34e] underline">
                 Refund Policy
               </a>
-              .
+              )
             </p>
           </div>
 
