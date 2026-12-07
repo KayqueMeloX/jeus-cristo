@@ -37,7 +37,7 @@ export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
 
       <div className="text-center">
         <h3 id={headingId} className="font-serif text-2xl font-bold text-primary">{kit.name}</h3>
-        <p className="mt-1 text-base font-semibold">{kit.price} · one-time payment</p>
+        <p className="mt-1 text-base font-semibold"><span translate="no" className="notranslate">{kit.price}</span> · one-time payment</p>
       </div>
 
       <ul className="space-y-2 text-base leading-snug">
@@ -61,7 +61,7 @@ export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
         data-checkout-url={checkoutUrl}
         className="checkout-btn go-to-checkout block w-full cursor-pointer rounded-2xl bg-primary px-3 py-4 text-center font-serif text-xl font-bold text-primary-foreground no-underline transition-transform hover:brightness-105 active:translate-y-0.5 sm:text-2xl"
       >
-        This is the life I choose — {kit.price}
+        This is the life I choose — <span translate="no" className="notranslate">{kit.price}</span>
       </a>
       <p className="text-center text-sm text-muted-foreground">30-day money-back guarantee</p>
     </article>

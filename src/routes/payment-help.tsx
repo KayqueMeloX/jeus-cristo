@@ -55,7 +55,7 @@ function PaymentHelp() {
             <div className="text-center">
               <h2 id="recovery-kit" className="text-2xl font-bold text-primary">{kitName}</h2>
               <p className="mt-2 flex items-baseline justify-center gap-2">
-                <span className="text-5xl font-bold">$47</span>
+                <span translate="no" className="notranslate text-5xl font-bold">$47</span>
                 <span className="font-sans text-sm text-muted-foreground">one-time payment</span>
               </p>
             </div>
@@ -65,7 +65,7 @@ function PaymentHelp() {
               <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5"><Smartphone aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><span><b>+ Members app</b> with guided prayer audios</span></li>
             </ul>
             <a href={checkout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-center text-xl font-bold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--primary)] transition-transform hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0.5">
-              Choose the $47 prayer plan <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
+              Choose the <span translate="no" className="notranslate">$47</span> prayer plan <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
             </a>
             <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary" />30-day money-back guarantee</span>
