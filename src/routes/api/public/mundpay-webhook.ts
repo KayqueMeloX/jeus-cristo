@@ -4,6 +4,7 @@ import { UPSELL_NAMES } from "@/lib/whop-webhook";
 import { deliveryFilesFor } from "@/lib/mundpay-delivery";
 import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
+import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
 
 const SITE = "https://jesuscristoapp.com";
@@ -40,13 +41,15 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         if (utmifyToken) {
           try {
             const first = products[0];
+            // A sale that arrives with only the ad name gets its Meta ad id back, so UTMify can attribute it.
+            const tracking = await resolveAdTracking(sale.tracking);
             const order = buildUtmifyOrder({
               orderId: sale.orderId, email: sale.email, name: sale.name, amount: sale.amount,
               prayerCount: first?.kind === "tier" ? first.count : 0,
               productName: products.length
                 ? products.map((p) => p.kind === "tier" ? `Seed of Faith — ${p.count} Sacred Prayers` : UPSELL_NAMES[p.key]).join(" + ")
                 : sale.offers[0]?.name || "Seed of Faith",
-              platform: "Mundpay", approvedAt: new Date(), tracking: sale.tracking,
+              platform: "Mundpay", approvedAt: new Date(), tracking,
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
             if (!r.ok) console.error(`[mundpay] UTMify failed [${r.status}] ${r.body.slice(0, 300)}`);

@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   config: undefined as WebhookConfig | undefined,
   meta: vi.fn(),
   utmify: vi.fn(),
+  adLookup: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -16,6 +17,7 @@ vi.mock("@/lib/utmify-order", async (importOriginal) => {
   const original = await importOriginal<typeof import("./utmify-order")>();
   return { ...original, sendUtmifyOrder: state.utmify };
 });
+vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -44,6 +46,7 @@ describe("Mundpay postback delivery", () => {
     vi.stubEnv("BREVO_API_KEY", "test-only-brevo");
     state.meta.mockResolvedValue({ events_received: 1 });
     state.utmify.mockResolvedValue({ ok: true, status: 200, body: "OK" });
+    state.adLookup.mockImplementation(async (tracking: Record<string, string>) => tracking);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -62,6 +65,14 @@ describe("Mundpay postback delivery", () => {
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledWith("https://connector-gateway.lovable.dev/brevo/smtp/email", expect.objectContaining({
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
+    }));
+  });
+  it("sends UTMify the ad id recovered for a sale that arrived with only the ad name", async () => {
+    state.adLookup.mockResolvedValue({ utm_campaign: "test-campaign|111222333444", utm_content: "test-creative|555666777888" });
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.adLookup).toHaveBeenCalledWith(sale.tracking);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      trackingParameters: expect.objectContaining({ utm_campaign: "test-campaign|111222333444", utm_content: "test-creative|555666777888" }),
     }));
   });
   it("does not send any conversion or email for a forged notification", async () => {

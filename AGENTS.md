@@ -37,6 +37,7 @@ use the editor.
 
 ## Mundpay sales webhook
 - Mundpay postbacks: enforce `?token=` only when `MUNDPAY_WEBHOOK_SECRET` is set (Mundpay has no signing field); otherwise rely on strict payload validation. Paid orders are also sent to UTMify from the webhook as a backup to Mundpay's native integration, reusing the Mundpay order id so UTMify merges instead of duplicating.
+- Before a paid order goes to UTMify, `src/lib/meta-ad-lookup.ts` restores a missing Meta ad id by name through the Meta connection gateway, fail-open and never guessing between two matching ads, because UTMify only attributes `<name>|<id>`.
 - Read Meta CAPI credentials from server secrets during dispatch, including the managed Meta connection, so no private token is embedded in the client-reachable module.
 - Mundpay paid orders are never dropped: any success status counts as paid, amounts under 1000 are read as dollars, and an unrecognised product falls back to the order total so tracking still fires.
 - Mundpay products are identified by name before price, because several products share $47; each paid order emails every product it contains (order bumps included).
