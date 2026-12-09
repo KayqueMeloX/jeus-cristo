@@ -25,3 +25,9 @@
 - [x] Replace the unconfirmed orders API requirement with authenticated postback processing and validation.
 - [x] Test authorized and unauthorized delivery paths (mocked services); confirm the live endpoint fails closed before activation.
 - [ ] Activate real delivery — waiting for the shared secret to be saved and added to the Mundpay postback URL, then publication and a real payment test.
+
+# Mundpay automatic recovery
+- [x] Add authenticated refused/abandoned recovery with exact product links and attribution, without purchase events.
+- [x] Add durable duplicate suppression and close recovery on paid/refunded/chargeback/canceled events.
+- [ ] Test recovery and paid-delivery regressions.
+- [ ] Activate recovery — requires the shared token in Secrets and the Mundpay URL, enabling refused/abandoned events, publication and a real provider event.

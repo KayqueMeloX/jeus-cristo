@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      mundpay_recovery_states: {
+        Row: {
+          claim_id: string | null
+          claimed_at: string | null
+          created_at: string
+          deleted_at: string | null
+          id: string
+          order_id: string
+          paid: boolean
+          sent_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_id?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          order_id: string
+          paid?: boolean
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          claim_id?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          order_id?: string
+          paid?: boolean
+          sent_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       support_messages: {
         Row: {
           created_at: string
@@ -25,6 +62,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -52,7 +90,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_mundpay_recovery: {
+        Args: { p_claim_id: string; p_order_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

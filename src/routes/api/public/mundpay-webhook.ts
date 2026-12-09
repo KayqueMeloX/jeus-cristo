@@ -6,6 +6,7 @@ import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundp
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
+import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 
 const SITE = "https://jesuscristoapp.com";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
@@ -28,6 +29,27 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           return new Response("Invalid sale payload", { status: 400 });
         }
         const sale = parseMundpaySale(validated.data);
+
+        // Recovery is an email-producing public action: unlike legacy paid delivery,
+        // it must never operate without a verified shared secret.
+        const verified = Boolean(process.env["MUNDPAY_WEBHOOK_SECRET"]);
+        if (verified && (isPaidStatus(sale.status) || closesRecovery(sale.status) || recoveryReason(sale.status))) {
+          try {
+            const { closeMundpayRecovery, sendMundpayRecovery } = await import("@/lib/mundpay-recovery.server");
+            if (isPaidStatus(sale.status) || closesRecovery(sale.status)) {
+              await closeMundpayRecovery(sale.orderId);
+            } else {
+              await sendMundpayRecovery(sale);
+              return OK();
+            }
+          } catch (error) {
+            console.error("[mundpay] recovery error", error instanceof Error ? error.message : "Unknown failure");
+            // Preserve the paid conversion and delivery even when recovery state fails.
+            if (!isPaidStatus(sale.status)) return new Response("Recovery unavailable", { status: 503 });
+          }
+        } else if (recoveryReason(sale.status)) {
+          return new Response("Recovery requires webhook authentication", { status: 503 });
+        }
 
         if (!isPaidStatus(sale.status) || !sale.email) return OK();
         // A paid order is never dropped: unrecognised products still reach Meta and UTMify.

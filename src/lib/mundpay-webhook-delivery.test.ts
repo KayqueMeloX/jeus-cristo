@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   meta: vi.fn(),
   utmify: vi.fn(),
   adLookup: vi.fn(),
+  recovery: vi.fn(),
+  closeRecovery: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -18,6 +20,7 @@ vi.mock("@/lib/utmify-order", async (importOriginal) => {
   return { ...original, sendUtmifyOrder: state.utmify };
 });
 vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
+vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -47,6 +50,8 @@ describe("Mundpay postback delivery", () => {
     state.meta.mockResolvedValue({ events_received: 1 });
     state.utmify.mockResolvedValue({ ok: true, status: 200, body: "OK" });
     state.adLookup.mockImplementation(async (tracking: Record<string, string>) => tracking);
+    state.recovery.mockResolvedValue(undefined);
+    state.closeRecovery.mockResolvedValue(undefined);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -98,5 +103,33 @@ describe("Mundpay postback delivery", () => {
     expect(state.utmify).not.toHaveBeenCalled();
     expect(state.meta).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it.each(["refused", "incomplete", "abandoned_cart"])("recovers %s without recording a Purchase", async (status) => {
+    expect((await deliver({ ...sale, status })).status).toBe(200);
+    expect(state.recovery).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, status }));
+    expect(state.meta).not.toHaveBeenCalled();
+    expect(state.utmify).not.toHaveBeenCalled();
+  });
+  it("requires a configured secret for recovery without breaking legacy paid orders", async () => {
+    vi.stubEnv("MUNDPAY_WEBHOOK_SECRET", "");
+    expect((await deliver({ ...sale, status: "refused" }, "")).status).toBe(503);
+    expect(state.recovery).not.toHaveBeenCalled();
+    expect((await deliver(sale, "")).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+  });
+  it("does not recover awaiting payment, canceled, refunded or chargeback notifications", async () => {
+    for (const status of ["awaiting_payment", "canceled", "refunded", "chargeback"]) await deliver({ ...sale, status });
+    expect(state.recovery).not.toHaveBeenCalled();
+    expect(state.closeRecovery).toHaveBeenCalledTimes(3);
+  });
+  it("returns a retryable error when recovery fails", async () => {
+    state.recovery.mockRejectedValue(new Error("Brevo recovery failed [503]"));
+    expect((await deliver({ ...sale, status: "refused" })).status).toBe(503);
+  });
+  it("still delivers paid purchases when recovery state is unavailable", async () => {
+    state.closeRecovery.mockRejectedValue(new Error("Recovery state unavailable"));
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.utmify).toHaveBeenCalledOnce();
   });
 });

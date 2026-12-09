@@ -41,6 +41,7 @@ use the editor.
 - Read Meta CAPI credentials from server secrets during dispatch, including the managed Meta connection, so no private token is embedded in the client-reachable module.
 - Mundpay paid orders are never dropped: any success status counts as paid, amounts under 1000 are read as dollars, and an unrecognised product falls back to the order total so tracking still fires.
 - Mundpay products are identified by name before price, because several products share $47; each paid order emails every product it contains (order bumps included).
+- Recovery uses official refused/incomplete/abandoned_cart statuses only after shared-token verification, with a service-only database lease and Brevo idempotency; paid/refunded/chargeback/canceled states permanently suppress reminders, because repeated or delayed postbacks must not chase completed orders. Pending payments are not declines; recovery links preserve attribution and identify the main product before totals.
 
 ## Meta Purchase (browser)
 - Upsell pages fire Pixel Purchase once per order via `src/lib/purchase-pixel.ts`, using the order id as eventID so Meta merges it with the webhook CAPI event.
