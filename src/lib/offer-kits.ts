@@ -55,3 +55,37 @@ export const APP_FEATURES: readonly AppFeature[] = [
 export function kitFor(amt: string | null | undefined): OfferKit | undefined {
   return OFFER_KITS.find((k) => k.amt === amt);
 }
+
+export interface KitGuide { title: string; pdf: string; /** Smallest kit (by prayer count) that includes it. */ from: PrayerCount }
+
+/** Guides the offer page promises, by kit. Each file must exist in /media/ebooks; built by scripts/build-offer-deliverables.py. */
+export const KIT_GUIDES: readonly KitGuide[] = [
+  { title: "Faith & Abundance Blueprint", pdf: "Faith-and-Abundance-Blueprint.pdf", from: 60 },
+  { title: "Family Reflection Guide", pdf: "Family-Reflection-Guide.pdf", from: 180 },
+  { title: "Family Devotional Collection", pdf: "Family-Devotional-Collection.pdf", from: 240 },
+];
+
+/** Smallest kit that includes the 7 devotional prayer audios (the $47 kit). */
+export const AUDIOS_FROM: PrayerCount = 120;
+
+export interface DevotionalAudio { day: number; title: string; file: string }
+
+/** The 7 daily devotional prayer audios; each file must exist in /media/audio. */
+export const DEVOTIONAL_AUDIOS: readonly DevotionalAudio[] = [
+  "A Morning of Surrender", "Peace Over Worry", "A Prayer for Your Family", "Daily Provision",
+  "Health and Strength", "Freedom and Forgiveness", "A Heart of Thanksgiving",
+].map((title, i) => ({ day: i + 1, title, file: `devotional-prayer-day-${i + 1}.mp3` }));
+
+export function kitGuidesFor(prayers: PrayerCount): KitGuide[] {
+  return KIT_GUIDES.filter((g) => prayers >= g.from);
+}
+
+export interface KitLink { title: string; path: string }
+
+/** Pages (not files) a kit unlocks: the personal Script for every kit, the audios from the $47 kit. */
+export function kitLinksFor(prayers: PrayerCount, buyerName?: string): KitLink[] {
+  const first = (buyerName ?? "").trim().split(/\s+/)[0]?.replace(/[^\p{L}'-]/gu, "").slice(0, 30) ?? "";
+  const links: KitLink[] = [{ title: "Your Personal Faith Script", path: first ? `/my-script?name=${encodeURIComponent(first)}` : "/my-script" }];
+  if (prayers >= AUDIOS_FROM) links.push({ title: "7 Daily Devotional Prayer Audios (MP3)", path: "/prayer-audios" });
+  return links;
+}

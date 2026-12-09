@@ -39,6 +39,16 @@ function OrderComplete() {
           <a href={pdfUrl} download className="block rounded-xl bg-primary px-5 py-4 text-center font-bold text-primary-foreground">
             Download my PDF guide
           </a>
+          {d.guides?.map((g) => (
+            <a key={g.pdf} href={`/media/ebooks/${g.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+              Download: {g.title}
+            </a>
+          ))}
+          {d.links?.map((l) => (
+            <a key={l.path} href={l.path} className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+              Open: {l.title}
+            </a>
+          ))}
           {d.bonuses?.map((b) => (
             <a key={b.pdf} href={`/media/ebooks/${b.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
               Download my free bonus: {b.title}

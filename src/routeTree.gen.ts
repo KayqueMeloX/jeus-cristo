@@ -20,11 +20,13 @@ import { Route as FaithJourneyRouteImport } from './routes/faith-journey'
 import { Route as FaithProtectionRouteImport } from './routes/faith-protection'
 import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as MembrosRouteImport } from './routes/membros'
+import { Route as MyScriptRouteImport } from './routes/my-script'
 import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as OrderCompleteRouteImport } from './routes/order-complete'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as PaymentHelpRouteImport } from './routes/payment-help'
+import { Route as PrayerAudiosRouteImport } from './routes/prayer-audios'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RefundRouteImport } from './routes/refund'
@@ -90,6 +92,11 @@ const MembrosRoute = MembrosRouteImport.update({
   path: '/membros',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyScriptRoute = MyScriptRouteImport.update({
+  id: '/my-script',
+  path: '/my-script',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ObrigadoRoute = ObrigadoRouteImport.update({
   id: '/obrigado',
   path: '/obrigado',
@@ -113,6 +120,11 @@ const PayRoute = PayRouteImport.update({
 const PaymentHelpRoute = PaymentHelpRouteImport.update({
   id: '/payment-help',
   path: '/payment-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrayerAudiosRoute = PrayerAudiosRouteImport.update({
+  id: '/prayer-audios',
+  path: '/prayer-audios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -173,11 +185,13 @@ export interface FileRoutesByFullPath {
   '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
   '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
   '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -200,11 +214,13 @@ export interface FileRoutesByTo {
   '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
   '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
   '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -228,11 +244,13 @@ export interface FileRoutesById {
   '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
   '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
   '/order-complete': typeof OrderCompleteRoute
   '/pay': typeof PayRoute
   '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
@@ -257,11 +275,13 @@ export interface FileRouteTypes {
     | '/faith-protection'
     | '/imprint'
     | '/membros'
+    | '/my-script'
     | '/obrigado'
     | '/offer'
     | '/order-complete'
     | '/pay'
     | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -284,11 +304,13 @@ export interface FileRouteTypes {
     | '/faith-protection'
     | '/imprint'
     | '/membros'
+    | '/my-script'
     | '/obrigado'
     | '/offer'
     | '/order-complete'
     | '/pay'
     | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -311,11 +333,13 @@ export interface FileRouteTypes {
     | '/faith-protection'
     | '/imprint'
     | '/membros'
+    | '/my-script'
     | '/obrigado'
     | '/offer'
     | '/order-complete'
     | '/pay'
     | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
     | '/quiz'
     | '/refund'
@@ -339,11 +363,13 @@ export interface RootRouteChildren {
   FaithProtectionRoute: typeof FaithProtectionRoute
   ImprintRoute: typeof ImprintRoute
   MembrosRoute: typeof MembrosRoute
+  MyScriptRoute: typeof MyScriptRoute
   ObrigadoRoute: typeof ObrigadoRoute
   OfferRoute: typeof OfferRoute
   OrderCompleteRoute: typeof OrderCompleteRoute
   PayRoute: typeof PayRoute
   PaymentHelpRoute: typeof PaymentHelpRoute
+  PrayerAudiosRoute: typeof PrayerAudiosRoute
   PrivacyRoute: typeof PrivacyRoute
   QuizRoute: typeof QuizRoute
   RefundRoute: typeof RefundRoute
@@ -434,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembrosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-script': {
+      id: '/my-script'
+      path: '/my-script'
+      fullPath: '/my-script'
+      preLoaderRoute: typeof MyScriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/obrigado': {
       id: '/obrigado'
       path: '/obrigado'
@@ -467,6 +500,13 @@ declare module '@tanstack/react-router' {
       path: '/payment-help'
       fullPath: '/payment-help'
       preLoaderRoute: typeof PaymentHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prayer-audios': {
+      id: '/prayer-audios'
+      path: '/prayer-audios'
+      fullPath: '/prayer-audios'
+      preLoaderRoute: typeof PrayerAudiosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -547,11 +587,13 @@ const rootRouteChildren: RootRouteChildren = {
   FaithProtectionRoute: FaithProtectionRoute,
   ImprintRoute: ImprintRoute,
   MembrosRoute: MembrosRoute,
+  MyScriptRoute: MyScriptRoute,
   ObrigadoRoute: ObrigadoRoute,
   OfferRoute: OfferRoute,
   OrderCompleteRoute: OrderCompleteRoute,
   PayRoute: PayRoute,
   PaymentHelpRoute: PaymentHelpRoute,
+  PrayerAudiosRoute: PrayerAudiosRoute,
   PrivacyRoute: PrivacyRoute,
   QuizRoute: QuizRoute,
   RefundRoute: RefundRoute,

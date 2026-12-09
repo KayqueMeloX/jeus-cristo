@@ -1,13 +1,26 @@
-import { KIT_BONUSES } from "@/lib/offer-kits";
+import { KIT_BONUSES, kitGuidesFor, kitLinksFor, type KitLink } from "@/lib/offer-kits";
+import type { PrayerCount } from "@/lib/prayer-tiers";
+import { pdfFileFor } from "@/lib/prayer-tiers";
 
 /** Maps a purchased item (from the thank-you URL) to its downloadable guide. Public, no login. */
-export interface DeliveryItem { title: string; pdf: string; bonuses?: readonly { title: string; pdf: string }[] }
+export interface DeliveryItem {
+  title: string; pdf: string;
+  /** Guides included in the kit, on top of the main PDF. */
+  guides?: readonly { title: string; pdf: string }[];
+  /** Pages the kit unlocks (personal Script, prayer audios). */
+  links?: readonly KitLink[];
+  bonuses?: readonly { title: string; pdf: string }[];
+}
+
+function kit(prayers: PrayerCount): DeliveryItem {
+  return { title: `Faith Activation – ${prayers} Daily Prayers`, pdf: pdfFileFor(prayers), guides: kitGuidesFor(prayers), links: kitLinksFor(prayers), bonuses: KIT_BONUSES };
+}
 
 const ITEMS: Record<string, DeliveryItem> = {
-  "27": { title: "Faith Activation – 60 Daily Prayers", pdf: "The-60-Sacred-Prayers-Archangel-Michael.pdf", bonuses: KIT_BONUSES },
-  "47": { title: "Faith Activation – 120 Daily Prayers", pdf: "The-120-Sacred-Prayers-Archangel-Michael.pdf", bonuses: KIT_BONUSES },
-  "77": { title: "Faith Activation – 180 Daily Prayers", pdf: "The-180-Sacred-Prayers-Archangel-Michael.pdf", bonuses: KIT_BONUSES },
-  "100": { title: "Faith Activation – 240 Daily Prayers", pdf: "The-240-Sacred-Prayers-Archangel-Michael.pdf", bonuses: KIT_BONUSES },
+  "27": kit(60),
+  "47": kit(120),
+  "77": kit(180),
+  "100": kit(240),
   activation: { title: "90-Day Faith Activation Plan", pdf: "90-Day-Faith-Activation-Plan.pdf" },
   protection: { title: "Faith Protection Prayers", pdf: "The-7-Holy-Seals-Family-Prayer-Study.pdf" },
 };

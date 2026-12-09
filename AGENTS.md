@@ -56,5 +56,8 @@ use the editor.
 - Prayer counts per kit live in `OFFER_KITS`; the prayers themselves live in `scripts/prayers/*.txt`, and `scripts/build-prayer-guides.py` regenerates the PDFs and `public/media/prayers-data.js` from them, so the page, the app reader and the files never disagree.
 - Mundpay names carrying a pre-enlargement count are mapped to the current guide for that price, so no buyer receives less than the page promises.
 
+- Guides, audios and pages promised per kit live in `KIT_GUIDES`, `DEVOTIONAL_AUDIOS` and `kitLinksFor` in `src/lib/offer-kits.ts`; the email and the confirmation page both read them, so a kit never gets a different bundle in each place.
+- The Blueprint and family guides are built by `scripts/build-offer-deliverables.py` from `scripts/deliverables/*.txt`, and the build fails under 201 pages, because the offer page promises 200+.
+
 ## Offer page look
 - The offer page uses the `.theme-faith` tokens and `font-display` utility in `src/styles.css`, with its web fonts linked from the route's own `head()`, so the look stays scoped to that page and other pages load no extra fonts.

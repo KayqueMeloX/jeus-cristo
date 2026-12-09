@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { KIT_BONUSES, OFFER_KITS } from "./offer-kits";
+import { AUDIOS_FROM, DEVOTIONAL_AUDIOS, KIT_BONUSES, KIT_GUIDES, OFFER_KITS, kitLinksFor } from "./offer-kits";
 import { productForOffer } from "./mundpay";
-import { deliveryFilesFor } from "./mundpay-delivery";
+import { deliveryFilesFor, deliveryLinksFor } from "./mundpay-delivery";
+import { faithScript, scriptName } from "./faith-script";
 import { deliveryFor } from "./order-delivery";
 
 describe("offer kits", () => {
@@ -28,15 +29,18 @@ describe("offer kits", () => {
 describe("free bonus delivery", () => {
   const bonusPdfs = KIT_BONUSES.map((b) => b.pdf);
   it.each([60, 120, 180, 240] as const)("a %i-prayer kit is emailed with every free bonus", (count) => {
-    expect(deliveryFilesFor([{ kind: "tier", count }]).map((f) => f.pdf)).toEqual([
-      `The-${count}-Sacred-Prayers-Archangel-Michael.pdf`, ...bonusPdfs,
-    ]);
+    const pdfs = deliveryFilesFor([{ kind: "tier", count }]).map((f) => f.pdf);
+    expect(pdfs[0]).toBe(`The-${count}-Sacred-Prayers-Archangel-Michael.pdf`);
+    expect(pdfs.slice(-bonusPdfs.length)).toEqual(bonusPdfs);
   });
   it("an upsell bought alone does not get the bonus", () => {
     expect(deliveryFilesFor([{ kind: "upsell", key: "protection" }]).map((f) => f.pdf)).toEqual(["The-7-Holy-Seals-Family-Prayer-Study.pdf"]);
   });
   it("a kit with an order bump delivers kit, bump and each bonus once", () => {
-    expect(deliveryFilesFor([{ kind: "tier", count: 180 }, { kind: "upsell", key: "protection" }])).toHaveLength(5);
+    const pdfs = deliveryFilesFor([{ kind: "tier", count: 180 }, { kind: "upsell", key: "protection" }]).map((f) => f.pdf);
+    // kit + bump + Blueprint + family guide + 3 bonuses
+    expect(pdfs).toHaveLength(7);
+    expect(new Set(pdfs).size).toBe(7);
   });
   it.each(["27", "47", "77", "100"])("the $%s confirmation page offers every bonus download", (item) => {
     expect(deliveryFor(item).bonuses?.map((b) => b.pdf)).toEqual(bonusPdfs);
@@ -75,5 +79,56 @@ describe("what each offer card lists", () => {
     const { kitLines } = await import("@/components/offer/KitCard");
     const kit = OFFER_KITS.find((k) => k.amt === amt);
     expect(kit && kitLines(kit)).toEqual(lines);
+  });
+});
+
+describe("items promised on the offer cards are delivered", () => {
+  const BLUEPRINT = "Faith-and-Abundance-Blueprint.pdf";
+  const REFLECTION = "Family-Reflection-Guide.pdf";
+  const COLLECTION = "Family-Devotional-Collection.pdf";
+  const emailed = (count: 60 | 120 | 180 | 240) => deliveryFilesFor([{ kind: "tier", count }]).map((f) => f.pdf);
+  const pages = (count: 60 | 120 | 180 | 240) => deliveryLinksFor([{ kind: "tier", count }], "Laura Smith").map((l) => l.path);
+
+  it("every guide and audio file exists on the site", () => {
+    for (const g of KIT_GUIDES) expect(existsSync(`public/media/ebooks/${g.pdf}`)).toBe(true);
+    expect(DEVOTIONAL_AUDIOS).toHaveLength(7);
+    for (const a of DEVOTIONAL_AUDIOS) expect(existsSync(`public/media/audio/${a.file}`)).toBe(true);
+  });
+  it("the Blueprint really has more than 200 pages", () => {
+    const pdf = readFileSync(`public/media/ebooks/${BLUEPRINT}`, "latin1");
+    expect((pdf.match(/\/Type\s*\/Page(?![a-zA-Z])/g) ?? []).length).toBeGreaterThan(200);
+  });
+  it.each([60, 120, 180, 240] as const)("the %i-prayer kit is emailed the Blueprint and the personal Script", (count) => {
+    expect(emailed(count)).toContain(BLUEPRINT);
+    expect(pages(count)).toContain("/my-script?name=Laura");
+  });
+  it("the 7 prayer audios come with the $47 kit and above, not with the $27 kit", () => {
+    expect(AUDIOS_FROM).toBe(120);
+    expect(pages(60)).not.toContain("/prayer-audios");
+    for (const count of [120, 180, 240] as const) expect(pages(count)).toContain("/prayer-audios");
+  });
+  it("the family reflection guide comes with the $77 kit and above", () => {
+    for (const count of [60, 120] as const) expect(emailed(count)).not.toContain(REFLECTION);
+    for (const count of [180, 240] as const) expect(emailed(count)).toContain(REFLECTION);
+  });
+  it("the family devotional collection comes only with the $100 kit", () => {
+    for (const count of [60, 120, 180] as const) expect(emailed(count)).not.toContain(COLLECTION);
+    expect(emailed(240)).toContain(COLLECTION);
+  });
+  it("an upsell bought alone gets none of the kit items", () => {
+    expect(deliveryFilesFor([{ kind: "upsell", key: "activation" }]).map((f) => f.pdf)).toEqual(["90-Day-Faith-Activation-Plan.pdf"]);
+    expect(deliveryLinksFor([{ kind: "upsell", key: "activation" }], "Laura")).toEqual([]);
+  });
+  it.each([["27", 1, 1], ["47", 1, 2], ["77", 2, 2], ["100", 3, 2]] as const)("the $%s confirmation page offers %i guides and %i pages", (item, guides, links) => {
+    expect(deliveryFor(item).guides).toHaveLength(guides);
+    expect(deliveryFor(item).links).toHaveLength(links);
+  });
+  it("the Script uses only the buyer's first name and ignores anything that is not a name", () => {
+    expect(scriptName("laura smith")).toBe("Laura");
+    expect(scriptName("<script>alert(1)</script>")).not.toMatch(/[<>()/]/);
+    expect(scriptName(undefined)).toBe("");
+    expect(kitLinksFor(60, "")[0]?.path).toBe("/my-script");
+    expect(faithScript("Laura")[0]?.lines[0]).toContain("I, Laura, am a child of God");
+    expect(faithScript("")[0]?.lines[0]).toContain("I, Beloved, am a child of God");
   });
 });
