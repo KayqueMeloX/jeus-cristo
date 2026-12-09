@@ -50,6 +50,7 @@ use the editor.
 - Keep front-offer recovery in the browser-only back-redirect helper, once per tab with fail-open storage and no upsell interception; checkout returns and BFCache must preserve attribution without marking a purchase.
 
 ## Offer kits
+- Offer-page card headings come from `title` in `OFFER_KITS`; `name` and `mundpayName` stay untouched, because delivery and the webhook identify kits by them.
 - Keep front-offer kit names, contents and the free bonus in `src/lib/offer-kits.ts`, and build delivery emails with `deliveryFilesFor`, so pages never promise an item the order does not deliver.
 - Mundpay names for front kits must keep "<N> Sacred Prayers" and avoid "seal", "protection" and "activation", because the webhook identifies products by name.
 - Prayer counts per kit live in `OFFER_KITS`; the prayers themselves live in `scripts/prayers/*.txt`, and `scripts/build-prayer-guides.py` regenerates the PDFs and `public/media/prayers-data.js` from them, so the page, the app reader and the files never disagree.

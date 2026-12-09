@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { installOfferBackRedirect } from "@/lib/back-redirect";
 
 import { KitCard } from "@/components/offer/KitCard";
+import { OfferInfo } from "@/components/offer/OfferInfo";
+import { ReflectionThemes } from "@/components/offer/ReflectionThemes";
 import { OFFER_KITS } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/offer")({
@@ -20,17 +22,6 @@ export const Route = createFileRoute("/offer")({
     ],
   }),
 });
-
-const WINNERS = [
-  { name: "Brian Sides", img: "/winner-brian.webp" },
-  { name: "Christine & Nick Jane", img: "/winner-christine.jpg" },
-  { name: "Deivison Alves Martins", img: "/winner-deivison.jpg" },
-  { name: "Robert Benaglio", img: "/winner-robert.jpg" },
-  { name: "Roberta Trumbo", img: "/winner-roberta.jpg" },
-  { name: "Terry Kennedy & Kay Yoxall", img: "/winner-terry-kay.jpg" },
-  { name: "Terry Peace", img: "/winner-terry.jpg" },
-  { name: "Jamie Kay, England", img: "/winner-jamie.webp" },
-];
 
 const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
 
@@ -141,15 +132,13 @@ export function OfferPage() {
       </div>
 
       <div className="mx-auto max-w-[760px] px-4 py-7 text-center">
-        {/* Logo */}
-        <img
-          src="/logo.png"
-          alt="TIME TO THRIVE"
-          className="mx-auto mb-4 block h-auto w-[150px] max-w-[52%] drop-shadow-[0_0_22px_rgba(243,195,78,0.35)]"
-          onError={(e) => {
-            (e.currentTarget as HTMLElement).style.display = "none";
-          }}
-        />
+        {/* Top links */}
+        <nav aria-label="Help and policies" className="mb-5 flex flex-wrap justify-center gap-x-4 gap-y-1 font-sans text-sm text-[#cdb86a]">
+          <a href="/support" className="underline-offset-2 hover:underline">Support</a>
+          <a href="/refund" className="underline-offset-2 hover:underline">Refund Policy</a>
+          <a href="/privacy" className="underline-offset-2 hover:underline">Privacy Policy</a>
+          <a href="/terms" className="underline-offset-2 hover:underline">Terms of Use</a>
+        </nav>
 
         {/* Headline */}
         <h1 className="mx-auto my-2 max-w-[690px] text-3xl font-bold leading-tight text-[#f3c34e] sm:text-4xl">
@@ -227,49 +216,16 @@ export function OfferPage() {
         {/* CHECKOUT OFFER CONTENT — ALWAYS 100% VISIBLE AND FIXED */}
         {/* ======================================================== */}
         <div id="offerPitch" className="block w-full">
-          {/* Recent Winners */}
-          <div id="winners" className="my-8">
-            <h2 className="mb-4 text-2xl font-bold text-[#f3c34e] sm:text-3xl">
-              🏆 Recent Winners
-            </h2>
-            <div className="mx-auto grid max-w-[520px] grid-cols-2 gap-3.5 sm:max-w-[820px] sm:grid-cols-4">
-              {WINNERS.map((w, idx) => (
-                <div key={idx} className="flex flex-col items-center">
-                  <img
-                    src={w.img}
-                    alt={w.name}
-                    loading="lazy"
-                    className="aspect-square w-full rounded-[14px] border-[3px] border-[#f3c34e] object-cover shadow-[0_0_16px_rgba(243,195,78,0.3)]"
-                  />
-                  <div className="mt-2 text-sm font-bold text-[#f3c34e]">{w.name}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* What you receive */}
-          <div id="cleanInfo" className="my-8">
-            <p className="mx-auto max-w-[520px] text-lg text-[#fff7e6]">
-              Every seed includes your Sacred Prayers guide,{" "}
-              <b className="text-[#f3c34e]">3 free bonus guides</b> and the{" "}
-              <b className="text-[#f3c34e]">members app</b>.
-            </p>
-            <p className="mt-2 text-sm italic text-[#ffe9ab]">
-              Sent by email right after payment · 30-day money-back guarantee (
-              <a href="/refund" className="font-bold text-[#f3c34e] underline">
-                Refund Policy
-              </a>
-              )
-            </p>
-          </div>
+          <ReflectionThemes />
+          <OfferInfo />
 
           {/* Make your choice now Header */}
-          <h2 id="chooseHead" className="my-8 text-2xl font-bold text-[#f3c34e] sm:text-3xl">
+          <h2 id="chooseHead" className="my-8 text-2xl text-[#f3c34e] sm:text-3xl">
             {userName ? `${userName}, make your choice now` : "Make your choice now"}
           </h2>
 
           {/* 4 Seeds Section (Images + Checkout Buttons) */}
-          <div id="seeds" className="mx-auto flex max-w-[600px] flex-col gap-8">
+          <div id="seeds" className="mx-auto flex max-w-[600px] flex-col gap-10">
             {OFFER_KITS.map((kit) => (
               <KitCard
                 key={kit.amt}
