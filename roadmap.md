@@ -29,5 +29,5 @@
 # Mundpay automatic recovery
 - [x] Add authenticated refused/abandoned recovery with exact product links and attribution, without purchase events.
 - [x] Add durable duplicate suppression and close recovery on paid/refunded/chargeback/canceled events.
-- [ ] Test recovery and paid-delivery regressions.
+- [x] Test recovery and paid-delivery regressions (71 automated tests; no real provider event).
 - [ ] Activate recovery — requires the shared token in Secrets and the Mundpay URL, enabling refused/abandoned events, publication and a real provider event.
