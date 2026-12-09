@@ -18,11 +18,9 @@ export interface UpsellShellProps {
 export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter = 0, children }: UpsellShellProps) {
   const [revealed, setRevealed] = useState(!videoSrc || revealAfter <= 0);
 
-  const [orderItem, setOrderItem] = useState("");
   useEffect(() => {
     rememberPurchase(window.location.search);
     try { firePurchasePixel(window.location.search, localStorage, (window as unknown as { fbq?: unknown }).fbq); } catch { /* pixel blocked */ }
-    setOrderItem(new URLSearchParams(window.location.search).get("amt") ?? "");
   }, []);
 
   return (
@@ -31,8 +29,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
         ⚠ Do not close this page or press the back button. Your spiritual journey is not yet complete.
       </div>
       <div className="border-b border-border bg-card px-4 py-3 text-center text-sm">
-        ✅ Your order is confirmed. Your guide was sent to your email —{" "}
-        <a href={`/order-complete${orderItem ? `?item=${orderItem}` : ""}`} className="font-semibold text-primary underline">download it now (no login needed)</a>.
+        ✅ Your order is confirmed. Your guide was sent to your email.
       </div>
       <main className="mx-auto max-w-2xl px-4 py-10 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">{eyebrow}</p>
@@ -48,7 +45,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">
         <p>Billing is processed securely by Mundpay.</p>
-        <p className="mt-1">How you receive your product: instant PDF download on this site (no password), plus a download link sent to your email. 30-day money-back guarantee.</p>
+        <p className="mt-1">Your product download link is sent to your checkout email. 30-day money-back guarantee.</p>
         <p className="mt-2"><a href="/imprint" className="underline">Imprint</a> · <a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/refund" className="underline">Refund</a></p>
       </footer>
     </div>
