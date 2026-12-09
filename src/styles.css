@@ -164,6 +164,26 @@
   pointer-events: none !important;
 }
 
+/* Warm dark-gold theme of the offer page: Cormorant Garamond headings, Manrope for small print. */
+.theme-faith {
+  --background: oklch(16% 0.02 70);
+  --foreground: oklch(97% 0.025 85);
+  --card: oklch(21% 0.025 70);
+  --card-foreground: oklch(97% 0.025 85);
+  --primary: oklch(82% 0.13 85);
+  --primary-foreground: oklch(20% 0.03 70);
+  --muted: oklch(24% 0.02 70);
+  --muted-foreground: oklch(74% 0.035 80);
+  --border: oklch(42% 0.06 80);
+  --font-sans: "Manrope", sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@utility font-display {
+  font-family: "Cormorant Garamond", serif;
+}
+
 /* Sacred dark-gold theme used by the post-purchase upsell pages (matches the offer page). */
 .theme-sanctuary {
   --background: oklch(0.16 0.012 270);

@@ -20,6 +20,11 @@ export const Route = createFileRoute("/offer")({
       { name: "twitter:card", content: "summary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" },
+    ],
   }),
 });
 
@@ -121,36 +126,34 @@ export function OfferPage() {
   };
 
   return (
-    <div className="relative isolate min-h-screen w-full text-[#fff7e6] font-serif">
+    <div className="theme-faith font-display relative isolate min-h-screen w-full">
       {/* Fixed background image + dark overlay (same structure as reference page) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 -z-10 bg-cover bg-center pointer-events-none"
         style={{ backgroundImage: "url('/background.jpg')", backgroundColor: "#050403" }}
       >
-        <div className="absolute inset-0 bg-[rgba(22,18,12,0.82)]" />
+        <div className="absolute inset-0 bg-background/80" />
       </div>
 
-      <div className="mx-auto max-w-[760px] px-4 py-7 text-center">
-        {/* Top links */}
-        <nav aria-label="Help and policies" className="mb-5 flex flex-wrap justify-center gap-x-4 gap-y-1 font-sans text-sm text-[#cdb86a]">
-          <a href="/support" className="underline-offset-2 hover:underline">Support</a>
-          <a href="/refund" className="underline-offset-2 hover:underline">Refund Policy</a>
-          <a href="/privacy" className="underline-offset-2 hover:underline">Privacy Policy</a>
-          <a href="/terms" className="underline-offset-2 hover:underline">Terms of Use</a>
+      <header className="mx-auto max-w-3xl px-4 pt-4 font-sans text-sm">
+        <nav aria-label="Legal" className="flex flex-wrap justify-center gap-4 font-semibold text-muted-foreground">
+          <a href="/support" className="underline underline-offset-4 hover:text-foreground">Support</a>
+          <a href="/refund" className="underline underline-offset-4 hover:text-foreground">Refund Policy</a>
+          <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
+          <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
         </nav>
+      </header>
 
-        {/* Headline */}
-        <h1 className="mx-auto my-2 max-w-[690px] text-3xl font-bold leading-tight text-[#f3c34e] sm:text-4xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 text-center sm:px-6">
+        <h1 className="text-3xl font-bold leading-tight text-primary md:text-5xl">
           {userName
             ? `${userName}, you've made it this far… and that's no accident.`
             : "You've made it this far… and that's no accident."}
         </h1>
 
-        {/* Subtitle */}
-        <p className="mx-auto mb-6 max-w-[640px] text-lg text-[#fff7e6] sm:text-xl">
-          Today is <b className="text-[#f3c34e]">{todayDate || "today"}</b> — the first day of your
-          new reality.
+        <p className="mx-auto mt-4 max-w-xl text-xl">
+          Today is <b>{todayDate || "today"}</b> – the first day of your new reality.
         </p>
 
         {/* Video Box */}
@@ -219,13 +222,11 @@ export function OfferPage() {
           <ReflectionThemes />
           <OfferInfo />
 
-          {/* Make your choice now Header */}
-          <h2 id="chooseHead" className="my-8 text-2xl text-[#f3c34e] sm:text-3xl">
+          <h2 id="chooseHead" className="mt-10 text-3xl font-bold text-primary">
             {userName ? `${userName}, make your choice now` : "Make your choice now"}
           </h2>
 
-          {/* 4 Seeds Section (Images + Checkout Buttons) */}
-          <div id="seeds" className="mx-auto flex max-w-[600px] flex-col gap-10">
+          <div id="seeds" className="mx-auto mt-6 flex max-w-md flex-col gap-8">
             {OFFER_KITS.map((kit) => (
               <KitCard
                 key={kit.amt}
@@ -237,29 +238,22 @@ export function OfferPage() {
             ))}
           </div>
 
-          {/* Footer */}
-          <footer className="mx-auto mt-14 max-w-[860px] border-t border-[#3a3018] px-4 pt-7 pb-4 text-center text-sm leading-relaxed text-[#9a8f6f]">
-            <div className="mb-3 flex flex-wrap justify-center gap-4 font-bold">
-              <a href="/terms" className="text-[#cdb86a] underline">
-                Terms of Use
-              </a>
-              <a href="/privacy" className="text-[#cdb86a] underline">
-                Privacy Policy
-              </a>
-              <a href="/refund" className="text-[#cdb86a] underline">
-                Refund Policy
-              </a>
-              <a href="/support" className="text-[#cdb86a] underline">
-                Support
-              </a>
-              <a href="/imprint" className="text-[#cdb86a] underline">
-                Imprint
-              </a>
-            </div>
-            <p className="mb-2">Digital product delivered by email immediately after purchase. Payments are processed securely by Mundpay.</p>
-            <p className="mx-auto max-w-[640px] text-xs italic opacity-85">
-              Educational and inspirational content. Results vary from person to person. This is not
-              financial, medical, or professional advice.
+          <p className="mt-6 font-sans text-sm italic text-muted-foreground">
+            30-day refund guarantee · Immediate digital access · 100% digital, nothing is shipped.
+          </p>
+
+          <footer className="mx-auto mt-12 max-w-3xl border-t border-border px-4 py-8 text-center font-sans text-sm text-muted-foreground">
+            <nav aria-label="Legal" className="mb-4 flex flex-wrap justify-center gap-4 font-semibold">
+              <a href="/support" className="underline underline-offset-4 hover:text-foreground">Support</a>
+              <a href="/refund" className="underline underline-offset-4 hover:text-foreground">Refund Policy</a>
+              <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
+              <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
+              <a href="/imprint" className="underline underline-offset-4 hover:text-foreground">Imprint</a>
+            </nav>
+            <p>Digital product: immediate access to the members area and by email after payment. Payments are processed securely by Mundpay.</p>
+            <p className="mx-auto mt-3 max-w-xl italic">
+              Inspirational and spiritual content for personal reflection. Results vary from person to person. This is not
+              financial, medical, legal or professional advice, and no specific outcome is promised.
             </p>
           </footer>
         </div>

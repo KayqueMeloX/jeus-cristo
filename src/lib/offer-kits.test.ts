@@ -64,3 +64,16 @@ describe("prayers promised by each kit", () => {
     expect(deliveryFilesFor([{ kind: "tier", count: prayers }])[0]?.pdf).toBe(tier.filename);
   });
 });
+
+describe("what each offer card lists", () => {
+  it.each([
+    ["27", ["Faith & Abundance Blueprint – biblical study guide (PDF)", "Members area access"]],
+    ["47", ["Everything in Seed of Faith", "7 daily devotional prayer audios (MP3)"]],
+    ["77", ["Everything in Roots of Faith", "Guided family reflection material"]],
+    ["100", ["Everything in Harvest of Faith", "Full devotional collection for the family"]],
+  ] as const)("the $%s card shows the wording the owner chose", async (amt, lines) => {
+    const { kitLines } = await import("@/components/offer/KitCard");
+    const kit = OFFER_KITS.find((k) => k.amt === amt);
+    expect(kit && kitLines(kit)).toEqual(lines);
+  });
+});
