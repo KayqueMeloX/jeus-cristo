@@ -11,8 +11,7 @@ export const MUNDPAY_LINKS: Record<string, string> = {
   activation: "https://checkout.mundpay.com/01a213ef-53cf-717b-9f77-c552791d6456",
   activationDiscount: "https://checkout.mundpay.com/01a213fa-643b-73f7-a5f4-63c80913b32f",
   journey: "https://checkout.mundpay.com/01a21917-8712-73dc-af0f-ed41e90f0dda?ref=",
-  // The former Holy Seals checkout was repurposed for Sanctuary by the owner.
-  protection: "",
+  protection: "https://checkout.mundpay.com/01a26a66-df6d-729c-8292-c65950962e9d?ref=",
 };
 
 /** USD amounts shared by checkout entry points and post-purchase offers. */

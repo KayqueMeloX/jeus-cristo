@@ -38,4 +38,5 @@
 - [x] Support the $37 Sanctuary product in tracking and paid-order delivery, with tests (117 passing).
 - [x] Verify the $37 page, original VSL, 392-second reveal, attributed checkout and decline to Holy Seals on desktop and mobile (video progress and external checkout simulated; no real payment).
 - [x] Connect the Sanctuary checkout after the owner confirmed repurposing the previous Holy Seals product.
-- [ ] Restore the Holy Seals buy button and recovery — waiting for its replacement Mundpay checkout link.
+- [x] Restore the Holy Seals buy button and recovery with its replacement Mundpay checkout link.
+- [x] Verify the restored Holy Seals checkout and final app navigation on desktop and mobile (external checkout and video progress simulated; no real payment).

@@ -24,8 +24,9 @@ describe("Mundpay checkout mapping", () => {
     expect(checkoutLink("journey")).toBe("https://checkout.mundpay.com/01a21917-8712-73dc-af0f-ed41e90f0dda?ref=");
     expect(UPSELL_VALUES["journey"]).toBe(37);
   });
-  it("does not sell Sanctuary when the requested product is Holy Seals", () => {
-    expect(checkoutLink("protection")).toBe("/support");
+  it("routes the $47 Holy Seals to its replacement checkout, not Sanctuary", () => {
+    expect(checkoutLink("protection")).toBe("https://checkout.mundpay.com/01a26a66-df6d-729c-8292-c65950962e9d?ref=");
+    expect(UPSELL_VALUES["protection"]).toBe(47);
     expect(checkoutLink("protection")).not.toBe(checkoutLink("journey"));
   });
 });
