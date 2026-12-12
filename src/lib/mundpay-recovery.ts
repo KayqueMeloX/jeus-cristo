@@ -1,6 +1,6 @@
 import type { MundpaySale } from "./mundpay";
 import { productForOffer } from "./mundpay";
-import { checkoutLink } from "./checkout-links";
+import { checkoutLink, FALLBACK_CHECKOUT } from "./checkout-links";
 import { OFFER_KITS } from "./offer-kits";
 
 export type RecoveryReason = "refused" | "abandoned";
@@ -32,7 +32,9 @@ export function recoveryCheckout(sale: MundpaySale): string | null {
   if (!product) return null;
   const key = product.kind === "upsell" ? product.key : OFFER_KITS.find((kit) => kit.prayers === product.count)?.amt;
   if (!key) return null;
-  const url = new URL(checkoutLink(key));
+  const destination = checkoutLink(key);
+  if (destination === FALLBACK_CHECKOUT) return null;
+  const url = new URL(destination);
   for (const [name, value] of Object.entries(sale.tracking)) {
     if (/^utm_(source|campaign|medium|content|term)$/.test(name) || ["fbclid", "src", "sck"].includes(name)) {
       url.searchParams.set(name, value);

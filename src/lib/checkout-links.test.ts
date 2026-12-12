@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkoutLink } from "./checkout-links";
+import { checkoutLink, UPSELL_VALUES } from "./checkout-links";
 
 describe("Mundpay checkout mapping", () => {
   it("routes the $27 tier to its supplied checkout", () => {
@@ -20,7 +20,12 @@ describe("Mundpay checkout mapping", () => {
   it("routes the $47 wheel downsell to its distinct checkout", () => {
     expect(checkoutLink("activationDiscount")).toBe("https://checkout.mundpay.com/01a213fa-643b-73f7-a5f4-63c80913b32f");
   });
-  it("routes the $47 Holy Seals upsell to its supplied checkout", () => {
-    expect(checkoutLink("protection")).toBe("https://checkout.mundpay.com/01a21917-8712-73dc-af0f-ed41e90f0dda");
+  it("routes the $37 Sanctuary pass to the repurposed checkout", () => {
+    expect(checkoutLink("journey")).toBe("https://checkout.mundpay.com/01a21917-8712-73dc-af0f-ed41e90f0dda?ref=");
+    expect(UPSELL_VALUES["journey"]).toBe(37);
+  });
+  it("does not sell Sanctuary when the requested product is Holy Seals", () => {
+    expect(checkoutLink("protection")).toBe("/support");
+    expect(checkoutLink("protection")).not.toBe(checkoutLink("journey"));
   });
 });

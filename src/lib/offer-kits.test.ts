@@ -27,6 +27,10 @@ describe("offer kits", () => {
 });
 
 describe("free bonus delivery", () => {
+  it("the Sanctuary pass has matching email and order-confirmation delivery", () => {
+    expect(deliveryFilesFor([{ kind: "upsell", key: "journey" }])).toEqual([{ title: "Sanctuary VIP Lifetime Pass", pdf: "Faith-Daily-Sanctuary-Devotional.pdf", bonus: false }]);
+    expect(deliveryFor("journey")).toEqual({ title: "Sanctuary VIP Lifetime Pass", pdf: "Faith-Daily-Sanctuary-Devotional.pdf" });
+  });
   const bonusPdfs = KIT_BONUSES.map((b) => b.pdf);
   it.each([60, 120, 180, 240] as const)("a %i-prayer kit is emailed with every free bonus", (count) => {
     const pdfs = deliveryFilesFor([{ kind: "tier", count }]).map((f) => f.pdf);

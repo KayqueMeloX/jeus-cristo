@@ -1,8 +1,6 @@
-import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
+import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-
-const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
 
 export const Route = createFileRoute("/pay")({
   component: PaySlug,
@@ -22,12 +20,12 @@ function PaySlug() {
     if (typeof window !== "undefined") {
       const search = window.location.search || "";
       const params = new URLSearchParams(search);
-      const seed = params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
-      const baseStripe = STRIPE_LINKS[seed.trim()] || checkoutLink("27");
+      const seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+      const baseStripe = checkoutLink(seed.trim());
 
       const forwardParams = new URLSearchParams();
       params.forEach((val, key) => {
-        if (key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
+        if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
           forwardParams.append(key, val);
         }
       });
@@ -39,7 +37,7 @@ function PaySlug() {
       try {
         if (typeof (window as any).fbq === "function") {
           (window as any).fbq("track", "InitiateCheckout", {
-            value: Number(seed) || 27,
+            value: UPSELL_VALUES[seed] ?? (Number(seed) || 27),
             currency: "USD",
           });
         }

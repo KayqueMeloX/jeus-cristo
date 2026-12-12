@@ -30,7 +30,7 @@ export const Route = createFileRoute("/offer")({
   }),
 });
 
-const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
+const STRIPE_LINKS: Record<string, string> = MUNDPAY_LINKS;
 
 export function OfferPage() {
   useEffect(() => installOfferBackRedirect(window), []);

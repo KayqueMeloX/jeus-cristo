@@ -66,6 +66,7 @@ function tierForNamedCount(n: number, usd: number): PrayerCount | undefined {
 export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   const usd = Math.round(toUsd(offer.price));
   const name = (offer.name ?? "").toLowerCase();
+  if (name.includes("sanctuary") || name.includes("lifetime pass")) return { kind: "upsell", key: "journey" };
   if (name.includes("seal") || name.includes("protection")) return { kind: "upsell", key: "protection" };
   if (name.includes("activation")) {
     if (usd === 97) return { kind: "upsell", key: "activation" };
@@ -75,6 +76,7 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   const namedCount = named ? tierForNamedCount(Number(named[1]), usd) : undefined;
   if (namedCount) return { kind: "tier", count: namedCount };
   // No recognisable name: fall back to the offer role and price.
+  if (usd === 37) return { kind: "upsell", key: "journey" };
   if (offer.type === "up_sell" && usd === 97) return { kind: "upsell", key: "activation" };
   if (offer.type === "down_sell" && usd === 47) return { kind: "upsell", key: "activationDiscount" };
   if (offer.type === "up_sell" && usd === 47) return { kind: "upsell", key: "protection" };

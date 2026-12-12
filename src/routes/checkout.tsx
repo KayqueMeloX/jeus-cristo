@@ -1,12 +1,8 @@
-import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
+import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
 import { rememberCheckoutReturn } from "@/lib/back-redirect";
-
-const STRIPE_LINKS: Record<string, string> = { ...MUNDPAY_LINKS, journey: "/faith-protection" };
-
-const UPSELL_VALUE: Record<string, number> = { activation: 97, activationDiscount: 47, journey: 0, protection: 47 };
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutSlug,
@@ -32,7 +28,7 @@ function CheckoutSlug() {
       const search = window.location.search || "";
       const params = new URLSearchParams(search);
       const seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
-      const baseStripe = STRIPE_LINKS[seed.trim()] || checkoutLink("27");
+      const baseStripe = checkoutLink(seed.trim());
 
       const forwardParams = new URLSearchParams();
       params.forEach((val, key) => {
@@ -55,7 +51,7 @@ function CheckoutSlug() {
         if (typeof w.fbq === "function" && !w.__icFired) {
           w.__icFired = true;
           w.fbq("track", "InitiateCheckout", {
-            value: UPSELL_VALUE[seed] ?? (Number(seed) || 27),
+            value: UPSELL_VALUES[seed] ?? (Number(seed) || 27),
             currency: "USD",
           }, { eventID: `ic_${seed}_${Date.now()}` });
         }

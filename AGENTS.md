@@ -34,6 +34,7 @@ use the editor.
 
 ## Checkout configuration
 - Keep payment destinations in `src/lib/checkout-links.ts` and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
+- Keep upsell USD values in `UPSELL_VALUES` for both checkout entry points; repurposed payment links must be removed from their former product to prevent wrong-product purchases.
 
 ## Mundpay sales webhook
 - Mundpay postbacks: enforce `?token=` only when `MUNDPAY_WEBHOOK_SECRET` is set (Mundpay has no signing field); otherwise rely on strict payload validation. Paid orders are also sent to UTMify from the webhook as a backup to Mundpay's native integration, reusing the Mundpay order id so UTMify merges instead of duplicating.

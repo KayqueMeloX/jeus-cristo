@@ -22,6 +22,7 @@ const ITEMS: Record<string, DeliveryItem> = {
   "77": kit(180),
   "100": kit(240),
   activation: { title: "90-Day Faith Activation Plan", pdf: "90-Day-Faith-Activation-Plan.pdf" },
+  journey: { title: "Sanctuary VIP Lifetime Pass", pdf: "Faith-Daily-Sanctuary-Devotional.pdf" },
   protection: { title: "Faith Protection Prayers", pdf: "The-7-Holy-Seals-Family-Prayer-Study.pdf" },
 };
 

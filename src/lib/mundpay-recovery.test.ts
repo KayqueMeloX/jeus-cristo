@@ -52,7 +52,7 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
     [10000, "240 Sacred Prayers", "01a213df-e59f-71ec-b914-859eeb17cb34"],
     [9700, "Faith Activation", "01a213ef-53cf-717b-9f77-c552791d6456"],
     [4700, "Faith Activation Special Access", "01a213fa-643b-73f7-a5f4-63c80913b32f"],
-    [4700, "7 Holy Seals", "01a21917-8712-73dc-af0f-ed41e90f0dda"],
+    [3700, "Sanctuary VIP Lifetime Pass", "01a21917-8712-73dc-af0f-ed41e90f0dda"],
   ])("recovers %s cents for %s to its own checkout", (price, name, id) => {
     const checkout = recoveryCheckout(sale(Number(price), String(name)));
     expect(checkout).not.toBeNull();
@@ -72,6 +72,9 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
   it("skips unknown products and non-USD purchases", () => {
     expect(recoveryCheckout(sale(8800, "Unknown product"))).toBeNull();
     expect(recoveryCheckout({ ...sale(), currency: "BRL" })).toBeNull();
+  });
+  it("does not recover Holy Seals to the checkout now selling Sanctuary", () => {
+    expect(recoveryCheckout(sale(4700, "7 Holy Seals"))).toBeNull();
   });
 });
 

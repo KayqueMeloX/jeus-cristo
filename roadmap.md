@@ -31,3 +31,11 @@
 - [x] Add durable duplicate suppression and close recovery on paid/refunded/chargeback/canceled events.
 - [x] Test recovery and paid-delivery regressions (71 automated tests; no real provider event).
 - [ ] Activate recovery — requires the shared token in Secrets and the Mundpay URL, enabling refused/abandoned events, publication and a real provider event.
+
+# Sanctuary lifetime upsell
+- Paused at the owner's request ("vamos fazer diferente"); no publication. Await the revised direction before continuing or browser verification.
+- [ ] Replace the subscription copy while preserving the VSL, reveal timing and funnel sequence.
+- [x] Support the $37 Sanctuary product in tracking and paid-order delivery, with tests (117 passing).
+- [ ] Verify the page and decline path on desktop and mobile.
+- [x] Connect the Sanctuary checkout after the owner confirmed repurposing the previous Holy Seals product.
+- [ ] Restore the Holy Seals buy button and recovery — waiting for its replacement Mundpay checkout link.

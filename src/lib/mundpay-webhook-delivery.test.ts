@@ -80,6 +80,16 @@ describe("Mundpay postback delivery", () => {
       trackingParameters: expect.objectContaining({ utm_campaign: "test-campaign|111222333444", utm_content: "test-creative|555666777888" }),
     }));
   });
+  it("delivers the $37 lifetime pass without confusing it with a prayer kit or Holy Seals", async () => {
+    expect((await deliver({ ...sale, amount: 3700, offers: [{ name: "Sanctuary VIP Lifetime Pass", price: 3700, type: "principal" }] })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id, customData: { value: 37, currency: "USD" } }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({ orderId: sale.id, products: [expect.objectContaining({ name: "Sanctuary VIP Lifetime Pass", priceInCents: 3700 })], trackingParameters: expect.objectContaining({ utm_content: "test-creative" }) }));
+    const request = vi.mocked(fetch).mock.calls[0]?.[1];
+    const email = JSON.parse(String(request?.body)) as { subject: string; htmlContent: string; attachment: { name: string }[] };
+    expect(email.subject).toContain("Sanctuary VIP Lifetime Pass");
+    expect(email.htmlContent).toContain("/faith-app?paid=true");
+    expect(email.attachment.map((item) => item.name)).toEqual(["Faith-Daily-Sanctuary-Devotional.pdf"]);
+  });
   it("does not send any conversion or email for a forged notification", async () => {
     expect((await deliver(sale, "forged" )).status).toBe(401);
     expect(state.meta).not.toHaveBeenCalled();

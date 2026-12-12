@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
+import { MUNDPAY_LINKS } from "@/lib/checkout-links";
 import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
 import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
@@ -36,6 +37,7 @@ function FaithProtection() {
         price="$47"
         buyHref={upsellCheckoutUrl("protection", search)}
         buyLabel="Yes — add the 7 Holy Seals for $47"
+        oneClick={!MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"
         onDecline={() => { window.location.href = memberAppUrl(); }}
       >

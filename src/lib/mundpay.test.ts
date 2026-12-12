@@ -21,6 +21,14 @@ describe("mundpay", () => {
 });
 
 describe("mundpay product names", () => {
+  it("identifies the Sanctuary lifetime pass by name before price", () => {
+    expect(productForOffer({ name: "Sanctuary VIP Lifetime Pass", price: 3700, type: "principal" })).toEqual({ kind: "upsell", key: "journey" });
+    expect(productForOffer({ name: "Faith Daily Sanctuary", price: 4700, type: "principal" })).toEqual({ kind: "upsell", key: "journey" });
+  });
+  it("recognizes the $37 pass when Mundpay omits its name", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [], amount: 37 })).toEqual([{ kind: "upsell", key: "journey" }]);
+  });
   it("tells the three $47 products apart by name", () => {
     expect(productForOffer({ price: 4700, type: "principal", name: "Seed of Faith — 120 Sacred Prayers" })).toEqual({ kind: "tier", count: 120 });
     expect(productForOffer({ price: 4700, type: "principal", name: "90-Day Faith Activation Plan 50%" })).toEqual({ kind: "upsell", key: "activationDiscount" });

@@ -10,10 +10,10 @@ export const Route = createFileRoute("/faith-journey")({
   component: FaithJourney,
   head: () => ({
     meta: [
-      { title: "Faith Daily Sanctuary — 7 Days Free" },
-      { name: "description", content: "Try the Faith Daily Sanctuary app free for 7 days: morning devotionals, SOS prayers and an answered-prayer journal." },
-      { property: "og:title", content: "Faith Daily Sanctuary — 7 Days Free" },
-      { property: "og:description", content: "Morning devotionals, SOS prayers and an answered-prayer journal." },
+      { title: "Sanctuary VIP Lifetime Pass — $37 One-Time" },
+      { name: "description", content: "Get lifetime access to Faith Daily Sanctuary for one payment of $37. No subscription, no monthly fees, with a 30-day money-back guarantee." },
+      { property: "og:title", content: "Sanctuary VIP Lifetime Pass — $37 One-Time" },
+      { property: "og:description", content: "Your daily faith companion with lifetime access. One payment of $37, no monthly fees, and a 30-day guarantee." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -33,9 +33,10 @@ const FEATURES = [
 const ALONE = ["The habit fades after 3–4 busy mornings", "Anxiety wins the late-night battles", "Your materials get lost in your inbox", "No record of how God has answered you"];
 const WITH = ["5 quiet minutes ready every morning", "An SOS prayer in your pocket for hard moments", "Everything you own in one place", "A growing journal of answered prayers"];
 const FAQ = [
-  { q: "Will I be charged today?", a: "No. You pay $0 today. Your card is only charged $19/month after the 7 free days." },
+  { q: "Will I be charged today?", a: "Yes. You pay $37 once for your Sanctuary VIP Lifetime Pass. There is no free trial, subscription or automatic renewal." },
   { q: "Do I need to download anything?", a: "No. The Sanctuary opens right in your phone's browser." },
-  { q: "How do I cancel?", a: "Any time, by emailing our support. Cancel before day 7 and you pay nothing." },
+  { q: "Will I ever pay a monthly fee?", a: "No. Your pass gives you lifetime access to the Sanctuary for one payment. No monthly or annual fees." },
+  { q: "What if it is not right for me?", a: "Your purchase is covered by our 30-day money-back guarantee. Contact support within 30 days to request a refund." },
   { q: "Is this different from my 90-Day Plan?", a: "Yes. The plan is a guide you download. The Sanctuary is a daily companion." },
 ];
 
@@ -45,23 +46,27 @@ function FaithJourney() {
   useEffect(() => setSearch(window.location.search), []);
   const offer = (
     <OfferCard
-      price="7 days free"
+      price="$37"
       buyHref={upsellCheckoutUrl("journey", search)}
-      buyLabel="Yes! Start my 7 free days ($0 today)"
-      note="$0 today · then $19/month · cancel anytime before day 7 and pay nothing"
+      buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
+      note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"
       onDecline={() => navigate({ to: "/faith-protection" })}
-    />
+    >
+      <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Lifetime Pass</h2>
+      <p className="text-sm text-muted-foreground">No subscription required. Unlock your daily Sanctuary with a single payment.</p>
+    </OfferCard>
   );
   return (
     <UpsellShell
-      eyebrow="One last gift"
-      title={<>One last gift: <span className="text-primary">your daily Sanctuary.</span></>}
+      eyebrow="Your one-time lifetime invitation"
+      title={<>Your daily Sanctuary. <span className="text-primary">Yours for life.</span></>}
       videoSrc={vslVideo.url}
       videoPoster={vslCover.url}
       revealAfter={REVEAL_AFTER}
     >
       <div className="space-y-10">
+        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">Special member offer: one payment of $37 replaces the subscription. No trial and no recurring charges.</p>
         <img src={phoneImg.url} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">
