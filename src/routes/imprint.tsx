@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 
 /** Legal notice (Imprint) required by the payment provider / German DDG §5. Keep the data below up to date. */
 const LEGAL = {
   name: "Kayque Melo",
-  business: "Time to Thrive (sole proprietor)",
+  business: "My Faith Sanctuary (sole proprietor)",
   address: "Rua Dr. Francisco Sá Carneiro Nº 75, 2120-230 Foros de Salvaterra, Portugal",
   email: "support.fakko.solutions@gmail.com",
   phone: "+351 966 979 710",
@@ -13,12 +14,7 @@ export const Route = createFileRoute("/imprint")({
   component: Imprint,
   head: () => ({
     meta: [
-      { title: "Imprint / Legal Notice — Jesus Cristo App" },
-      { name: "description", content: "Legal notice (Imprint): who operates this site, contact details, legal representation and content responsibility." },
-      { property: "og:title", content: "Imprint / Legal Notice — Jesus Cristo App" },
-      { property: "og:description", content: "Operator, contact details and legal information for this website." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Imprint / Legal Notice — My Faith Sanctuary", description: "Legal notice (Imprint): who operates this site, contact details, legal representation and content responsibility.", path: "/imprint" }),
     ],
   }),
 });

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -5,7 +6,7 @@ export const Route = createFileRoute("/support")({
   component: Support,
   head: () => ({
     meta: [
-      { title: "Customer Support — Plan Faith" },
+      ...pageMeta({ title: "Customer Support — My Faith Sanctuary", description: "Contact My Faith Sanctuary support about an order, a download or a payment. We reply within 24 hours.", path: "/support" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

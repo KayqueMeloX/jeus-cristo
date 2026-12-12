@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
@@ -10,12 +11,7 @@ export const Route = createFileRoute("/faith-journey")({
   component: FaithJourney,
   head: () => ({
     meta: [
-      { title: "Sanctuary VIP Lifetime Pass — $37 One-Time" },
-      { name: "description", content: "Get lifetime access to Faith Daily Sanctuary for one payment of $37. No subscription, no monthly fees, with a 30-day money-back guarantee." },
-      { property: "og:title", content: "Sanctuary VIP Lifetime Pass — $37 One-Time" },
-      { property: "og:description", content: "Your daily faith companion with lifetime access. One payment of $37, no monthly fees, and a 30-day guarantee." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Sanctuary VIP Lifetime Pass — $37 One-Time", description: "Get lifetime access to Faith Daily Sanctuary for one payment of $37. No subscription, no monthly fees, with a 30-day money-back guarantee.", path: "/faith-journey" }),
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

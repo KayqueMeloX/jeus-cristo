@@ -83,7 +83,7 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
-        <p>&copy; 2026 Time to Thrive. All rights reserved. <a href="/imprint" className="underline">Imprint</a></p>
+        <p>&copy; 2026 My Faith Sanctuary. All rights reserved. <a href="/imprint" className="underline">Imprint</a></p>
       </footer>
     </div>
   );

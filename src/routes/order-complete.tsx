@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { deliveryFor } from "@/lib/order-delivery";
@@ -23,12 +24,7 @@ export const Route = createFileRoute("/order-complete")({
   component: OrderComplete,
   head: () => ({
     meta: [
-      { title: "Order Confirmed — Access Your Faith Guide" },
-      { name: "description", content: "Your order is confirmed. Download your devotional guide instantly — no password or login required." },
-      { property: "og:title", content: "Order Confirmed — Access Your Faith Guide" },
-      { property: "og:description", content: "Instant download of your devotional guide, no login required." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Order Confirmed — Access Your Faith Guide", description: "Your order is confirmed. Download your devotional guide instantly — no password or login required.", path: "/order-complete" }),
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

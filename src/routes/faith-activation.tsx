@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
@@ -10,12 +11,7 @@ export const Route = createFileRoute("/faith-activation")({
   component: FaithActivation,
   head: () => ({
     meta: [
-      { title: "Your 90-Day Faith & Abundance Activation Plan" },
-      { name: "description", content: "One-time offer for new members: a guided 90-day daily path of prayer, scripture and declarations." },
-      { property: "og:title", content: "Your 90-Day Faith & Abundance Activation Plan" },
-      { property: "og:description", content: "A guided 90-day daily path of prayer, scripture and declarations." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Your 90-Day Faith & Abundance Activation Plan", description: "One-time offer for new members: a guided 90-day daily path of prayer, scripture and declarations.", path: "/faith-activation" }),
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
@@ -13,12 +14,7 @@ export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,
   head: () => ({
     meta: [
-      { title: "The 7 Holy Seals — Family Prayer Study" },
-      { name: "description", content: "One-time offer for new members: a guided prayer study for your family's protection and peace." },
-      { property: "og:title", content: "The 7 Holy Seals — Family Prayer Study" },
-      { property: "og:description", content: "A guided prayer study for your family's protection and peace." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "The 7 Holy Seals — Family Prayer Study", description: "One-time offer for new members: a guided prayer study for your family's protection and peace.", path: "/faith-protection" }),
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -5,7 +6,7 @@ export const Route = createFileRoute("/privacy")({
   component: Privacy,
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Plan Faith" },
+      ...pageMeta({ title: "Privacy Policy — My Faith Sanctuary", description: "How My Faith Sanctuary collects, uses and protects your information on jesuscristoapp.com.", path: "/privacy" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

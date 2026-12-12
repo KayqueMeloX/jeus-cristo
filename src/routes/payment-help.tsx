@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Gift, HeartHandshake, LockKeyhole, ShieldCheck, Smartphone } from "lucide-react";
@@ -7,14 +8,9 @@ import { KIT_BONUSES, kitFor } from "@/lib/offer-kits";
 export const Route = createFileRoute("/payment-help")({
   component: PaymentHelp,
   head: () => ({ meta: [
-    { title: "Seed of Faith — Payment Help & $47 Prayer Plan" },
-    { name: "description", content: "Find help if your bank declined payment or you chose not to buy. Choose 120 sacred prayers for a one-time payment of $47." },
-    { property: "og:title", content: "Seed of Faith — Payment Help & $47 Prayer Plan" },
-    { property: "og:description", content: "Payment support and the 120-prayer guide for $47, with a 30-day money-back guarantee." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex, nofollow" },
-  ] }),
+      ...pageMeta({ title: "Seed of Faith — Payment Help & $47 Prayer Plan", description: "Find help if your bank declined payment or you chose not to buy. Choose 120 sacred prayers for a one-time payment of $47.", path: "/payment-help" }),
+      { name: "robots", content: "noindex, nofollow" },
+    ] }),
 });
 
 /** Steps a buyer can take after a declined payment; none of them promises approval. */

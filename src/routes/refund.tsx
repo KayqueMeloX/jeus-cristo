@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -5,7 +6,7 @@ export const Route = createFileRoute("/refund")({
   component: Refund,
   head: () => ({
     meta: [
-      { title: "Refund Policy — Plan Faith" },
+      ...pageMeta({ title: "Refund Policy — My Faith Sanctuary", description: "30-day money-back guarantee: how to request a refund for a My Faith Sanctuary purchase.", path: "/refund" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

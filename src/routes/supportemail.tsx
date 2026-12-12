@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,12 +12,7 @@ export const Route = createFileRoute("/supportemail")({
   component: SupportInbox,
   head: () => ({
     meta: [
-      { title: "Support Inbox — My Faith Sanctuary" },
-      { name: "description", content: "Private inbox for customer support messages." },
-      { property: "og:title", content: "Support Inbox — My Faith Sanctuary" },
-      { property: "og:description", content: "Private inbox for customer support messages." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Support Inbox — My Faith Sanctuary", description: "Private inbox for customer support messages.", path: "/supportemail" }),
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

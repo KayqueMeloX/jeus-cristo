@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -5,7 +6,7 @@ export const Route = createFileRoute("/thank-you")({
   component: ThankYouPage,
   head: () => ({
     meta: [
-      { title: "Payment Approved — Welcome to My Faith Sanctuary" },
+      ...pageMeta({ title: "Payment Approved — Welcome to My Faith Sanctuary", description: "Your payment is approved. Open your prayer guide and the members area of My Faith Sanctuary.", path: "/thank-you" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

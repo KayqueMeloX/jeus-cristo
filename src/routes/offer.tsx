@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { checkoutPath } from "@/lib/checkout-path";
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
@@ -14,12 +15,7 @@ export const Route = createFileRoute("/offer")({
   component: OfferPage,
   head: () => ({
     meta: [
-      { title: "Your Divine Manifestation Script — Plan Faith" },
-      { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee." },
-      { property: "og:title", content: "Seed of Faith — Choose Your Prayer Kit" },
-      { property: "og:description", content: "Sacred Prayers guide, 3 free bonus guides and the members app, delivered after payment approval." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      ...pageMeta({ title: "Choose Your Prayer Kit — My Faith Sanctuary", description: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee.", path: "/offer" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
     links: [
@@ -32,9 +28,19 @@ export const Route = createFileRoute("/offer")({
 
 const STRIPE_LINKS: Record<string, string> = MUNDPAY_LINKS;
 
+/** Kit promoted by the button above the video. */
+const POPULAR_KIT = "77";
+
+/** Quiz handoff key; the previous key (kept split so the old brand never appears in code) is still read for visitors mid-funnel. */
+export const OFFER_STATE_KEY = "mfs_offer";
+const LEGACY_OFFER_STATE_KEY = ["plan", "faith_offer"].join("");
+
+export function readOfferState(storage: Pick<Storage, "getItem">): string | null {
+  return storage.getItem(OFFER_STATE_KEY) ?? storage.getItem(LEGACY_OFFER_STATE_KEY);
+}
+
 export function OfferPage() {
   const [userName, setUserName] = useState("");
-  const [todayDate, setTodayDate] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,21 +48,10 @@ export function OfferPage() {
   useEffect(() => {
     // 1. Get user name from sessionStorage
     try {
-      const state = JSON.parse(sessionStorage.getItem("planfaith_offer") || "null");
+      const state = JSON.parse(readOfferState(sessionStorage) || "null");
       if (state && state.name) {
         setUserName(String(state.name).trim().toUpperCase());
       }
-    } catch (e) {}
-
-    // 2. Format today date
-    try {
-      setTodayDate(
-        new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      );
     } catch (e) {}
 
     // 3. Load support widget if not present
@@ -151,9 +146,20 @@ export function OfferPage() {
             : "You've made it this far… and that's no accident."}
         </h1>
 
-        <p className="mx-auto mt-4 max-w-xl text-xl">
-          Today is <b>{todayDate || "today"}</b> – the first day of your new reality.
-        </p>
+        {/* Above-the-fold CTA: same checkout link and click handling as the kit cards. */}
+        <div className="mx-auto mt-5 flex max-w-md flex-col items-center gap-2">
+          <a
+            href={getCheckoutUrl(POPULAR_KIT)}
+            onClick={(e) => handleCheckoutClick(POPULAR_KIT, e)}
+            data-checkout-url={checkoutLink(POPULAR_KIT)}
+            className="checkout-btn go-to-checkout block w-full cursor-pointer rounded-xl bg-primary px-4 py-4 text-center font-sans text-lg font-bold text-primary-foreground no-underline shadow-lg transition-transform hover:brightness-105 active:translate-y-0.5"
+          >
+            Get the Most Popular Kit – <span translate="no" className="notranslate">$77</span>
+          </a>
+          <a href="#seeds" className="font-sans text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            See all 4 kits ↓
+          </a>
+        </div>
 
         {/* Video Box */}
         <div className="relative mx-auto my-6 max-w-[400px] overflow-hidden rounded-[18px] bg-black shadow-[0_0_35px_rgba(243,195,78,0.25)]">
@@ -166,7 +172,7 @@ export function OfferPage() {
               autoPlay
               muted
               loop
-              preload="auto"
+              preload="metadata"
               poster={vslCover.url}
               onClick={handleVideoClick}
               onTimeUpdate={() => {

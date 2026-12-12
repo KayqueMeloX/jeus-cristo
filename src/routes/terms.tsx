@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -5,7 +6,7 @@ export const Route = createFileRoute("/terms")({
   component: Terms,
   head: () => ({
     meta: [
-      { title: "Terms and Conditions — Plan Faith" },
+      ...pageMeta({ title: "Terms and Conditions — My Faith Sanctuary", description: "Terms of Use for jesuscristoapp.com and the digital devotional products of My Faith Sanctuary.", path: "/terms" }),
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
@@ -9,13 +10,7 @@ export const Route = createFileRoute("/")({
   component: Storefront,
   head: () => ({
     meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://jesuscristoapp.com/" },
-      { name: "twitter:card", content: "summary_large_image" },
+      ...pageMeta({ title: TITLE, description: DESC, path: "/" }),
     ],
     links: [{ rel: "canonical", href: "https://jesuscristoapp.com/" }],
   }),

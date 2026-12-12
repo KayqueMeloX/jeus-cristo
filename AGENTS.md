@@ -77,3 +77,8 @@ use the editor.
 
 ## Upsell pages
 - No invented regular prices, urgency bars or games; the activation decline opens `DiscountOfferModal`.
+
+## Brand and share metadata
+- Route heads use `pageMeta` (`src/lib/seo.ts`); static `public/` pages carry the same tags by hand.
+- Quiz name handoff: `OFFER_STATE_KEY`, read via `readOfferState` (old key fallback).
+- `public/2/` mirrors the main static pages; `quiz-compliance.test.ts` guards quiz wording.

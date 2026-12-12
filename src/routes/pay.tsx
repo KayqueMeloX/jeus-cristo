@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ export const Route = createFileRoute("/pay")({
   component: PaySlug,
   head: () => ({
     meta: [
-      { title: "Secure Checkout" },
+      ...pageMeta({ title: "Secure Checkout — My Faith Sanctuary", description: "Continue to the secure checkout for your Seed of Faith prayer guide.", path: "/pay" }),
       { name: "referrer", content: "no-referrer" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
@@ -81,7 +82,7 @@ function PaySlug() {
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
-        <p>&copy; 2026 Time to Thrive. All rights reserved. <a href="/imprint" className="underline">Imprint</a></p>
+        <p>&copy; 2026 My Faith Sanctuary. All rights reserved. <a href="/imprint" className="underline">Imprint</a></p>
       </footer>
     </div>
   );

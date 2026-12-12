@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { faithScript, scriptName } from "@/lib/faith-script";
@@ -9,14 +10,9 @@ export const Route = createFileRoute("/my-script")({
   },
   component: MyScript,
   head: () => ({ meta: [
-    { title: "Your Personal Faith Script — My Faith Sanctuary" },
-    { name: "description", content: "Your personal Script of faith declarations, written with your name, to read aloud every day." },
-    { property: "og:title", content: "Your Personal Faith Script — My Faith Sanctuary" },
-    { property: "og:description", content: "A personal Script of faith declarations to read aloud every day." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex, nofollow" },
-  ] }),
+      ...pageMeta({ title: "Your Personal Faith Script — My Faith Sanctuary", description: "Your personal Script of faith declarations, written with your name, to read aloud every day.", path: "/my-script" }),
+      { name: "robots", content: "noindex, nofollow" },
+    ] }),
 });
 
 /** The buyer's personal Script: declarations written around their first name, printable or saved as PDF. */
