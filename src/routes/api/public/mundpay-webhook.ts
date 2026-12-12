@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendMetaConversionEvent } from "@/lib/meta-capi";
-import { UPSELL_NAMES } from "@/lib/whop-webhook";
-import { deliveryFilesFor, deliveryLinksFor } from "@/lib/mundpay-delivery";
+import { deliveryFilesFor, deliveryLinksFor, productLabel } from "@/lib/mundpay-delivery";
 import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { resolveAdTracking } from "@/lib/meta-ad-lookup";
@@ -62,14 +61,15 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const utmifyToken = process.env["UTMIFY_API_TOKEN"];
         if (utmifyToken) {
           try {
-            const first = products[0];
+            // The kit, wherever Mundpay lists it: an order bump can come first in the offers.
+            const kit = products.find((p) => p.kind === "tier");
             // A sale that arrives with only the ad name gets its Meta ad id back, so UTMify can attribute it.
             const tracking = await resolveAdTracking(sale.tracking);
             const order = buildUtmifyOrder({
               orderId: sale.orderId, email: sale.email, name: sale.name, amount: sale.amount,
-              prayerCount: first?.kind === "tier" ? first.count : 0,
+              prayerCount: kit?.kind === "tier" ? kit.count : 0,
               productName: products.length
-                ? products.map((p) => p.kind === "tier" ? `Seed of Faith — ${p.count} Sacred Prayers` : UPSELL_NAMES[p.key]).join(" + ")
+                ? products.map(productLabel).join(" + ")
                 : sale.offers[0]?.name || "Seed of Faith",
               platform: "Mundpay", approvedAt: new Date(), tracking,
             });

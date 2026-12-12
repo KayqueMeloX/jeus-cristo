@@ -28,6 +28,7 @@ import { Route as PayRouteImport } from './routes/pay'
 import { Route as PaymentHelpRouteImport } from './routes/payment-help'
 import { Route as PrayerAudiosRouteImport } from './routes/prayer-audios'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as Psalm91AudiosRouteImport } from './routes/psalm-91-audios'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
@@ -132,6 +133,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Psalm91AudiosRoute = Psalm91AudiosRouteImport.update({
+  id: '/psalm-91-audios',
+  path: '/psalm-91-audios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuizRoute = QuizRouteImport.update({
   id: '/quiz',
   path: '/quiz',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/payment-help': typeof PaymentHelpRoute
   '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/payment-help': typeof PaymentHelpRoute
   '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/payment-help': typeof PaymentHelpRoute
   '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
   '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/payment-help'
     | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
     | '/quiz'
     | '/refund'
     | '/support'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/payment-help'
     | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
     | '/quiz'
     | '/refund'
     | '/support'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/payment-help'
     | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
     | '/quiz'
     | '/refund'
     | '/support'
@@ -371,6 +383,7 @@ export interface RootRouteChildren {
   PaymentHelpRoute: typeof PaymentHelpRoute
   PrayerAudiosRoute: typeof PrayerAudiosRoute
   PrivacyRoute: typeof PrivacyRoute
+  Psalm91AudiosRoute: typeof Psalm91AudiosRoute
   QuizRoute: typeof QuizRoute
   RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
@@ -516,6 +529,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/psalm-91-audios': {
+      id: '/psalm-91-audios'
+      path: '/psalm-91-audios'
+      fullPath: '/psalm-91-audios'
+      preLoaderRoute: typeof Psalm91AudiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quiz': {
       id: '/quiz'
       path: '/quiz'
@@ -595,6 +615,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentHelpRoute: PaymentHelpRoute,
   PrayerAudiosRoute: PrayerAudiosRoute,
   PrivacyRoute: PrivacyRoute,
+  Psalm91AudiosRoute: Psalm91AudiosRoute,
   QuizRoute: QuizRoute,
   RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,

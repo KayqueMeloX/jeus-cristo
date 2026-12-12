@@ -29,7 +29,8 @@ export function recoveryCheckout(sale: MundpaySale): string | null {
     ?? (sale.offers.length === 1 ? sale.offers[0] : undefined);
   if (!offer) return null;
   const product = productForOffer(offer);
-  if (!product) return null;
+  // An order bump has no checkout of its own to send the buyer back to.
+  if (!product || product.kind === "bump") return null;
   const key = product.kind === "upsell" ? product.key : OFFER_KITS.find((kit) => kit.prayers === product.count)?.amt;
   if (!key) return null;
   const destination = checkoutLink(key);

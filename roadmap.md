@@ -40,3 +40,9 @@
 - [x] Connect the Sanctuary checkout after the owner confirmed repurposing the previous Holy Seals product.
 - [x] Restore the Holy Seals buy button and recovery with its replacement Mundpay checkout link.
 - [x] Verify the restored Holy Seals checkout and final app navigation on desktop and mobile (external checkout and video progress simulated; no real payment).
+
+# Psalm 91 order bump ($17)
+- [x] Write and build the Psalm 91 Divine Shield guide (67 pages, 14 emergency prayers).
+- [x] Record the three audio companions and give them a buyer page (/psalm-91-audios).
+- [x] Deliver the pack automatically by email when the bump is bought with a kit, with tests (179 passing).
+- [ ] Publish, then tick the bump on a real checkout — waiting on the user; the Mundpay product name must keep "Psalm 91".

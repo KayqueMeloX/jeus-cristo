@@ -1,8 +1,9 @@
 import type { PrayerCount } from "@/lib/prayer-tiers";
 import type { UpsellKey } from "@/lib/whop-webhook";
+import { bumpForName, bumpForPrice, type BumpKey } from "@/lib/order-bumps";
 
 /** What the buyer receives for a Mundpay offer. */
-export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey };
+export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey } | { kind: "bump"; key: BumpKey };
 
 export interface MundpayOffer { id?: string; name?: string; price?: number | string; type?: string; sku?: string }
 export interface MundpaySale {
@@ -66,6 +67,9 @@ function tierForNamedCount(n: number, usd: number): PrayerCount | undefined {
 export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   const usd = Math.round(toUsd(offer.price));
   const name = (offer.name ?? "").toLowerCase();
+  // Order bumps first: their names are unique, and their copy may mention words other products are matched by.
+  const bump = bumpForName(name);
+  if (bump) return { kind: "bump", key: bump };
   if (name.includes("sanctuary") || name.includes("lifetime pass")) return { kind: "upsell", key: "journey" };
   if (name.includes("seal") || name.includes("protection")) return { kind: "upsell", key: "protection" };
   if (name.includes("activation")) {
@@ -77,6 +81,8 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   if (namedCount) return { kind: "tier", count: namedCount };
   // No recognisable name: fall back to the offer role and price.
   if (usd === 37) return { kind: "upsell", key: "journey" };
+  const bumpByPrice = bumpForPrice(usd);
+  if (bumpByPrice) return { kind: "bump", key: bumpByPrice };
   if (offer.type === "up_sell" && usd === 97) return { kind: "upsell", key: "activation" };
   if (offer.type === "down_sell" && usd === 47) return { kind: "upsell", key: "activationDiscount" };
   if (offer.type === "up_sell" && usd === 47) return { kind: "upsell", key: "protection" };
@@ -91,7 +97,7 @@ export function productsForSale(offers: MundpayOffer[]): MundpayProduct[] {
   for (const offer of offers) {
     const p = productForOffer(offer);
     if (!p) continue;
-    const key = p.kind === "tier" ? `tier-${p.count}` : `upsell-${p.key}`;
+    const key = p.kind === "tier" ? `tier-${p.count}` : `${p.kind}-${p.key}`;
     if (!seen.has(key)) { seen.add(key); out.push(p); }
   }
   return out;
