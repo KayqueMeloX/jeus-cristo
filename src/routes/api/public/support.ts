@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supportMessageSchema } from "@/lib/support-schema";
 
-const OWNER_EMAIL = "kaiquepm0403@gmail.com";
+const OWNER_EMAIL = "support.fakko.solutions@gmail.com";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",

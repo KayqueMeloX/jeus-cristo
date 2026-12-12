@@ -91,6 +91,9 @@ describe("Durable recovery sending", () => {
   it("sends a refused order once and records successful dispatch", async () => {
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
+    const request = vi.mocked(fetch).mock.calls[0]?.[1];
+    const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
+    expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
     expect(db.row.sent_at).not.toBeNull();
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();

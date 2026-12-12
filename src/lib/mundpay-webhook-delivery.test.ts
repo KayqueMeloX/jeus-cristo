@@ -71,6 +71,9 @@ describe("Mundpay postback delivery", () => {
     expect(fetch).toHaveBeenCalledWith("https://connector-gateway.lovable.dev/brevo/smtp/email", expect.objectContaining({
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
     }));
+    const request = vi.mocked(fetch).mock.calls[0]?.[1];
+    const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
+    expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
   });
   it("sends UTMify the ad id recovered for a sale that arrived with only the ad name", async () => {
     state.adLookup.mockResolvedValue({ utm_campaign: "test-campaign|111222333444", utm_content: "test-creative|555666777888" });

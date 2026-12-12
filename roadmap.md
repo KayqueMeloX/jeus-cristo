@@ -49,3 +49,8 @@
 # Price-specific checkout paths
 - [x] Separate front-kit checkout paths while retaining legacy links, attribution and recovery.
 - [x] Verify all four kit destinations and manual/automatic navigation in the browser (Mundpay intercepted; no real payment).
+
+# Support email
+- [x] Replace personal email across public contacts, purchase pages, delivery, recovery and support notifications.
+- [x] Check support/legal/confirmation pages in the browser and run all 193 regression tests, including new delivery/recovery sender assertions.
+- [ ] Activate the new Brevo sender — waiting for the owner to confirm the verification email sent to support.fakko.solutions@gmail.com before publishing; no real email dispatch tested.

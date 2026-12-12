@@ -67,3 +67,6 @@ use the editor.
 
 ## Order bumps
 - Order bumps live in `src/lib/order-bumps.ts` as their own product kind and are matched by name before any other product, because bump copy can contain words that identify upsells; each bump's text lives in `scripts/deliverables/` and its PDF is rebuilt by its own script, which fails when a promised prayer is missing.
+
+## Support email
+- Keep public support contacts, delivery/recovery senders, reply addresses and support notifications aligned when the owner changes the support mailbox, so no entry point exposes a retired personal address.

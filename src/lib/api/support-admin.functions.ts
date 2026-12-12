@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-const OWNER_EMAIL = "kaiquepm0403@gmail.com";
+const OWNER_EMAIL = "support.fakko.solutions@gmail.com";
 
 /** Constant-time-ish password comparison against the SUPPORT_ADMIN_PASSWORD secret. */
 function checkPassword(given: string): void {

@@ -91,7 +91,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
           body: JSON.stringify({
-            sender: { name: "My Faith Sanctuary", email: "kaiquepm0403@gmail.com" },
+            sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
             to: [{ email: sale.email, name: sale.name }],
             subject: `[Access Granted] ${title} — My Faith Sanctuary`,
             htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${SITE}/faith-app?paid=true" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
