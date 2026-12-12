@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      delivery_orders: {
+        Row: {
+          created_at: string
+          items: NonNullable<Json>
+          order_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          items?: NonNullable<Json>
+          order_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          items?: NonNullable<Json>
+          order_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mundpay_recovery_states: {
         Row: {
           claim_id: string | null

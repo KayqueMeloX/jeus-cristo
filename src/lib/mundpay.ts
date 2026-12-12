@@ -9,6 +9,37 @@ export interface MundpayOffer { id?: string; name?: string; price?: number | str
 export interface MundpaySale {
   orderId: string; status: string; email: string; name: string; phone: string;
   amount: number; currency: string; offers: MundpayOffer[]; tracking: Record<string, string>;
+  /** Browser signals for Meta matching, present only when Mundpay sends them. */
+  client?: MundpayClientSignals;
+}
+export interface MundpayClientSignals { ip?: string; userAgent?: string; fbp?: string; fbc?: string; country?: string }
+
+const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+function pick(max: number, ...values: unknown[]): string | undefined {
+  const found = values.find((v): v is string => typeof v === "string" && v.trim() !== "");
+  return found?.trim().slice(0, max);
+}
+
+/** Reads optional browser signals from wherever Mundpay may place them; absent fields are simply omitted. */
+export function clientSignals(data: Record<string, unknown>): MundpayClientSignals {
+  const customer = asRecord(data["customer"]);
+  const tracking = asRecord(data["tracking"]);
+  const meta = asRecord(data["metadata"]);
+  const address = asRecord(customer["address"] ?? data["address"]);
+  const out: MundpayClientSignals = {};
+  const ip = pick(64, data["ip"], data["client_ip"], data["ip_address"], customer["ip"], customer["ip_address"], meta["ip"], tracking["ip"]);
+  const userAgent = pick(600, data["user_agent"], data["client_user_agent"], customer["user_agent"], meta["user_agent"], tracking["user_agent"]);
+  const fbp = pick(200, tracking["fbp"], tracking["_fbp"], meta["fbp"], meta["_fbp"], data["fbp"]);
+  const fbclid = pick(500, tracking["fbclid"], meta["fbclid"], data["fbclid"]);
+  // Meta's click id format; built from the ad click when Mundpay returns only the fbclid.
+  const fbc = pick(600, tracking["fbc"], tracking["_fbc"], meta["fbc"], meta["_fbc"], data["fbc"]) ?? (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined);
+  const country = pick(2, customer["country"], address["country"], data["country"]);
+  if (ip) out.ip = ip;
+  if (userAgent) out.userAgent = userAgent;
+  if (fbp) out.fbp = fbp;
+  if (fbc) out.fbc = fbc;
+  if (country && /^[A-Za-z]{2}$/.test(country)) out.country = country.toLowerCase();
+  return out;
 }
 
 /**
@@ -46,6 +77,7 @@ export function parseMundpaySale(body: unknown): MundpaySale {
     currency: String(data["currency"] ?? "USD").toUpperCase(),
     offers: Array.isArray(data["offers"]) ? (data["offers"] as MundpayOffer[]) : [],
     tracking,
+    client: clientSignals(data),
   };
 }
 
@@ -101,6 +133,14 @@ export function productsForSale(offers: MundpayOffer[]): MundpayProduct[] {
     if (!seen.has(key)) { seen.add(key); out.push(p); }
   }
   return out;
+}
+
+/**
+ * Meta event for a paid order: Purchase only when a front kit was bought, so upsell payments
+ * (and a bump bought alone) are not counted as new sales. An unrecognised order stays a Purchase.
+ */
+export function metaEventForProducts(products: readonly MundpayProduct[]): "Purchase" | "UpsellPurchase" {
+  return products.length === 0 || products.some((p) => p.kind === "tier") ? "Purchase" : "UpsellPurchase";
 }
 
 /**

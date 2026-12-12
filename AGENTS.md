@@ -47,7 +47,8 @@ use the editor.
 - Recovery uses official refused/incomplete/abandoned_cart statuses only after shared-token verification, with a service-only database lease and Brevo idempotency; paid/refunded/chargeback/canceled states permanently suppress reminders, because repeated or delayed postbacks must not chase completed orders. Pending payments are not declines; recovery links preserve attribution and identify the main product before totals.
 
 ## Meta Purchase (browser)
-- Upsell pages fire Pixel Purchase once per order via `src/lib/purchase-pixel.ts`, using the order id as eventID so Meta merges it with the webhook CAPI event.
+- Browser Purchase lives only in `public/purchase-tracker.js` (root layout and static post-purchase pages): one shared record keeps a front sale to one Purchase, eventID = Mundpay order id as in the webhook.
+- Upsell payments and webhook orders without a front kit send `UpsellPurchase`, so Meta optimises on front sales; site-generated app links carry `delivery=1` so visits are not counted as sales.
 
 ## Back navigation recovery
 - Do not intercept browser Back or checkout returns on the offer; retain /payment-help and its attributed checkout links for explicit recovery visits.
@@ -70,3 +71,9 @@ use the editor.
 
 ## Support email
 - Keep public support contacts, delivery/recovery senders, reply addresses and support notifications aligned when the owner changes the support mailbox, so no entry point exposes a retired personal address.
+
+## Delivery gating
+- Signed downloads and members tokens sit behind `DELIVERY_GATING` (default off, `src/lib/delivery-gating.ts`); gated paths check `gatingSecret()` and otherwise keep public delivery, so no buyer loses access. See `docs/DELIVERY_GATING.md`; keep the private `ebooks` bucket in step with rebuilt guides.
+
+## Upsell pages
+- No invented regular prices, urgency bars or games; the activation decline opens `DiscountOfferModal`.

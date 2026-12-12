@@ -53,7 +53,7 @@ function Psalm91Audios() {
         </section>
         <p className="mt-8 text-center text-sm text-muted-foreground">
           Need help? Visit our <a href="/support" className="underline">support page</a>.{" "}
-          <a href="/faith-app?paid=true" className="font-semibold text-primary underline">Open the Members App</a>
+          <a href="/faith-app?paid=true&delivery=1" className="font-semibold text-primary underline">Open the Members App</a>
         </p>
       </main>
     </div>

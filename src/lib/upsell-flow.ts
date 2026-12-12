@@ -17,7 +17,8 @@ export function rememberPurchase(search: string): void {
 
 /** Member app URL carrying the remembered purchase so access is granted on this device. */
 export function memberAppUrl(): string {
-  let q = "paid=true";
+  // Nothing remembered means no purchase was seen on this device: open the app without counting a sale.
+  let q = "paid=true&delivery=1";
   try { q = localStorage.getItem(PURCHASE_KEY) || q; } catch { /* ignore */ }
   return `/faith-app?${q}`;
 }

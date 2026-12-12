@@ -10,6 +10,10 @@ export interface MetaConversionUserData {
   clientUserAgent?: string;
   fbc?: string;
   fbp?: string;
+  /** Stable buyer id (the email); hashed before sending. */
+  externalId?: string;
+  /** Two-letter country code; hashed before sending. */
+  country?: string;
 }
 
 export interface SendMetaConversionParams {
@@ -55,6 +59,8 @@ export async function sendMetaConversionEvent({
           client_user_agent: userData?.clientUserAgent,
           fbc: userData?.fbc,
           fbp: userData?.fbp,
+          external_id: userData?.externalId ? [await sha256(userData.externalId.trim().toLowerCase())] : undefined,
+          country: userData?.country ? [await sha256(userData.country.trim().toLowerCase())] : undefined,
         },
         custom_data: customData,
       },

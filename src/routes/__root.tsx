@@ -177,6 +177,8 @@ function RootShell({ children }: { children: ReactNode }) {
             `,
           }}
         />
+        {/* One Purchase per order, shared with the static pages. */}
+        <script src="/purchase-tracker.js" defer />
         <noscript>
           <img
             height="1"

@@ -54,3 +54,11 @@
 - [x] Replace personal email across public contacts, purchase pages, delivery, recovery and support notifications.
 - [x] Check support/legal/confirmation pages in the browser and run all 193 regression tests, including new delivery/recovery sender assertions.
 - [ ] Activate the new Brevo sender — waiting for the owner to confirm the verification email sent to support.fakko.solutions@gmail.com before publishing; no real email dispatch tested.
+
+# Tracking, delivery security and upsell honesty (part 1 of 2)
+- [x] One shared browser Purchase tracker for React and static pages; upsells send UpsellPurchase; webhook sends Purchase only for front kits, with extra buyer signals when Mundpay provides them.
+- [x] Delivery gating behind DELIVERY_GATING (default off): signed 7-day downloads, members token, private guide storage, docs/DELIVERY_GATING.md.
+- [x] Remove the wheel, the $197 anchor and the do-not-close bar from the upsells; neutral thank-you text.
+- [ ] Forward fbp/fbc to the checkout — waiting on confirmation that Mundpay returns unknown URL parameters in its postback.
+- [ ] Turn delivery gating on — waiting on the owner: MUNDPAY_WEBHOOK_SECRET, the Mundpay postback URL and a real purchase test first.
+

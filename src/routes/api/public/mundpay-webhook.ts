@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendMetaConversionEvent } from "@/lib/meta-capi";
 import { deliveryFilesFor, deliveryLinksFor, productLabel } from "@/lib/mundpay-delivery";
-import { isPaidStatus, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
+import { isPaidStatus, metaEventForProducts, parseMundpaySale, productsForPaidSale } from "@/lib/mundpay";
+import { gatingSecret, memberToken, readGatingEnv, signedDownloadPath } from "@/lib/delivery-gating";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
@@ -55,7 +56,21 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const products = productsForPaidSale(sale);
         if (products.length === 0) console.error("[mundpay] paid order with no recognised product", sale.orderId);
 
-        await sendMetaConversionEvent({ eventName: "Purchase", eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`, userData: { email: sale.email }, customData: { value: sale.amount, currency: sale.currency } });
+        // One Purchase per front sale: the order id is the event id the browser tracker uses, so Meta merges both.
+        // Orders without a front kit (upsells, a bump alone) are reported as UpsellPurchase instead.
+        const signals = sale.client ?? {};
+        await sendMetaConversionEvent({
+          eventName: metaEventForProducts(products), eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`,
+          userData: {
+            email: sale.email, externalId: sale.email,
+            ...(signals.ip ? { clientIpAddress: signals.ip } : {}),
+            ...(signals.userAgent ? { clientUserAgent: signals.userAgent } : {}),
+            ...(signals.fbp ? { fbp: signals.fbp } : {}),
+            ...(signals.fbc ? { fbc: signals.fbc } : {}),
+            ...(signals.country ? { country: signals.country } : {}),
+          },
+          customData: { value: sale.amount, currency: sale.currency },
+        });
 
         // Backup delivery to UTMify: same orderId as Mundpay's native integration, so UTMify merges rather than duplicates.
         const utmifyToken = process.env["UTMIFY_API_TOKEN"];
@@ -84,7 +99,17 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const items = deliveryFilesFor(products);
         // The subject names what was bought; free bonuses appear as download buttons only.
         const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
-        const buttons = items.map((i) => `<p><a href="${SITE}/media/ebooks/${i.pdf}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
+        // Gating off: the public files, as always. Gating on: 7-day signed links and a members token for this order.
+        const secret = gatingSecret(readGatingEnv());
+        const files = await Promise.all(items.map(async (i) => ({ ...i, url: secret ? `${SITE}${await signedDownloadPath(i.pdf, secret)}` : `${SITE}/media/ebooks/${i.pdf}` })));
+        const appUrl = secret ? `${SITE}/faith-app?mt=${await memberToken(secret)}&delivery=1` : `${SITE}/faith-app?paid=true&delivery=1`;
+        if (secret) {
+          try {
+            const { recordDeliveryOrder } = await import("@/lib/delivery-access.server");
+            await recordDeliveryOrder(sale.orderId, items);
+          } catch (error) { console.error("[mundpay] delivery order not saved", error instanceof Error ? error.message : "Unknown failure"); }
+        }
+        const buttons = files.map((i) => `<p><a href="${i.url}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         // Pages rather than files: the Script carries the buyer's first name, the audios play on the site.
         const pages = deliveryLinksFor(products, sale.name).map((l) => `<p><a href="${SITE}${l.path}" style="background:#2b200b;color:#f5d67a;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open: ${esc(l.title)}</a></p>`).join("");
         const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
@@ -94,8 +119,8 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
             sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
             to: [{ email: sale.email, name: sale.name }],
             subject: `[Access Granted] ${title} — My Faith Sanctuary`,
-            htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${SITE}/faith-app?paid=true" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
-            attachment: items.map((i) => ({ url: `${SITE}/media/ebooks/${i.pdf}`, name: i.pdf })),
+            htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
+            attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
           }),
         });
         if (!res.ok) console.error(`[mundpay] Brevo failed [${res.status}]`);

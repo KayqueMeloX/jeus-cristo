@@ -1,9 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { deliveryFor } from "@/lib/order-delivery";
+import { getDeliveryAccess } from "@/lib/delivery.functions";
+
+const text = z.union([z.string(), z.number()]).optional().transform((v) => (v == null ? undefined : String(v)));
 
 export const Route = createFileRoute("/order-complete")({
-  validateSearch: z.object({ item: z.union([z.string(), z.number()]).optional().transform((v) => (v == null ? undefined : String(v))) }),
+  validateSearch: z.object({
+    item: text,
+    // Any of these may carry the Mundpay order id; it is what unlocks signed links when delivery is gated.
+    order_id: text, orderId: text, transaction_id: text, sale_id: text, session_id: text, tx: text, id: text,
+  }),
+  loaderDeps: ({ search }) => {
+    const orderId = search.order_id ?? search.orderId ?? search.transaction_id ?? search.sale_id ?? search.session_id ?? search.tx ?? search.id;
+    return orderId ? { orderId } : {};
+  },
+  loader: ({ deps }) => getDeliveryAccess({ data: deps }),
+  errorComponent: () => (
+    <p className="p-8 text-center text-sm">This page could not load. Your guide was sent to the email used at checkout. <a href="/support" className="underline">Contact support</a>.</p>
+  ),
+  notFoundComponent: () => <p className="p-8 text-center text-sm">Order page not found. <a href="/support" className="underline">Contact support</a>.</p>,
   component: OrderComplete,
   head: () => ({
     meta: [
@@ -22,7 +38,9 @@ export const Route = createFileRoute("/order-complete")({
 function OrderComplete() {
   const { item } = Route.useSearch();
   const d = deliveryFor(item);
+  const access = Route.useLoaderData();
   const pdfUrl = `/media/ebooks/${d.pdf}`;
+  const appUrl = access.gating ? access.appUrl ?? "/support" : "/faith-app?paid=true&delivery=1";
   return (
     <div className="theme-sanctuary min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-xl px-4 py-12">
@@ -36,25 +54,37 @@ function OrderComplete() {
             <li>A copy of the download link was also sent to the email you used at checkout (check your spam folder).</li>
             <li>Optionally, open the free web devotional app on your phone — no account needed.</li>
           </ol>
-          <a href={pdfUrl} download className="block rounded-xl bg-primary px-5 py-4 text-center font-bold text-primary-foreground">
-            Download my PDF guide
-          </a>
-          {d.guides?.map((g) => (
-            <a key={g.pdf} href={`/media/ebooks/${g.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
-              Download: {g.title}
-            </a>
-          ))}
-          {d.links?.map((l) => (
-            <a key={l.path} href={l.path} className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
-              Open: {l.title}
-            </a>
-          ))}
-          {d.bonuses?.map((b) => (
-            <a key={b.pdf} href={`/media/ebooks/${b.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
-              Download my free bonus: {b.title}
-            </a>
-          ))}
-          <a href="/faith-app?paid=true" className="block rounded-xl border border-primary px-5 py-3 text-center font-semibold text-primary">
+          {access.gating ? (
+            access.files.length > 0 ? access.files.map((f) => (
+              <a key={f.url} href={f.url} className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+                Download: {f.title}
+              </a>
+            )) : (
+              <p className="rounded-xl border border-border p-4 text-sm">Your download links were sent to the email used at checkout. If they have not arrived, <a href="/support" className="underline">contact support</a>.</p>
+            )
+          ) : (
+            <>
+              <a href={pdfUrl} download className="block rounded-xl bg-primary px-5 py-4 text-center font-bold text-primary-foreground">
+                Download my PDF guide
+              </a>
+              {d.guides?.map((g) => (
+                <a key={g.pdf} href={`/media/ebooks/${g.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+                  Download: {g.title}
+                </a>
+              ))}
+              {d.links?.map((l) => (
+                <a key={l.path} href={l.path} className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+                  Open: {l.title}
+                </a>
+              ))}
+              {d.bonuses?.map((b) => (
+                <a key={b.pdf} href={`/media/ebooks/${b.pdf}`} download className="block rounded-xl border border-primary bg-primary/10 px-5 py-3 text-center font-semibold text-primary">
+                  Download my free bonus: {b.title}
+                </a>
+              ))}
+            </>
+          )}
+          <a href={appUrl} className="block rounded-xl border border-primary px-5 py-3 text-center font-semibold text-primary">
             Open the web devotional app
           </a>
         </section>

@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   adLookup: vi.fn(),
   recovery: vi.fn(),
   closeRecovery: vi.fn(),
+  recordOrder: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -21,6 +22,7 @@ vi.mock("@/lib/utmify-order", async (importOriginal) => {
 });
 vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
+vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -44,6 +46,8 @@ describe("Mundpay postback delivery", () => {
     vi.clearAllMocks();
     vi.stubEnv("MUNDPAY_WEBHOOK_SECRET", sharedToken);
     vi.stubEnv("MUNDPAY_API_KEY", "");
+    vi.stubEnv("DELIVERY_GATING", "");
+    state.recordOrder.mockResolvedValue(undefined);
     vi.stubEnv("UTMIFY_API_TOKEN", "test-only-utmify");
     vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
     vi.stubEnv("BREVO_API_KEY", "test-only-brevo");
@@ -85,13 +89,56 @@ describe("Mundpay postback delivery", () => {
   });
   it("delivers the $37 lifetime pass without confusing it with a prayer kit or Holy Seals", async () => {
     expect((await deliver({ ...sale, amount: 3700, offers: [{ name: "Sanctuary VIP Lifetime Pass", price: 3700, type: "principal" }] })).status).toBe(200);
-    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id, customData: { value: 37, currency: "USD" } }));
+    // An upsell paid on its own is not a new front sale.
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "UpsellPurchase", eventId: sale.id, customData: { value: 37, currency: "USD" } }));
     expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({ orderId: sale.id, products: [expect.objectContaining({ name: "Sanctuary VIP Lifetime Pass", priceInCents: 3700 })], trackingParameters: expect.objectContaining({ utm_content: "test-creative" }) }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
     const email = JSON.parse(String(request?.body)) as { subject: string; htmlContent: string; attachment: { name: string }[] };
     expect(email.subject).toContain("Sanctuary VIP Lifetime Pass");
     expect(email.htmlContent).toContain("/faith-app?paid=true");
     expect(email.attachment.map((item) => item.name)).toEqual(["Faith-Daily-Sanctuary-Devotional.pdf"]);
+  });
+  it("sends one Purchase with the real order total when a kit is bought with an order bump", async () => {
+    const offers = [{ name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "order_bump" }, { name: "Seed of Faith — 60 Sacred Prayers", price: 2700, type: "principal" }];
+    expect((await deliver({ ...sale, amount: 4400, offers })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id, customData: { value: 44, currency: "USD" } }));
+  });
+  it.each([
+    ["90-Day Faith Activation Plan", 9700], ["The 7 Holy Seals", 4700], ["Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", 1700],
+  ])("reports %s bought alone as UpsellPurchase, never Purchase", async (name, price) => {
+    expect((await deliver({ ...sale, amount: price, offers: [{ name, price, type: "up_sell" }] })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "UpsellPurchase", eventId: sale.id }));
+  });
+  it("forwards the buyer signals Mundpay provides to Meta and omits the ones it does not", async () => {
+    await deliver({ ...sale, ip: "203.0.113.9", user_agent: "TestBrowser/1.0", customer: { ...sale.customer, country: "US" }, tracking: { ...sale.tracking, fbp: "fb.1.1700000000000.123", fbclid: "click-abc" } });
+    const sent = state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> };
+    expect(sent.userData).toMatchObject({ email: "buyer@example.test", externalId: "buyer@example.test", clientIpAddress: "203.0.113.9", clientUserAgent: "TestBrowser/1.0", fbp: "fb.1.1700000000000.123", country: "us" });
+    expect(sent.userData["fbc"]).toMatch(/^fb\.1\.\d+\.click-abc$/);
+    state.meta.mockClear();
+    await deliver(sale);
+    expect((state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> }).userData).toEqual({ email: "buyer@example.test", externalId: "buyer@example.test" });
+  });
+  it("keeps public links and the open members link while delivery gating is off", async () => {
+    await deliver(sale);
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { htmlContent: string; attachment: { url: string }[] };
+    expect(email.attachment[0]?.url).toBe("https://jesuscristoapp.com/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf");
+    expect(email.htmlContent).toContain("/faith-app?paid=true");
+    expect(email.htmlContent).not.toContain("/api/public/download");
+    expect(state.recordOrder).not.toHaveBeenCalled();
+  });
+  it("emails signed links and a members token, and records the order, when delivery gating is on", async () => {
+    vi.stubEnv("DELIVERY_GATING", "true");
+    vi.stubEnv("DOWNLOAD_SIGNING_SECRET", "test-only-download-signing-secret-000001");
+    await deliver(sale);
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { htmlContent: string; attachment: { url: string }[] };
+    expect(email.attachment.length).toBeGreaterThan(0);
+    for (const a of email.attachment) expect(a.url).toMatch(/^https:\/\/jesuscristoapp\.com\/api\/public\/download\?f=[\w-]+\.pdf&exp=\d+&sig=[0-9a-f]{64}$/);
+    expect(email.htmlContent).not.toContain("/media/ebooks/");
+    expect(email.htmlContent).not.toContain("paid=true");
+    expect(email.htmlContent).toMatch(/\/faith-app\?mt=\d+\.[0-9a-f]{64}/);
+    expect(state.recordOrder).toHaveBeenCalledWith(sale.id, expect.arrayContaining([expect.objectContaining({ pdf: "The-60-Sacred-Prayers-Archangel-Michael.pdf" })]));
   });
   it("does not send any conversion or email for a forged notification", async () => {
     expect((await deliver(sale, "forged" )).status).toBe(401);
