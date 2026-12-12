@@ -14,4 +14,9 @@ describe("upsells", () => {
   it("upsell checkout keeps UTMs and drops purchase params", () => {
     expect(upsellCheckoutUrl("journey", "?paid=true&amt=27&utm_source=FB")).toBe("/checkout?plan=journey&utm_source=FB");
   });
+  it("keeps Sanctuary campaign attribution without charging the previous purchase again", () => {
+    const url = new URL(upsellCheckoutUrl("journey", "?paid=true&amt=47&tier=120&email=buyer%40example.com&upsell_paid=true&utm_source=facebook&utm_campaign=faith&utm_content=creative-37&fbclid=click-37"), "https://jesuscristoapp.com");
+    expect(url.pathname).toBe("/checkout");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ plan: "journey", utm_source: "facebook", utm_campaign: "faith", utm_content: "creative-37", fbclid: "click-37" });
+  });
 });

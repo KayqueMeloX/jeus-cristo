@@ -66,7 +66,7 @@ function FaithJourney() {
       revealAfter={REVEAL_AFTER}
     >
       <div className="space-y-10">
-        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">Special member offer: one payment of $37 replaces the subscription. No trial and no recurring charges.</p>
+        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">If the video mentions a subscription, this special member offer replaces it: one payment of <span translate="no">$37</span> for lifetime access. No trial and no recurring charges.</p>
         <img src={phoneImg.url} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">

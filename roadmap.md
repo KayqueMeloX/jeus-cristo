@@ -33,9 +33,9 @@
 - [ ] Activate recovery — requires the shared token in Secrets and the Mundpay URL, enabling refused/abandoned events, publication and a real provider event.
 
 # Sanctuary lifetime upsell
-- Paused at the owner's request ("vamos fazer diferente"); no publication. Await the revised direction before continuing or browser verification.
-- [ ] Replace the subscription copy while preserving the VSL, reveal timing and funnel sequence.
+- Resumed with owner approval: retain all three upsells and configure Faith Journey first at $37 one-time.
+- [x] Replace the subscription copy while preserving the VSL, reveal timing and funnel sequence.
 - [x] Support the $37 Sanctuary product in tracking and paid-order delivery, with tests (117 passing).
-- [ ] Verify the page and decline path on desktop and mobile.
+- [x] Verify the $37 page, original VSL, 392-second reveal, attributed checkout and decline to Holy Seals on desktop and mobile (video progress and external checkout simulated; no real payment).
 - [x] Connect the Sanctuary checkout after the owner confirmed repurposing the previous Holy Seals product.
 - [ ] Restore the Holy Seals buy button and recovery — waiting for its replacement Mundpay checkout link.
