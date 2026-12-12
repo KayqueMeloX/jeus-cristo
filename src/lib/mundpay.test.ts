@@ -21,6 +21,23 @@ describe("mundpay", () => {
 });
 
 describe("mundpay product names", () => {
+  it.each([
+    ["Seed of Faith", 60],
+    ["Roots of Faith", 120],
+    ["Harvest of Faith", 180],
+    ["Legacy of Faith", 240],
+  ] as const)("maps the exact name %s only when the price is missing or zero", (name, count) => {
+    expect(productForOffer({ name })).toEqual({ kind: "tier", count });
+    expect(productForOffer({ name: `  ${name.toUpperCase()}  `, price: 0 })).toEqual({ kind: "tier", count });
+    expect(productForOffer({ name, price: "0" })).toEqual({ kind: "tier", count });
+    expect(productForOffer({ name, price: 7700 })).toEqual({ kind: "tier", count: 180 });
+    expect(productForOffer({ name, price: 3700 })).toEqual({ kind: "upsell", key: "journey" });
+    expect(productForOffer({ name, price: 2800 })).toBeNull();
+  });
+  it("keeps existing named-count matching for a non-exact kit name without a price", () => {
+    expect(productForOffer({ name: "Seed of Faith — Essential Blessing Kit (60 Sacred Prayers + Bonus)" })).toEqual({ kind: "tier", count: 60 });
+    expect(productForOffer({ name: "Seed of Faith — Essential Blessing Kit" })).toBeNull();
+  });
   it("identifies the Sanctuary lifetime pass by name before price", () => {
     expect(productForOffer({ name: "Sanctuary VIP Lifetime Pass", price: 3700, type: "principal" })).toEqual({ kind: "upsell", key: "journey" });
     expect(productForOffer({ name: "Faith Daily Sanctuary", price: 4700, type: "principal" })).toEqual({ kind: "upsell", key: "journey" });

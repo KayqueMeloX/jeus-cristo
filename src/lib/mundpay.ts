@@ -111,6 +111,15 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   const named = name.match(/(\d{2,3})\s+sacred\s+prayers/);
   const namedCount = named ? tierForNamedCount(Number(named[1]), usd) : undefined;
   if (namedCount) return { kind: "tier", count: namedCount };
+  // Exact current kit names are a fallback only when Mundpay omits the price.
+  if (usd === 0) {
+    switch (name.trim()) {
+      case "seed of faith": return { kind: "tier", count: 60 };
+      case "roots of faith": return { kind: "tier", count: 120 };
+      case "harvest of faith": return { kind: "tier", count: 180 };
+      case "legacy of faith": return { kind: "tier", count: 240 };
+    }
+  }
   // No recognisable name: fall back to the offer role and price.
   if (usd === 37) return { kind: "upsell", key: "journey" };
   const bumpByPrice = bumpForPrice(usd);
