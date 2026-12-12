@@ -50,7 +50,7 @@ use the editor.
 - Upsell pages fire Pixel Purchase once per order via `src/lib/purchase-pixel.ts`, using the order id as eventID so Meta merges it with the webhook CAPI event.
 
 ## Back navigation recovery
-- Keep front-offer recovery in the browser-only back-redirect helper, once per tab with fail-open storage and no upsell interception; checkout returns and BFCache must preserve attribution without marking a purchase.
+- Do not intercept browser Back or checkout returns on the offer; retain /payment-help and its attributed checkout links for explicit recovery visits.
 
 ## Offer kits
 - Offer-page card headings come from `title` in `OFFER_KITS`; `name` and `mundpayName` stay untouched, because delivery and the webhook identify kits by them.

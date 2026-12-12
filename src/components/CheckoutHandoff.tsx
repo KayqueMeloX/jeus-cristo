@@ -2,7 +2,6 @@ import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
-import { rememberCheckoutReturn } from "@/lib/back-redirect";
 
 export interface CheckoutHandoffProps { readonly tier?: string }
 
@@ -47,7 +46,6 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
 
       // Direct navigation to Stripe (escapes all iframes, no-referrer strips origin)
       const doRedirect = () => {
-        try { rememberCheckoutReturn(window.sessionStorage, seed.trim(), search); } catch { /* Do not block checkout. */ }
         try {
           if (window.top && window.top !== window) {
             window.top.location.href = finalUrl;
@@ -78,11 +76,6 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
         <p className="text-sm text-gray-400 mb-6">Please wait while we connect you to our encrypted payment gateway...</p>
         <a
           href={targetUrl}
-          onClick={() => {
-            const params = new URLSearchParams(window.location.search);
-            const selectedTier = checkoutTier(params, tier);
-            try { rememberCheckoutReturn(window.sessionStorage, selectedTier, window.location.search); } catch { /* Keep manual checkout usable. */ }
-          }}
           target="_top"
           className="checkout-btn go-to-checkout inline-block w-full bg-[#f3c34e] hover:bg-[#e0a91d] text-[#121008] font-bold text-base py-3 px-5 rounded-xl shadow-lg transition-colors"
         >

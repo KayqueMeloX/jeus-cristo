@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimRecovery, rememberCheckoutReturn, recoveryCheckoutUrl, recoveryUrl, CHECKOUT_RETURN_KEY } from "./back-redirect";
+import { claimRecovery, recoveryCheckoutUrl, recoveryUrl } from "./back-redirect";
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -20,18 +20,6 @@ describe("back redirect safeguards", () => {
   });
   it("uses the existing $47 tier instead of the original $100 or upsell", () => {
     expect(recoveryCheckoutUrl("?seed=100&plan=activation&utm_campaign=Christmas")).toBe("/checkout/47?utm_campaign=Christmas");
-  });
-  it("remembers a front checkout return and clears it on recovery", () => {
-    const storage = memoryStorage();
-    rememberCheckoutReturn(storage, "100", "?utm_content=winner");
-    expect(storage.getItem(CHECKOUT_RETURN_KEY)).toBe("utm_content=winner");
-    claimRecovery(storage);
-    expect(storage.getItem(CHECKOUT_RETURN_KEY)).toBeNull();
-  });
-  it("does not intercept post-purchase upsell returns", () => {
-    const storage = memoryStorage();
-    rememberCheckoutReturn(storage, "activation", "?utm_source=FB");
-    expect(storage.getItem(CHECKOUT_RETURN_KEY)).toBeNull();
   });
   it("fails open when storage is blocked", () => {
     const storage = memoryStorage();

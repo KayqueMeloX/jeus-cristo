@@ -2,7 +2,6 @@ import { checkoutPath } from "@/lib/checkout-path";
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { installOfferBackRedirect } from "@/lib/back-redirect";
 
 import { KitCard } from "@/components/offer/KitCard";
 import { OfferInfo } from "@/components/offer/OfferInfo";
@@ -34,7 +33,6 @@ export const Route = createFileRoute("/offer")({
 const STRIPE_LINKS: Record<string, string> = MUNDPAY_LINKS;
 
 export function OfferPage() {
-  useEffect(() => installOfferBackRedirect(window), []);
   const [userName, setUserName] = useState("");
   const [todayDate, setTodayDate] = useState("");
   const [isMuted, setIsMuted] = useState(true);

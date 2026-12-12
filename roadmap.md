@@ -4,10 +4,9 @@
 - [x] Enlarge the kits to 60 / 120 / 180 / 240 prayers, with the new prayers written and delivered in the files and the app reader.
 - [ ] Rename the four products in Mundpay with the new kit names (60 / 120 / 180 / 240 Sacred Prayers) — waiting on the user (no Mundpay access from here).
 
-# Back redirect recovery
-- [x] Highlight possible bank decline or purchase hesitation and switch recovery to the existing $47 prayer tier.
-- [x] Add one-time offer exit and checkout-return recovery with attribution preserved.
-- [x] Test the starter checkout and verify Back remains usable on desktop and mobile (external checkout simulated; no real payment submitted).
+# Back navigation
+- [x] Remove automatic offer-exit and checkout-return interception; preserve explicit /payment-help visits.
+- [x] Verify normal Back on desktop and mobile and run recovery regressions (24 tests passed).
 
 # Quiz reference matching
 - [x] Match the quiz entrance, name field, spacing, and reward wording to the reference.
