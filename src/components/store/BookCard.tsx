@@ -1,3 +1,4 @@
+import { checkoutPath } from "@/lib/checkout-path";
 import type { StoreBook } from "./catalog";
 
 export interface BookCardProps { readonly book: StoreBook }
@@ -13,7 +14,7 @@ export function BookCard({ book }: BookCardProps) {
         <p className="flex-1 text-sm text-muted-foreground">{book.description}</p>
         <div className="flex items-center justify-between pt-2">
           <span className="text-2xl font-bold">${book.price}<span className="ml-1 text-xs font-normal text-muted-foreground">USD · one-time</span></span>
-          <a href={`/checkout?plan=${book.plan}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring">Buy now</a>
+          <a href={checkoutPath(book.plan)} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring">Buy now</a>
         </div>
       </div>
     </article>

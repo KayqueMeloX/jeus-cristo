@@ -46,3 +46,7 @@
 - [x] Record the three audio companions and give them a buyer page (/psalm-91-audios).
 - [x] Deliver the pack automatically by email when the bump is bought with a kit, with tests (179 passing).
 - [ ] Publish, then tick the bump on a real checkout — waiting on the user; the Mundpay product name must keep "Psalm 91".
+
+# Price-specific checkout paths
+- [x] Separate front-kit checkout paths while retaining legacy links, attribution and recovery.
+- [x] Verify all four kit destinations and manual/automatic navigation in the browser (Mundpay intercepted; no real payment).

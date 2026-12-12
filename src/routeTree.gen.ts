@@ -35,6 +35,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
 
@@ -168,6 +169,11 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutTierRoute = CheckoutTierRouteImport.update({
+  id: '/checkout_/$tier',
+  path: '/checkout/$tier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMundpayWebhookRoute = ApiPublicMundpayWebhookRouteImport.update({
   id: '/api/public/mundpay-webhook',
   path: '/api/public/mundpay-webhook',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/checkout_/$tier': typeof CheckoutTierRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/checkout/$tier'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   fileRoutesByTo: FileRoutesByTo
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/checkout/$tier'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   id:
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/checkout_/$tier'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   fileRoutesById: FileRoutesById
@@ -390,6 +402,7 @@ export interface RootRouteChildren {
   SupportemailRoute: typeof SupportemailRoute
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
+  CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
 }
@@ -578,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout_/$tier': {
+      id: '/checkout_/$tier'
+      path: '/checkout/$tier'
+      fullPath: '/checkout/$tier'
+      preLoaderRoute: typeof CheckoutTierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mundpay-webhook': {
       id: '/api/public/mundpay-webhook'
       path: '/api/public/mundpay-webhook'
@@ -622,6 +642,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportemailRoute: SupportemailRoute,
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
+  CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
 }

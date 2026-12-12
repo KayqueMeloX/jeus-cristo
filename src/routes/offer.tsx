@@ -1,3 +1,4 @@
+import { checkoutPath } from "@/lib/checkout-path";
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -98,16 +99,14 @@ export function OfferPage() {
   };
 
   const getCheckoutUrl = (amt: string) => {
-    if (typeof window === "undefined") return `/checkout?seed=${amt}`;
+    if (typeof window === "undefined") return checkoutPath(amt);
     let search = window.location.search || "";
     try {
       if (window.top && window.top !== window && window.top.location.search) {
         search = window.top.location.search;
       }
     } catch (e) {}
-    const params = new URLSearchParams(search);
-    params.set("seed", amt);
-    return `/checkout?${params.toString()}`;
+    return checkoutPath(amt, search);
   };
 
   const handleCheckoutClick = (amt: string, e: React.MouseEvent<HTMLAnchorElement>) => {

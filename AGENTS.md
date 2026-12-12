@@ -33,6 +33,7 @@ use the editor.
 - Keep `public/funnel.html` and `public/index.html` identical whenever changing the static quiz so alternate entry paths share the same experience.
 
 ## Checkout configuration
+- Use price-specific `/checkout/<tier>` paths for front kits and share CheckoutHandoff with the legacy `/checkout`; path tiers override stale query selectors so analytics separates kits without changing payment logic.
 - Keep payment destinations in `src/lib/checkout-links.ts` and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
 - Keep upsell USD values in `UPSELL_VALUES` for both checkout entry points; repurposed payment links must be removed from their former product to prevent wrong-product purchases.
 - Keep the Sanctuary lifetime offer on `/faith-journey` with its existing VSL and timed reveal; its decline continues to `/faith-protection`, preserving the three-step funnel.

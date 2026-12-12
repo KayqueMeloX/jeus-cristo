@@ -1,3 +1,5 @@
+import { checkoutPath } from "./checkout-path";
+
 /** Recovery is limited to one display per tab; storage failures leave navigation untouched. */
 export const RECOVERY_USED_KEY = "faith_recovery_used";
 export const CHECKOUT_RETURN_KEY = "faith_checkout_return";
@@ -20,8 +22,7 @@ export function recoveryUrl(search: string): string {
 
 export function recoveryCheckoutUrl(search: string): string {
   const params = attributionParams(search);
-  params.set("seed", "47");
-  return `/checkout?${params.toString()}`;
+  return checkoutPath("47", params.toString());
 }
 
 export function claimRecovery(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">): boolean {
