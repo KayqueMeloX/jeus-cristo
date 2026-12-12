@@ -1,5 +1,5 @@
 ﻿/**
- * My Faith Sanctuary — Live Customer Support Widget
+ * Time to Thrive — Live Customer Support Widget
  * Floats on pages, stores conversations in localStorage, and routes inquiries to support email.
  */
 (function() {
@@ -218,7 +218,7 @@
         <div class="f-chat-header-info">
           <div class="f-chat-avatar">✝</div>
           <div>
-            <div class="f-chat-title">My Faith Sanctuary Support</div>
+            <div class="f-chat-title">Plan Faith Support</div>
             <div class="f-chat-subtitle">
               <span class="f-support-badge"></span> Online &middot; Sanctuary Support
             </div>

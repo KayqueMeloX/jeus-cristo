@@ -1,4 +1,3 @@
-import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ORDER_BUMPS, PSALM91_AUDIOS } from "@/lib/order-bumps";
 
@@ -7,9 +6,14 @@ const TITLE = "Psalm 91 Audio Companion — My Faith Sanctuary";
 export const Route = createFileRoute("/psalm-91-audios")({
   component: Psalm91Audios,
   head: () => ({ meta: [
-      ...pageMeta({ title: TITLE, description: "Listen to or download the three guided Psalm 91 recordings: the psalm spoken over you, bedtime declarations and a 3-minute emergency prayer.", path: "/psalm-91-audios" }),
-      { name: "robots", content: "noindex, nofollow" },
-    ] }),
+    { title: TITLE },
+    { name: "description", content: "Listen to or download the three guided Psalm 91 recordings: the psalm spoken over you, bedtime declarations and a 3-minute emergency prayer." },
+    { property: "og:title", content: TITLE },
+    { property: "og:description", content: "Three guided Psalm 91 recordings in MP3, with the complete prayer guide." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
 });
 
 /** Buyer page for the Psalm 91 pack: play or download each recording and open the guide. No login. */

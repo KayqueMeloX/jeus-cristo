@@ -55,20 +55,8 @@ if (!_inIframe) {
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29015918781408333&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
 <meta charset="UTF-8">
-<title>Choose Your Prayer Kit — My Faith Sanctuary</title>
-<meta name="description" content="Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee.">
-<meta property="og:site_name" content="My Faith Sanctuary">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Choose Your Prayer Kit — My Faith Sanctuary">
-<meta property="og:description" content="Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee.">
-<meta property="og:url" content="https://jesuscristoapp.com/offer">
-<meta property="og:image" content="https://jesuscristoapp.com/og-image.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Choose Your Prayer Kit — My Faith Sanctuary">
-<meta name="twitter:description" content="Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee.">
-<meta name="twitter:image" content="https://jesuscristoapp.com/og-image.jpg">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Divine Manifestation Script — Plan Faith</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { min-height:100%; width:100%; overflow-x:hidden; overflow-y:auto !important; -webkit-overflow-scrolling:touch !important; }
@@ -187,8 +175,9 @@ if (!_inIframe) {
 </head>
 <body>
   <div class="wrap">
-    <img src="logo.png" alt="My Faith Sanctuary" class="logo" onerror="this.style.display='none'">
+    <img src="logo.png" alt="TIME TO THRIVE" class="logo" onerror="this.style.display='none'">
     <h1 id="headline">You've made it this far... and that's no accident.</h1>
+    <div class="sub" id="sub">Today is November 11, 2026 — the first day of your new reality.</div>
 
     <style>
       @keyframes pulseGlowRed {
@@ -207,7 +196,7 @@ if (!_inIframe) {
           autoplay
           muted
           loop
-          preload="metadata"
+          preload="auto"
           poster="/__l5e/assets-v1/614c4114-c3e4-4983-b53b-ab41c834a77d/offer-message-cover.jpg"
           style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;cursor:pointer;"
         >
@@ -404,7 +393,7 @@ if (!_inIframe) {
   function todayString(){ return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
 
   let state = null;
-  try { state = JSON.parse((sessionStorage.getItem('mfs_offer') || sessionStorage.getItem('plan' + 'faith_offer')) || 'null'); } catch(e){}
+  try { state = JSON.parse(sessionStorage.getItem('planfaith_offer') || 'null'); } catch(e){}
 
   const N = (state && state.name ? String(state.name).trim() : "").toUpperCase();
   if (N) {
@@ -414,6 +403,7 @@ if (!_inIframe) {
     $('headline').textContent = "You've made it this far… and that's no accident.";
     $('chooseHead').textContent = "Make your choice now";
   }
+  $('sub').innerHTML = "Today is <b>" + todayString() + "</b> — the first day of your new reality.";
 </script>
 
 <script src="/media/support-widget.js" defer></script>

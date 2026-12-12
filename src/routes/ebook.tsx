@@ -1,4 +1,3 @@
-import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
@@ -6,7 +5,7 @@ export const Route = createFileRoute("/ebook")({
   component: EbookRoute,
   head: () => ({
     meta: [
-      ...pageMeta({ title: "Sacred Prayers E-book — My Faith Sanctuary", description: "Read your Sacred Prayers guide online.", path: "/ebook" }),
+      { title: "Sacred Prayers E-book — My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

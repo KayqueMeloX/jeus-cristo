@@ -1,13 +1,17 @@
-import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { DEVOTIONAL_AUDIOS } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/prayer-audios")({
   component: PrayerAudios,
   head: () => ({ meta: [
-      ...pageMeta({ title: "7 Daily Devotional Prayer Audios — My Faith Sanctuary", description: "Listen to or download your seven guided devotional prayers, one for each day of the week.", path: "/prayer-audios" }),
-      { name: "robots", content: "noindex, nofollow" },
-    ] }),
+    { title: "7 Daily Devotional Prayer Audios — My Faith Sanctuary" },
+    { name: "description", content: "Listen to or download your seven guided devotional prayers, one for each day of the week." },
+    { property: "og:title", content: "7 Daily Devotional Prayer Audios — My Faith Sanctuary" },
+    { property: "og:description", content: "Seven guided devotional prayers in MP3, one for each day of the week." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
 });
 
 /** Buyer page for the seven devotional prayer audios: play on the page or download each MP3. No login. */

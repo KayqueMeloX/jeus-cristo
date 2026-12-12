@@ -1,4 +1,3 @@
-import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -6,7 +5,12 @@ export const Route = createFileRoute("/quiz")({
   component: QuizPage,
   head: () => ({
     meta: [
-      ...pageMeta({ title: "Faith Quiz — My Faith Sanctuary", description: "A guided faith quiz with a short message and a devotional prayer plan chosen for this season of your life.", path: "/quiz" }),
+      { title: "Faith Quiz — Time to Thrive" },
+      { name: "description", content: "Begin your guided faith journey with Archangel Michael and discover your personalized inspirational manifestation script." },
+      { property: "og:title", content: "Faith Quiz — Time to Thrive" },
+      { property: "og:description", content: "Begin your guided faith journey with Archangel Michael and discover your personalized inspirational manifestation script." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0, viewport-fit=cover" },
       { name: "robots", content: "noindex" },
     ],
@@ -74,7 +78,7 @@ function QuizPage() {
         ref={iframeRef}
         key="main-funnel-frame"
         src={initialSrc}
-        title="My Faith Sanctuary — Faith Quiz"
+        title="Time to Thrive"
         className="h-full w-full border-none"
         allow="autoplay; fullscreen"
         style={{

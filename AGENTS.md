@@ -75,10 +75,5 @@ use the editor.
 ## Delivery gating
 - Signed downloads and members tokens sit behind `DELIVERY_GATING` (default off, `src/lib/delivery-gating.ts`); gated paths check `gatingSecret()` and otherwise keep public delivery, so no buyer loses access. See `docs/DELIVERY_GATING.md`; keep the private `ebooks` bucket in step with rebuilt guides.
 
-## Upsell pages
-- No invented regular prices, urgency bars or games; the activation decline opens `DiscountOfferModal`.
-
-## Brand and share metadata
-- Route heads use `pageMeta` (`src/lib/seo.ts`); static `public/` pages carry the same tags by hand.
-- Quiz name handoff: `OFFER_STATE_KEY`, read via `readOfferState` (old key fallback).
-- `public/2/` mirrors the main static pages; `quiz-compliance.test.ts` guards quiz wording.
+## Funnel look, copy and flow
+- Technical fixes must leave every page's visible text, layout, brand names, titles/meta and step order untouched, because the owner rejected a rebrand and copy rewrite; visible changes need his explicit request.

@@ -17,7 +17,7 @@ describe("Mundpay checkout mapping", () => {
   it("routes the $97 upsell to the activation checkout", () => {
     expect(checkoutLink("activation")).toBe("https://checkout.mundpay.com/01a213ef-53cf-717b-9f77-c552791d6456");
   });
-  it("routes the $47 activation downsell to its distinct checkout", () => {
+  it("routes the $47 wheel downsell to its distinct checkout", () => {
     expect(checkoutLink("activationDiscount")).toBe("https://checkout.mundpay.com/01a213fa-643b-73f7-a5f4-63c80913b32f");
   });
   it("routes the $37 Sanctuary pass to the repurposed checkout", () => {
