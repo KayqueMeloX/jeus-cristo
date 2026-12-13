@@ -60,6 +60,23 @@ describe("public Meta event endpoint", () => {
     expect((await post(checkout, { origin: "https://evil.example" })).status).toBe(204);
     expect(state.meta).not.toHaveBeenCalled();
   });
+  it.each([
+    ["a Lovable preview origin", { origin: "https://id-preview--2bad1215-3252-4cdb-a8e1-36d7683abee7.lovable.app" }],
+    ["a preview page as the event source", {}],
+    ["a localhost referer", { referer: "http://127.0.0.1:5173/checkout/77" }],
+    ["a lovable.dev referer", { referer: "https://godjesus.lovable.dev/offer" }],
+  ])("does not send InitiateCheckout from %s", async (_label, headers) => {
+    const body = headers.referer || headers.origin
+      ? checkout
+      : { ...checkout, event_source_url: "https://preview--2bad1215-3252-4cdb-a8e1-36d7683abee7.lovable.app/checkout/77" };
+    expect((await post(body, headers)).status).toBe(204);
+    expect(state.meta).not.toHaveBeenCalled();
+    expect(state.save).not.toHaveBeenCalled();
+  });
+  it("still sends when the browser is on the live site", async () => {
+    expect((await post(checkout, { origin: "https://www.jesuscristoapp.com", referer: "https://jesuscristoapp.com/offer" })).status).toBe(204);
+    expect(state.meta).toHaveBeenCalledOnce();
+  });
   it("answers 204 and logs no signal values when Meta or the database fails", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     state.meta.mockRejectedValue(new Error("meta down"));

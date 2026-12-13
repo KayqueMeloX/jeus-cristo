@@ -6,18 +6,33 @@ const read = (file: string) => readFileSync(path.resolve(process.cwd(), "public"
 const quiz = read("funnel.html");
 
 /** The quiz's own pixel bootstrap scripts, run against a fake page. */
-function bootPixels(parentFbq: unknown) {
+function bootPixels(parentFbq: unknown, hostname = "jesuscristoapp.com") {
+  const guardAt = quiz.indexOf("window.__metaPixelGuard");
+  const guard = quiz.slice(quiz.lastIndexOf("<script>", guardAt), quiz.indexOf("</script>", guardAt)).replace(/<\/?script[^>]*>/g, "\n");
   const start = quiz.indexOf("window.pixelId");
   const end = quiz.indexOf("<noscript>", start);
   const code = quiz.slice(start, end).replace(/<\/?script[^>]*>|<!--.*?-->/g, "\n");
   const added: string[] = [];
-  const script = () => ({ attrs: {} as Record<string, string>, setAttribute(k: string, v: string) { this.attrs[k] = v; if (k === "src") added.push(v); }, set src(v: string) { added.push(v); }, async: false });
+  const proto = {};
+  Object.defineProperty(proto, "src", {
+    configurable: true, enumerable: true,
+    get() { return (this as { _src?: string })._src; },
+    set(v: string) { (this as { _src?: string })._src = v; added.push(v); },
+  });
+  const script = () => {
+    const el = { attrs: {} as Record<string, string>, setAttribute(k: string, v: string) { if (k === "src") (this as { src: string }).src = v; else this.attrs[k] = v; } };
+    Object.setPrototypeOf(el, proto);
+    return el;
+  };
   const doc = {
     createElement: script, head: { appendChild: () => undefined },
     getElementsByTagName: () => [{ parentNode: { insertBefore: () => undefined } }],
   };
-  const win: Record<string, unknown> = { parent: { fbq: parentFbq } };
-  new Function("window", "document", "_inIframe", `with (window) { ${code} }`)(win, doc, parentFbq !== null);
+  const win: Record<string, unknown> = {
+    parent: { fbq: parentFbq }, location: { hostname }, document: doc,
+    HTMLScriptElement: { prototype: proto }, HTMLImageElement: { prototype: {} },
+  };
+  new Function("window", "document", "_inIframe", `with (window) { ${guard}\n${code} }`)(win, doc, parentFbq !== null);
   return { win, added };
 }
 
@@ -38,9 +53,15 @@ describe("quiz tracking inside the /quiz frame", () => {
     expect(parentFbq).toHaveBeenCalledOnce();
     expect(parentFbq).toHaveBeenCalledWith("track", "Lead", { content_name: "faith_quiz_complete" }, { eventID: "lead_1" });
   });
-  it("keeps its own Meta and UTMify pixels on a direct visit", () => {
-    const { added } = bootPixels(null);
+  it("keeps its own Meta and UTMify pixels on a direct visit to the live site", () => {
+    const { added } = bootPixels(null, "jesuscristoapp.com");
     expect(added).toEqual(["https://cdn.utmify.com.br/scripts/pixel/pixel.js", "https://connect.facebook.net/en_US/fbevents.js"]);
+    expect(bootPixels(null, "www.jesuscristoapp.com").added).toEqual(added);
+  });
+  it("does not load the Meta or UTMify pixel off the live site", () => {
+    for (const host of ["127.0.0.1", "localhost", "preview--app.lovable.app", "id-preview--x.lovable.app", "project.lovableproject.com", "app.lovable.dev"]) {
+      expect(bootPixels(null, host).added).toEqual([]);
+    }
   });
   it("still loads the UTMify UTM script and keeps the ids", () => {
     expect(quiz).toContain('src="https://cdn.utmify.com.br/scripts/utms/latest.js"');

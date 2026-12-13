@@ -1,6 +1,8 @@
 import { checkoutPath } from "@/lib/checkout-path";
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
-import { createFileRoute } from "@tanstack/react-router";
+import { captureMetaClickIds, sendMetaEventBeacon } from "@/lib/meta-browser-signals";
+import { checkoutAmount, fireBrowserInitiateCheckout } from "@/lib/meta-ic";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { KitCard } from "@/components/offer/KitCard";
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/offer")({
 const STRIPE_LINKS: Record<string, string> = MUNDPAY_LINKS;
 
 export function OfferPage() {
+  const router = useRouter();
   const [userName, setUserName] = useState("");
   const [todayDate, setTodayDate] = useState("");
   const [isMuted, setIsMuted] = useState(true);
@@ -107,22 +110,60 @@ export function OfferPage() {
     return checkoutPath(amt, search);
   };
 
-  const handleCheckoutClick = (amt: string, e: React.MouseEvent<HTMLAnchorElement>) => {
-    // 1. Salvar no localStorage
+  const startCheckout = (anchor: HTMLAnchorElement) => {
+    if (anchor.dataset.icStarted === "1") return;
+    anchor.dataset.icStarted = "1";
+    const hrefAttr = anchor.getAttribute("href") || "";
+    const amt = hrefAttr.match(/\/checkout\/([^/?]+)/)?.[1] || "27";
+    try { localStorage.setItem("faith_selected_seed", amt); } catch (err) {}
+    // InitiateCheckout starts here, before navigation, with the id /checkout reuses.
     try {
-      localStorage.setItem("faith_selected_seed", amt);
+      captureMetaClickIds();
+      const value = checkoutAmount(amt);
+      const eventId = fireBrowserInitiateCheckout(amt, value);
+      sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
     } catch (err) {}
-
-    // InitiateCheckout (Pixel + UTMify) fires once, on /checkout, to avoid double counting.
-
-    // 4. Se estiver dentro de iframe, forçar navegação no frame pai
+    const raw = anchor.href || hrefAttr || getCheckoutUrl(amt);
     try {
-      if (typeof window !== "undefined" && window.top && window.top !== window) {
-        e.preventDefault();
-        window.top.location.href = getCheckoutUrl(amt);
+      if (window.top && window.top !== window) {
+        window.top.location.href = raw;
+        return;
       }
     } catch (err) {}
+    try {
+      const url = new URL(raw, window.location.origin);
+      if (url.origin === window.location.origin) {
+        void router.navigate({ href: `${url.pathname}${url.search}${url.hash}` });
+        return;
+      }
+    } catch (err) {}
+    window.location.href = raw;
   };
+
+  const handleCheckoutClick = (amt: string, e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    startCheckout(e.currentTarget);
+  };
+
+  const startCheckoutRef = useRef(startCheckout);
+  startCheckoutRef.current = startCheckout;
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const node = event.target;
+      if (!(node instanceof Element)) return;
+      const anchor = node.closest("a.checkout-btn");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const href = anchor.getAttribute("href") || anchor.href;
+      if (!href.includes("/checkout")) return;
+      // Before UTMify's capture listener, which would reload the page and cancel the pixel request.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      startCheckoutRef.current(anchor);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   return (
     <div className="theme-faith font-display relative isolate min-h-screen w-full">

@@ -35,11 +35,11 @@ const sale = {
   offers: [{ price: 2700, type: "principal" }],
   tracking: { utm_campaign: "test-campaign", utm_content: "test-creative" },
 };
-async function deliver(body: unknown, token = sharedToken): Promise<Response> {
+async function deliver(body: unknown, token = sharedToken, headers: Record<string, string> = {}): Promise<Response> {
   const handler = state.config?.server.handlers.POST;
   if (!handler) throw new Error("Webhook handler was not registered");
   return handler({ request: new Request(`https://example.test/api/public/mundpay-webhook?token=${token}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
   }) });
 }
 
@@ -68,7 +68,8 @@ describe("Mundpay postback delivery", () => {
     expect((await deliver(sale)).status).toBe(200);
     expect(state.meta).toHaveBeenCalledOnce();
     expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({
-      eventName: "Purchase", eventId: sale.id, customData: { value: 27, currency: "USD" },
+      eventName: "Purchase", eventId: sale.id, eventSourceUrl: "https://jesuscristoapp.com/faith-app",
+      customData: { value: 27, currency: "USD" },
     }));
     expect(state.utmify).toHaveBeenCalledOnce();
     expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
@@ -123,6 +124,29 @@ describe("Mundpay postback delivery", () => {
     state.meta.mockClear();
     await deliver(sale);
     expect((state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> }).userData).toEqual({ email: "buyer@example.test", externalId: "buyer@example.test", name: "Buyer" });
+  });
+  it("still sends a real Mundpay purchase when the webhook request itself is not from our site", async () => {
+    expect((await deliver(sale, sharedToken, { origin: "https://api.mundpay.com", referer: "https://checkout.mundpay.com/" })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({
+      eventName: "Purchase", eventId: sale.id, eventSourceUrl: "https://jesuscristoapp.com/faith-app",
+    }));
+  });
+  it("sends the phone, name, city, zip and customer id Mundpay includes", async () => {
+    await deliver({
+      ...sale,
+      client_ip_address: "203.0.113.9",
+      client_user_agent: "TestBrowser/1.0",
+      customer: { email: "buyer@example.test", name: null, first_name: "Mary", last_name: "Smith", id: "cust_123", phone_number: "+1 (555) 010-9999", city: "New York" },
+      address: { country: "US", postal_code: "10001-1234" },
+    });
+    const sent = state.meta.mock.calls[0]?.[0] as { userData: Record<string, string>; eventSourceUrl: string };
+    expect(sent.eventSourceUrl).toBe("https://jesuscristoapp.com/faith-app");
+    expect(sent.userData).toMatchObject({
+      email: "buyer@example.test", externalId: "cust_123", phone: "+1 (555) 010-9999", name: "Mary Smith",
+      city: "New York", zip: "10001-1234", country: "us", clientIpAddress: "203.0.113.9", clientUserAgent: "TestBrowser/1.0",
+    });
+    const keys = state.findSignals.mock.calls[0]?.[0] as string[];
+    expect(keys[0]).toMatch(/^em:[0-9a-f]{64}$/);
   });
   it("fills missing browser signals from the checkout record, looked up by the keys in the order's tracking", async () => {
     const leadId = "64f1a2b3c4d5e6f708192a3b";

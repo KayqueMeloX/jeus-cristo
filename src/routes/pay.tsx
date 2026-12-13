@@ -1,4 +1,6 @@
-import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { checkoutLink } from "@/lib/checkout-links";
+import { appendMetaClickParams, captureMetaClickIds, sendMetaEventBeacon } from "@/lib/meta-browser-signals";
+import { checkoutAmount, fireBrowserInitiateCheckout, waitForInitiateCheckout } from "@/lib/meta-ic";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -29,18 +31,16 @@ function PaySlug() {
           forwardParams.append(key, val);
         }
       });
+      try { appendMetaClickParams(forwardParams, captureMetaClickIds()); } catch (e) {}
 
       const queryString = forwardParams.toString();
       const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;
       setTargetUrl(finalUrl);
 
       try {
-        if (typeof (window as any).fbq === "function") {
-          (window as any).fbq("track", "InitiateCheckout", {
-            value: UPSELL_VALUES[seed] ?? (Number(seed) || 27),
-            currency: "USD",
-          });
-        }
+        const value = checkoutAmount(seed.trim());
+        const eventId = fireBrowserInitiateCheckout(seed.trim(), value);
+        sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
       } catch (e) {}
 
       const doRedirect = () => {
@@ -57,8 +57,9 @@ function PaySlug() {
         }
       };
 
-      const timer = setTimeout(doRedirect, 900);
-      return () => clearTimeout(timer);
+      let cancelled = false;
+      void waitForInitiateCheckout().then(() => { if (!cancelled) doRedirect(); });
+      return () => { cancelled = true; };
     }
     return undefined;
   }, []);

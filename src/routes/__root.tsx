@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { META_PIXEL_GUARD_SCRIPT } from "../lib/meta-pixel-guard";
 
 const META_PIXEL_ID = "29015918781408333";
 
@@ -116,16 +117,23 @@ function RootShell({ children }: { children: ReactNode }) {
           }}
         />
 
+        {/* Blocks the Meta pixel and the UTMify pixel (it calls fbq) off the live domain. */}
+        <script dangerouslySetInnerHTML={{ __html: META_PIXEL_GUARD_SCRIPT }} />
+
         {/* UTMify Pixel & UTMs */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               window.pixelId = "6aeba9286e9f16208dd93510";
-              var a = document.createElement("script");
-              a.setAttribute("async", "");
-              a.setAttribute("defer", "");
-              a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
-              document.head.appendChild(a);
+              var _utmFrame = false;
+              try { _utmFrame = window.self !== window.top; } catch (e) { _utmFrame = true; }
+              if (!_utmFrame) {
+                var a = document.createElement("script");
+                a.setAttribute("async", "");
+                a.setAttribute("defer", "");
+                a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+                document.head.appendChild(a);
+              }
             `,
           }}
         />
@@ -140,6 +148,17 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              var _metaFrame = false;
+              try { _metaFrame = window.self !== window.top; } catch (e) { _metaFrame = true; }
+              if (_metaFrame) {
+                window.fbq = function () {
+                  var args = Array.prototype.slice.call(arguments);
+                  if (args[0] === 'init' || ((args[0] === 'track' || args[0] === 'trackCustom') && args[1] === 'PageView')) return;
+                  try { if (window.parent && typeof window.parent.fbq === 'function') return window.parent.fbq.apply(window.parent, args); } catch (err) {}
+                };
+                window.fbq.loaded = true;
+                if (!window._fbq) window._fbq = window.fbq;
+              } else {
               !function(f,b,e,v,n,t,s)
               {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
               n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -174,6 +193,7 @@ function RootShell({ children }: { children: ReactNode }) {
     }
   }
 })();
+              }
             `,
           }}
         />
