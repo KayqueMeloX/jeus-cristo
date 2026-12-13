@@ -39,6 +39,7 @@ import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
 import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
+import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
 
@@ -192,6 +193,11 @@ const ApiPublicMemberAccessRoute = ApiPublicMemberAccessRouteImport.update({
   path: '/api/public/member-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMetaEventRoute = ApiPublicMetaEventRouteImport.update({
+  id: '/api/public/meta-event',
+  path: '/api/public/meta-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMundpayWebhookRoute = ApiPublicMundpayWebhookRouteImport.update({
   id: '/api/public/mundpay-webhook',
   path: '/api/public/mundpay-webhook',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
+    | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   fileRoutesByTo: FileRoutesByTo
@@ -373,6 +383,7 @@ export interface FileRouteTypes {
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
+    | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   id:
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
+    | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
   fileRoutesById: FileRoutesById
@@ -442,6 +454,7 @@ export interface RootRouteChildren {
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
   ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
+  ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
 }
@@ -658,6 +671,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMemberAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/meta-event': {
+      id: '/api/public/meta-event'
+      path: '/api/public/meta-event'
+      fullPath: '/api/public/meta-event'
+      preLoaderRoute: typeof ApiPublicMetaEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mundpay-webhook': {
       id: '/api/public/mundpay-webhook'
       path: '/api/public/mundpay-webhook'
@@ -706,6 +726,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
   ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
+  ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
 }

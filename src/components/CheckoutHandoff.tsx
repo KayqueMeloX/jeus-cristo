@@ -2,6 +2,7 @@ import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
+import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 
 export interface CheckoutHandoffProps { readonly tier?: string }
 
@@ -33,12 +34,20 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
       // Track InitiateCheckout
       try {
         const w = window as any;
+        const value = UPSELL_VALUES[seed] ?? (Number(seed) || 27);
+        // One id for the pixel and the server copy, so Meta counts a single InitiateCheckout.
+        const eventId: string = w.__icEventId || (w.__icEventId = `ic_${seed}_${Date.now()}`);
         if (typeof w.fbq === "function" && !w.__icFired) {
           w.__icFired = true;
           w.fbq("track", "InitiateCheckout", {
-            value: UPSELL_VALUES[seed] ?? (Number(seed) || 27),
+            value,
             currency: "USD",
-          }, { eventID: `ic_${seed}_${Date.now()}` });
+          }, { eventID: eventId });
+        }
+        // Server copy: survives ad blockers and saves the browser signals the payment webhook reuses.
+        if (!w.__icBeaconSent) {
+          w.__icBeaconSent = true;
+          sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
         }
       } catch (e) {}
 
@@ -59,7 +68,8 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
         }
       };
 
-      const timer = setTimeout(doRedirect, 400);
+      // Long enough for the pixel and beacon requests to leave before the page unloads.
+      const timer = setTimeout(doRedirect, 750);
       return () => clearTimeout(timer);
     }
     return undefined;

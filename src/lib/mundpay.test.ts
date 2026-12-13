@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseMundpaySale, productForOffer } from "./mundpay";
+import { parseMundpaySale, productForOffer, type MundpayOffer } from "./mundpay";
 
 describe("mundpay", () => {
   it("converts cents and reads customer", () => {
@@ -91,4 +91,40 @@ describe("enlarged prayer kits", () => {
       expect(productForOffer({ price, type: "principal", name: `Seed of Faith — ${oldCount} Sacred Prayers` })).toEqual({ kind: "tier", count });
     },
   );
+});
+
+describe("Meta event type by name and role, never by price alone", () => {
+  const eventFor = async (offers: MundpayOffer[], amount: number) => {
+    const { metaEventForProducts, productsForPaidSale } = await import("./mundpay");
+    return metaEventForProducts(productsForPaidSale({ offers, amount }), offers);
+  };
+  it("sends Purchase for the $47 Roots kit", async () => {
+    expect(await eventFor([{ name: "Roots of Faith", price: 4700, type: "principal" }], 47)).toBe("Purchase");
+    expect(await eventFor([{ name: "Roots of Faith — 120 Sacred Prayers", price: 4700 }], 47)).toBe("Purchase");
+  });
+  it("sends UpsellPurchase for the $47 downsell named 90-Day Faith Activation", async () => {
+    expect(await eventFor([{ name: "90-Day Faith Activation", price: 4700, type: "down_sell" }], 47)).toBe("UpsellPurchase");
+  });
+  it("sends UpsellPurchase for an unnamed up_sell at a kit price", async () => {
+    expect(await eventFor([{ name: null as unknown as string, type: "up_sell", price: 4700 }], 47)).toBe("UpsellPurchase");
+    expect(await eventFor([{ type: "up_sell", price: 2700 }], 27)).toBe("UpsellPurchase");
+  });
+  it("sends UpsellPurchase when only the order total picked a kit for an upsell", async () => {
+    expect(await eventFor([{ name: "Members Protection Upgrade", price: 4600 }], 47)).toBe("UpsellPurchase");
+    expect(await eventFor([{ name: "Special Offer", price: 4600, type: "down_sell" }], 47)).toBe("UpsellPurchase");
+  });
+  it("sends Purchase for Seed of Faith bought with the Psalm 91 bump", async () => {
+    const bump = { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "order_bump" };
+    expect(await eventFor([bump, { name: "Seed of Faith — 60 Sacred Prayers", price: 2700, type: "principal" }], 44)).toBe("Purchase");
+    expect(await eventFor([{ name: "Seed of Faith", price: 2700, type: "principal" }, bump], 44)).toBe("Purchase");
+    // An unnamed kit keeps its Purchase: the bump's name never marks the order as an upsell.
+    expect(await eventFor([{ price: 2700, type: "principal" }, { ...bump, name: "Psalm 91 Protection Prayer Pack" }], 44)).toBe("Purchase");
+  });
+  it("keeps an order with nothing recognisable as a Purchase", async () => {
+    expect(await eventFor([{ name: "Unknown", price: 1234 }], 12.34)).toBe("Purchase");
+  });
+  it("maps a product named Journey to the journey upsell, whatever its price", () => {
+    expect(productForOffer({ name: "Faith Journey Pass", price: 4700 })).toEqual({ kind: "upsell", key: "journey" });
+    expect(productForOffer({ name: "Faith Journey", price: 2700, type: "principal" })).toEqual({ kind: "upsell", key: "journey" });
+  });
 });

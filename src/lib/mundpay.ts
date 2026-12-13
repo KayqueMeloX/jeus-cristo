@@ -108,6 +108,7 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
     if (usd === 97) return { kind: "upsell", key: "activation" };
     return { kind: "upsell", key: "activationDiscount" };
   }
+  if (name.includes("journey")) return { kind: "upsell", key: "journey" };
   const named = name.match(/(\d{2,3})\s+sacred\s+prayers/);
   const namedCount = named ? tierForNamedCount(Number(named[1]), usd) : undefined;
   if (namedCount) return { kind: "tier", count: namedCount };
@@ -144,12 +145,31 @@ export function productsForSale(offers: MundpayOffer[]): MundpayProduct[] {
   return out;
 }
 
+const UPSELL_TYPES = new Set(["up_sell", "down_sell", "upsell", "downsell"]);
+const UPSELL_WORDS = ["activation", "journey", "sanctuary", "lifetime pass", "protection", "seal"] as const;
+const KIT_NAME = /\b(?:seed|roots|harvest|legacy) of faith\b|\d{2,3}\s+sacred\s+prayers/;
+
+/** A front kit identified by what the offer is called, not by what it costs. */
+function isKitByName(offer: MundpayOffer): boolean {
+  return KIT_NAME.test((offer.name ?? "").toLowerCase()) && productForOffer(offer)?.kind === "tier";
+}
+/** An offer Mundpay marks as an upsell/downsell, or whose name is an upsell's. Order bumps never count. */
+function looksLikeUpsell(offer: MundpayOffer): boolean {
+  if (productForOffer(offer)?.kind === "bump") return false;
+  const name = (offer.name ?? "").toLowerCase();
+  return UPSELL_TYPES.has((offer.type ?? "").trim().toLowerCase()) || UPSELL_WORDS.some((word) => name.includes(word));
+}
+
 /**
  * Meta event for a paid order: Purchase only when a front kit was bought, so upsell payments
  * (and a bump bought alone) are not counted as new sales. An unrecognised order stays a Purchase.
+ * Name and role beat price: when no offer is a kit by name and one is an upsell by role or name,
+ * the order is an UpsellPurchase even if its price (or the order total) equals a kit's price.
  */
-export function metaEventForProducts(products: readonly MundpayProduct[]): "Purchase" | "UpsellPurchase" {
-  return products.length === 0 || products.some((p) => p.kind === "tier") ? "Purchase" : "UpsellPurchase";
+export function metaEventForProducts(products: readonly MundpayProduct[], offers: readonly MundpayOffer[] = []): "Purchase" | "UpsellPurchase" {
+  if (products.length > 0 && !products.some((p) => p.kind === "tier")) return "UpsellPurchase";
+  if (offers.some(isKitByName)) return "Purchase";
+  return offers.some(looksLikeUpsell) ? "UpsellPurchase" : "Purchase";
 }
 
 /**

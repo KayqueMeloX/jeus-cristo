@@ -50,6 +50,11 @@ use the editor.
 - Browser Purchase lives only in `public/purchase-tracker.js` (root layout and static post-purchase pages): one shared record keeps a front sale to one Purchase, eventID = Mundpay order id as in the webhook.
 - Upsell payments and webhook orders without a front kit send `UpsellPurchase`, so Meta optimises on front sales; site-generated app links carry `delivery=1` so visits are not counted as sales.
 
+## Meta server events
+- The Meta event type for a paid order is decided by product name and offer role before price (`metaEventForProducts(products, offers)`), because upsells share kit prices and the order-total fallback would otherwise report them as Purchase.
+- Browser Lead and InitiateCheckout are also posted to `/api/public/meta-event` with the pixel's event id; lookup-key rules live in `src/lib/meta-signals.ts` and are shared by the browser, that route and the webhook, so saved checkout signals (`meta_checkout_signals`, service-only, 14 days) can be found again from the order's tracking. Signal values are never logged, and payload values win over saved ones.
+- Inside the `/quiz` frame the quiz forwards `fbq` to the parent page and loads no pixel of its own; direct visits keep their own pixels.
+
 ## Back navigation recovery
 - Do not intercept browser Back or checkout returns on the offer; retain /payment-help and its attributed checkout links for explicit recovery visits.
 

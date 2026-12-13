@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   recovery: vi.fn(),
   closeRecovery: vi.fn(),
   recordOrder: vi.fn(),
+  findSignals: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -22,6 +23,7 @@ vi.mock("@/lib/utmify-order", async (importOriginal) => {
 });
 vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
+vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: state.findSignals }));
 vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
 import "@/routes/api/public/mundpay-webhook";
 
@@ -48,6 +50,8 @@ describe("Mundpay postback delivery", () => {
     vi.stubEnv("MUNDPAY_API_KEY", "");
     vi.stubEnv("DELIVERY_GATING", "");
     state.recordOrder.mockResolvedValue(undefined);
+    state.findSignals.mockResolvedValue(null);
+    vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubEnv("UTMIFY_API_TOKEN", "test-only-utmify");
     vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
     vi.stubEnv("BREVO_API_KEY", "test-only-brevo");
@@ -58,7 +62,7 @@ describe("Mundpay postback delivery", () => {
     state.closeRecovery.mockResolvedValue(undefined);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
-  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it("delivers a $27 sale to Meta and Brevo and UTMify with the same order id", async () => {
     expect((await deliver(sale)).status).toBe(200);
@@ -118,7 +122,45 @@ describe("Mundpay postback delivery", () => {
     expect(sent.userData["fbc"]).toMatch(/^fb\.1\.\d+\.click-abc$/);
     state.meta.mockClear();
     await deliver(sale);
-    expect((state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> }).userData).toEqual({ email: "buyer@example.test", externalId: "buyer@example.test" });
+    expect((state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> }).userData).toEqual({ email: "buyer@example.test", externalId: "buyer@example.test", name: "Buyer" });
+  });
+  it("fills missing browser signals from the checkout record, looked up by the keys in the order's tracking", async () => {
+    const leadId = "64f1a2b3c4d5e6f708192a3b";
+    state.findSignals.mockResolvedValue({ fbp: "fb.1.1700000000000.saved", fbc: "fb.1.1700000000000.savedclick", clientIpAddress: "198.51.100.7", clientUserAgent: "SavedBrowser/2.0" });
+    await deliver({ ...sale, customer: { ...sale.customer, name: "Mary Ann Smith", phone: "+1 (555) 010-9999" }, tracking: { utm_source: `FBjLj6${leadId}`, utm_content: "creative|123::IwAR0clickidclickid0001::", sck: "x" } });
+    const keys = state.findSignals.mock.calls[0]?.[0] as string[];
+    expect(keys).toContain(leadId);
+    expect(keys).toContain("fbclid:IwAR0clickidclickid0001");
+    const sent = state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> };
+    expect(sent.userData).toMatchObject({ fbp: "fb.1.1700000000000.saved", fbc: "fb.1.1700000000000.savedclick", clientIpAddress: "198.51.100.7", clientUserAgent: "SavedBrowser/2.0", phone: "+1 (555) 010-9999", name: "Mary Ann Smith" });
+  });
+  it("lets the payload's own signals win over the checkout record", async () => {
+    state.findSignals.mockResolvedValue({ fbp: "fb.1.1.saved", clientIpAddress: "198.51.100.7", clientUserAgent: "SavedBrowser/2.0" });
+    await deliver({ ...sale, ip: "203.0.113.9", tracking: { ...sale.tracking, fbp: "fb.1.1700000000000.123" } });
+    const sent = state.meta.mock.calls[0]?.[0] as { userData: Record<string, string> };
+    expect(sent.userData).toMatchObject({ clientIpAddress: "203.0.113.9", fbp: "fb.1.1700000000000.123", clientUserAgent: "SavedBrowser/2.0" });
+  });
+  it("still sends the sale when the signal lookup fails, and logs key names without values", async () => {
+    state.findSignals.mockRejectedValue(new Error("database unavailable"));
+    await deliver({ ...sale, tracking: { utm_source: "FB-secret-value", fbclid: "click-secret" } });
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id }));
+    const logged = vi.mocked(console.log).mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(logged).toContain('"trackingKeys":["fbclid","utm_source"]');
+    expect(logged).toContain('"matched":false');
+    expect(logged).not.toContain("secret");
+  });
+  it.each([
+    ["a $47 downsell named 90-Day Faith Activation", [{ name: "90-Day Faith Activation", price: 4700, type: "down_sell" }]],
+    ["an unnamed $47 up_sell", [{ name: null, price: 4700, type: "up_sell" }]],
+    ["an unrecognised up_sell whose order total equals a kit price", [{ name: "Special Offer", price: 4600, type: "up_sell" }]],
+  ])("reports %s as UpsellPurchase with the order value and id", async (_label, offers) => {
+    await deliver({ ...sale, amount: 4700, offers });
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "UpsellPurchase", eventId: sale.id, customData: { value: 47, currency: "USD" } }));
+  });
+  it("reports the $47 Roots kit as a Purchase", async () => {
+    await deliver({ ...sale, amount: 4700, offers: [{ name: "Roots of Faith", price: 4700, type: "principal" }] });
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id, customData: { value: 47, currency: "USD" } }));
   });
   it("keeps public links and the open members link while delivery gating is off", async () => {
     await deliver(sale);

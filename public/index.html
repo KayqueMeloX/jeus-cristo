@@ -13,16 +13,35 @@
 <!-- UTMify Pixel & UTMs -->
 <script>
   window.pixelId = "6aeba9286e9f16208dd93510";
-  var a = document.createElement("script");
-  a.setAttribute("async", "");
-  a.setAttribute("defer", "");
-  a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
-  document.head.appendChild(a);
+  // Inside the /quiz frame the parent page already runs both pixels: loading them again here would count twice.
+  var _parentFbq = null;
+  try { if (_inIframe && typeof window.parent.fbq === 'function') _parentFbq = window.parent.fbq; } catch (e) { _parentFbq = null; }
+  if (!_parentFbq) {
+    var a = document.createElement("script");
+    a.setAttribute("async", "");
+    a.setAttribute("defer", "");
+    a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+    document.head.appendChild(a);
+  }
 </script>
 <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
 <!-- End UTMify -->
 <!-- Meta Pixel Code -->
 <script>
+if (_parentFbq) {
+  // Same blocking rules as below, forwarding to the parent's pixel so each event is sent once.
+  window.fbq = function(){
+    var args = Array.prototype.slice.call(arguments);
+    for (var i = 0; i < args.length; i++) {
+      if (String(args[i]).indexOf('1328178869180593') !== -1) return;
+    }
+    if (args[0] === 'init') return; // the parent already initialised 29015918781408333
+    if ((args[0] === 'trackSingle' || args[0] === 'trackSingleCustom') && args[1] !== '29015918781408333') return;
+    try { return window.parent.fbq.apply(window.parent, args); } catch (e) {}
+  };
+  window.fbq.loaded = true;
+  if (!window._fbq) window._fbq = window.fbq;
+} else {
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '29015918781408333');
 if (!_inIframe) {
@@ -52,6 +71,7 @@ if (!_inIframe) {
     }
   }
 })();
+}
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29015918781408333&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
@@ -700,8 +720,34 @@ function startLoading(){
     }
   }, 160);
 }
+/* Server copy of the Lead, with the pixel's event id so Meta counts it once. */
+function sendLeadBeacon(eventId){
+  try{
+    var ck = function(n){ var m = new RegExp('(?:^|;\\s*)'+n+'=([^;]+)').exec(document.cookie); return m ? decodeURIComponent(m[1]) : ''; };
+    var searchStr = window.location.search;
+    try { if (window.top && window.top !== window && window.top.location.search) searchStr = window.top.location.search; } catch(e) {}
+    var q = new URLSearchParams(searchStr), keys = [], fbp = ck('_fbp'), fbc = ck('_fbc');
+    var add = function(k){ if (k && /^[A-Za-z0-9_.:-]+$/.test(k) && k.length <= 120 && keys.indexOf(k) === -1 && keys.length < 6) keys.push(k); };
+    try { var lead = JSON.parse(localStorage.getItem('lead') || 'null'); if (lead && /^[0-9a-f]{24}$/.test(String(lead._id))) add(lead._id); } catch(e) {}
+    var click = q.get('fbclid') || ((/^fb\.\d+\.\d+\.(.+)$/.exec(fbc) || [])[1]) || '';
+    if (/^[A-Za-z0-9_-]+$/.test(click)) add(('fbclid:' + click).slice(0, 120));
+    var href = window.location.href;
+    try { if (window.top && window.top !== window) href = window.top.location.href; } catch(e) {}
+    var payload = { event_name:'Lead', event_id:eventId, content_name:'faith_quiz_complete', event_source_url:String(href).slice(0, 2000) };
+    if (fbp) payload.fbp = fbp;
+    if (fbc) payload.fbc = fbc;
+    if (keys.length) payload.keys = keys;
+    var body = JSON.stringify(payload), url = '/api/public/meta-event';
+    var queued = navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type:'application/json' }));
+    if (!queued) fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:body, keepalive:true }).catch(function(){});
+  }catch(e){}
+}
 function gotoOffer(){
-  try{ if(typeof fbq==='function' && !window.__leadFired){ window.__leadFired=true; fbq('track','Lead',{content_name:'faith_quiz_complete'},{eventID:'lead_'+Date.now()}); } }catch(e){}
+  if (window.__offerNav) return;
+  window.__offerNav = true;
+  var leadId = 'lead_'+Date.now();
+  try{ if(typeof fbq==='function' && !window.__leadFired){ window.__leadFired=true; fbq('track','Lead',{content_name:'faith_quiz_complete'},{eventID:leadId}); } }catch(e){}
+  sendLeadBeacon(leadId);
   try{ sessionStorage.setItem('planfaith_offer', JSON.stringify({ fromQuiz:true, name:userName })); }catch(e){}
   var searchStr = window.location.search;
   try {
@@ -710,13 +756,16 @@ function gotoOffer(){
     }
   } catch(e) {}
   var target = '/offer' + searchStr;
-  try {
-    if (window.top && window.top !== window) {
-      window.top.location.href = target;
-      return;
-    }
-  } catch(e) {}
-  window.location.href = target;
+  // A short pause lets the Lead requests leave before the page unloads.
+  setTimeout(function(){
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = target;
+        return;
+      }
+    } catch(e) {}
+    window.location.href = target;
+  }, 500);
 }
 
 /* ---------- início ---------- */

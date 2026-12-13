@@ -36,6 +36,37 @@ export type Database = {
         }
         Relationships: []
       }
+      meta_checkout_signals: {
+        Row: {
+          client_ip: string | null
+          created_at: string
+          fbc: string | null
+          fbp: string | null
+          id: string
+          lookup_key: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_ip?: string | null
+          created_at?: string
+          fbc?: string | null
+          fbp?: string | null
+          id?: string
+          lookup_key: string
+          user_agent?: string | null
+        }
+        Update: {
+          client_ip?: string | null
+          created_at?: string
+          fbc?: string | null
+          fbp?: string | null
+          id?: string
+          lookup_key?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       mundpay_recovery_states: {
         Row: {
           claim_id: string | null
