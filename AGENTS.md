@@ -82,3 +82,6 @@ use the editor.
 
 ## Funnel look, copy and flow
 - Technical fixes must leave every page's visible text, layout, brand names, titles/meta and step order untouched, because the owner rejected a rebrand and copy rewrite; visible changes need his explicit request.
+
+## Mundpay 1-click upsells
+- 1-click link ids per front kit live in `src/lib/mundpay-upsell-links.ts`; upsell pages use them only when `?k=<kit>` (or the remembered kit) is known and otherwise keep the `/checkout` links, so a visit without a kit never breaks. The wheel renders outside `UpsellShell` so `?d=1` can open it before the video reveal.

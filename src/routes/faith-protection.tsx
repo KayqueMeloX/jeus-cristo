@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
 import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
@@ -12,6 +13,7 @@ const REVEAL_AFTER = 289;
 export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,
   head: () => ({
+    scripts: [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
     meta: [
       { title: "The 7 Holy Seals — Family Prayer Study" },
       { name: "description", content: "One-time offer for new members: a guided prayer study for your family's protection and peace." },
@@ -26,7 +28,11 @@ export const Route = createFileRoute("/faith-protection")({
 
 function FaithProtection() {
   const [search, setSearch] = useState("");
-  useEffect(() => setSearch(window.location.search), []);
+  const [kit, setKit] = useState<FunnelKit | null>(null);
+  useEffect(() => {
+    setSearch(window.location.search);
+    setKit(funnelKit(window.location.search));
+  }, []);
   return (
     <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
       videoSrc={vslVideo.url}
@@ -35,7 +41,9 @@ function FaithProtection() {
     >
       <OfferCard
         price="$47"
-        buyHref={upsellCheckoutUrl("protection", search)}
+        buyHref={kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
+        onBuyClick={kit ? (e) => followUpsellLink(e, "protection") : undefined}
+        declineHref={kit ? oneClickUrl(kit, "u3", true) : undefined}
         buyLabel="Yes — add the 7 Holy Seals for $47"
         oneClick={!MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"

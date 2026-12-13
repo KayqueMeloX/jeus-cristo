@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/faith_journey_message.mp4.asset.json";
 import vslCover from "@/assets/faith_journey_cover.jpg.asset.json";
 import phoneImg from "@/assets/faith_sanctuary_phone.jpg.asset.json";
@@ -9,6 +10,7 @@ import phoneImg from "@/assets/faith_sanctuary_phone.jpg.asset.json";
 export const Route = createFileRoute("/faith-journey")({
   component: FaithJourney,
   head: () => ({
+    scripts: [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
     meta: [
       { title: "Sanctuary VIP Lifetime Pass — $37 One-Time" },
       { name: "description", content: "Get lifetime access to Faith Daily Sanctuary for one payment of $37. No subscription, no monthly fees, with a 30-day money-back guarantee." },
@@ -43,11 +45,17 @@ const FAQ = [
 function FaithJourney() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  useEffect(() => setSearch(window.location.search), []);
+  const [kit, setKit] = useState<FunnelKit | null>(null);
+  useEffect(() => {
+    setSearch(window.location.search);
+    setKit(funnelKit(window.location.search));
+  }, []);
   const offer = (
     <OfferCard
       price="$37"
-      buyHref={upsellCheckoutUrl("journey", search)}
+      buyHref={kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
+      onBuyClick={kit ? (e) => followUpsellLink(e, "journey") : undefined}
+      declineHref={kit ? oneClickUrl(kit, "u2", true) : undefined}
       buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
       note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { VslPlayer } from "./VslPlayer";
 import { rememberPurchase } from "@/lib/upsell-flow";
 
@@ -62,10 +62,14 @@ export interface OfferCardProps {
   children?: ReactNode;
   /** Optional custom buy button replacing the default link. */
   oneClick?: ReactNode;
+  /** Runs on the default buy link's click (Mundpay 1-click links). */
+  onBuyClick?: ((e: MouseEvent<HTMLAnchorElement>) => void) | undefined;
+  /** When set, the decline is a link to this URL instead of a button. */
+  declineHref?: string | undefined;
 }
 
 /** Price box with buy button and "no thanks" link. */
-export function OfferCard({ price, regularPrice, buyHref, buyLabel, note, declineLabel, onDecline, children, oneClick }: OfferCardProps) {
+export function OfferCard({ price, regularPrice, buyHref, buyLabel, note, declineLabel, onDecline, children, oneClick, onBuyClick, declineHref }: OfferCardProps) {
   return (
     <div className="mx-auto max-w-md space-y-4 rounded-2xl border-2 border-primary bg-card p-6">
       {children}
@@ -74,14 +78,20 @@ export function OfferCard({ price, regularPrice, buyHref, buyLabel, note, declin
       )}
       <p className="text-5xl font-bold text-primary">{price}</p>
       {oneClick ?? (
-        <a href={buyHref} className="block w-full rounded-xl bg-primary px-5 py-4 text-base font-bold text-primary-foreground shadow-lg transition-opacity hover:opacity-90">
+        <a key={buyHref} href={buyHref} onClick={onBuyClick} className="block w-full rounded-xl bg-primary px-5 py-4 text-base font-bold text-primary-foreground shadow-lg transition-opacity hover:opacity-90">
           {buyLabel}
         </a>
       )}
       <p className="text-xs text-muted-foreground">{note ?? "Instant digital access · Secure checkout · 30-day money-back guarantee"}</p>
-      <button type="button" onClick={onDecline} className="text-xs text-muted-foreground underline underline-offset-4">
-        {declineLabel}
-      </button>
+      {declineHref ? (
+        <a key={declineHref} href={declineHref} className="text-xs text-muted-foreground underline underline-offset-4">
+          {declineLabel}
+        </a>
+      ) : (
+        <button type="button" onClick={onDecline} className="text-xs text-muted-foreground underline underline-offset-4">
+          {declineLabel}
+        </button>
+      )}
     </div>
   );
 }
