@@ -45,6 +45,7 @@ function DsVipPass() {
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Pass</h2>
       <p className="text-sm text-muted-foreground">No subscription required. Unlock your daily Sanctuary with a single payment.</p>
+      <p className="text-sm text-muted-foreground">What you get: the Faith Daily Sanctuary Devotional (PDF) plus access to the Faith Daily Sanctuary web app in your browser (daily verse, prayers for hard moments, answered-prayer journal).</p>
     </DsOfferCard>
   );
   return (

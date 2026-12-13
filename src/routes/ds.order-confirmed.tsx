@@ -33,7 +33,8 @@ function DsOrderConfirmed() {
         </section>
 
         <section className="mt-6 space-y-2 text-sm text-muted-foreground">
-          <p><strong className="text-foreground">Billing:</strong> Your payment is processed by Digistore24, which will appear on your bank statement.</p>
+          <p>Your product is a digital download delivered by email and on the Digistore24 receipt page.</p>
+          <p><strong className="text-foreground">Billing:</strong> Your order is processed and billed by Digistore24. The charge on your statement will appear as Digistore24.</p>
           <p><strong className="text-foreground">60-day money-back guarantee:</strong> request a full refund within 60 days of purchase. See our <a href="/ds/refund" className="underline">Refund Policy</a>.</p>
           <p><strong className="text-foreground">Support:</strong> Email <a href="mailto:support.fakko.solutions@gmail.com" className="underline">support.fakko.solutions@gmail.com</a> or use our <a href="/support" className="underline">support page</a>. We reply within 24 hours. Digistore24 support: <a href="https://www.digistore24.com/support" className="underline" rel="noopener noreferrer">https://www.digistore24.com/support</a>.</p>
           <p><a href="/imprint" className="underline">Imprint</a> · <a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a></p>

@@ -12,10 +12,12 @@ export function DsBookCard({ book }: DsBookCardProps) {
         <span className="w-fit rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">PDF e-book · instant download</span>
         <h3 className="font-serif text-lg font-semibold leading-snug">{book.title}</h3>
         <p className="flex-1 text-sm text-muted-foreground">{book.description}</p>
+        <p className="text-xs text-muted-foreground">What you get: {book.format}</p>
         <div className="flex items-center justify-between pt-2">
           <span className="text-2xl font-bold">${book.price}<span className="ml-1 text-xs font-normal text-muted-foreground">USD · one-time</span></span>
           <a href={ds24Checkout(book.dsProductId)} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring">Buy now</a>
         </div>
+        <p className="text-xs text-muted-foreground">· 60-day money-back guarantee</p>
       </div>
     </article>
   );

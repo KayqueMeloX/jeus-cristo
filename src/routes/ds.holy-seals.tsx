@@ -31,7 +31,7 @@ function DsHolySeals() {
         yesLabel="Yes — add the 7 Holy Seals for $47"
         noLabel="No thanks, take me to my order confirmation"
       >
-        <p className="text-sm text-muted-foreground">Seven guided prayers, one for each day of the week, to cover your home and family with peace.</p>
+        <p className="text-sm text-muted-foreground">The 7 Holy Seals: a digital PDF prayer study with seven guided family prayers, one for each day of the week. Instant download after purchase.</p>
       </DsOfferCard>
     </DsUpsellShell>
   );

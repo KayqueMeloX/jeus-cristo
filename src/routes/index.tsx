@@ -60,6 +60,7 @@ function Storefront() {
         <section className="border-y border-border bg-muted/40">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <h2 className="mb-8 font-serif text-3xl font-semibold">How digital delivery works</h2>
+            <p className="text-sm text-muted-foreground">Products are digital downloads (PDF e-books, plus MP3 audio in the larger kits). Nothing is shipped.</p>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {STEPS.map((s) => (
                 <div key={s.t} className="rounded-xl border border-border bg-card p-6"><h3 className="mb-2 font-semibold">{s.t}</h3><p className="text-sm text-muted-foreground">{s.d}</p></div>

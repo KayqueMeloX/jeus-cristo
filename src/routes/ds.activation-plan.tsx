@@ -21,7 +21,7 @@ export const Route = createFileRoute("/ds/activation-plan")({
 const INCLUDES = [
   "90 days of guided morning prayers",
   "A daily scripture and reflection",
-  "Spoken declarations for each week",
+  "Weekly declarations to speak aloud",
   "Printable 90-day progress tracker",
 ];
 
@@ -42,6 +42,7 @@ function DsActivationPlan() {
         <ul className="space-y-2 text-left text-sm">
           {INCLUDES.map((i) => <li key={i}>✓ {i}</li>)}
         </ul>
+        <p className="text-sm text-muted-foreground">Format: digital PDF plan (instant download). Includes a printable progress tracker.</p>
       </DsOfferCard>
     </DsUpsellShell>
   );
