@@ -63,3 +63,7 @@
 - [ ] Turn delivery gating on — waiting on the owner: MUNDPAY_WEBHOOK_SECRET, the Mundpay postback URL and a real purchase test first.
 - [ ] Publish — waiting on the owner's go-ahead (asked not to publish).
 
+
+# Imprint privacy
+- [x] Remove the personal legal notice and Imprint links from all current entry pages.
+- [x] Verify the redirect and remaining legal links in the browser; all 274 existing tests passed.

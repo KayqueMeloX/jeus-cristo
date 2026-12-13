@@ -87,7 +87,6 @@ function Storefront() {
             <a href="/privacy" className="hover:text-foreground">Privacy</a>
             <a href="/refund" className="hover:text-foreground">Refunds</a>
             <a href="/support" className="hover:text-foreground">Support</a>
-            <a href="/imprint" className="hover:text-foreground">Imprint</a>
           </nav>
         </div>
       </footer>
