@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DsBookCard } from "@/components/store/DsBookCard";
-import { DS_STORE_BOOKS } from "@/components/store/dsCatalog";
-import { DigistoreScript, DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
+import { BookCard } from "@/components/store/BookCard";
+import { STORE_BOOKS } from "@/components/store/catalog";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
-const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 60-day refund guarantee and friendly support.";
+const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 30-day refund guarantee and friendly support.";
 
 export const Route = createFileRoute("/")({
   component: Storefront,
@@ -23,9 +22,9 @@ export const Route = createFileRoute("/")({
 });
 
 const STEPS = [
-  { t: "1. Choose your e-book", d: "Pick a title and pay securely through our reseller Digistore24. Every price is a one-time payment in USD — no subscription." },
-  { t: "2. Order confirmation", d: "Right after payment Digistore24 shows your receipt page with your download link. No account or password needed." },
-  { t: "3. Copy by email", d: "Digistore24 also emails your order confirmation with your download link within minutes, so you can read on any device." },
+  { t: "1. Choose your e-book", d: "Pick a title and pay securely. Every price is a one-time payment in USD — no subscription." },
+  { t: "2. Instant download", d: "Right after payment you get a download page with your PDF. No account or password needed." },
+  { t: "3. Copy by email", d: "A permanent download link is also emailed to you within minutes, so you can read on any device." },
 ];
 
 function Storefront() {
@@ -46,21 +45,20 @@ function Storefront() {
         <section className="mx-auto max-w-3xl px-5 py-16 text-center md:py-24">
           <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">Christian devotional publishing</p>
           <h1 className="font-serif text-4xl font-semibold leading-tight md:text-5xl">Prayer guides and devotional e-books, delivered instantly</h1>
-          <p className="mt-5 text-lg text-muted-foreground">Carefully written PDF guides with daily prayers, Psalms and Bible reflections. Download right after purchase and read them on any device.</p>
+          <p className="mt-5 text-lg text-muted-foreground">Carefully written PDF guides with daily prayers, Psalms and Bible reflections. Download right after purchase and keep them forever.</p>
           <a href="#catalog" className="mt-8 inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">Browse the catalog</a>
         </section>
 
         <section id="catalog" className="mx-auto max-w-6xl px-5 pb-16" aria-labelledby="catalog-title">
           <h2 id="catalog-title" className="mb-8 font-serif text-3xl font-semibold">Catalog</h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {DS_STORE_BOOKS.map((b) => <DsBookCard key={b.id} book={b} />)}
+            {STORE_BOOKS.map((b) => <BookCard key={b.id} book={b} />)}
           </div>
         </section>
 
         <section className="border-y border-border bg-muted/40">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <h2 className="mb-8 font-serif text-3xl font-semibold">How digital delivery works</h2>
-            <p className="text-sm text-muted-foreground">Products are digital downloads (PDF e-books, plus MP3 audio in the larger kits). Nothing is shipped.</p>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {STEPS.map((s) => (
                 <div key={s.t} className="rounded-xl border border-border bg-card p-6"><h3 className="mb-2 font-semibold">{s.t}</h3><p className="text-sm text-muted-foreground">{s.d}</p></div>
@@ -71,8 +69,8 @@ function Storefront() {
 
         <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 py-16 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="mb-2 font-serif text-2xl font-semibold">60-day money-back guarantee</h2>
-            <p className="text-sm text-muted-foreground">If an e-book is not right for you, request a full refund within 60 days of purchase. Refunds are handled by our reseller Digistore24. See our <a href="/ds/refund" className="underline">refund policy</a>.</p>
+            <h2 className="mb-2 font-serif text-2xl font-semibold">30-day refund guarantee</h2>
+            <p className="text-sm text-muted-foreground">If an e-book is not right for you, request a full refund within 30 days of purchase. No questions asked. See our <a href="/refund" className="underline">refund policy</a>.</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-6">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Customer support</h2>
@@ -87,14 +85,12 @@ function Storefront() {
           <nav className="flex flex-wrap gap-4" aria-label="Legal">
             <a href="/terms" className="hover:text-foreground">Terms</a>
             <a href="/privacy" className="hover:text-foreground">Privacy</a>
-            <a href="/ds/refund" className="hover:text-foreground">Refunds</a>
+            <a href="/refund" className="hover:text-foreground">Refunds</a>
             <a href="/support" className="hover:text-foreground">Support</a>
             <a href="/imprint" className="hover:text-foreground">Imprint</a>
           </nav>
         </div>
-        <p className="mx-auto max-w-6xl px-5 pb-8 text-xs text-muted-foreground">Our order process is conducted by our online reseller Digistore24 Inc. Digistore24 Inc. is the merchant of record for all purchases.</p>
       </footer>
-      <DigistoreScript src={DS24_SALES_BADGE} />
     </div>
   );
 }

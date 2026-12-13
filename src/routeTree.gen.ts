@@ -36,12 +36,6 @@ import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
-import { Route as DsActivationOfferRouteImport } from './routes/ds.activation-offer'
-import { Route as DsActivationPlanRouteImport } from './routes/ds.activation-plan'
-import { Route as DsHolySealsRouteImport } from './routes/ds.holy-seals'
-import { Route as DsOrderConfirmedRouteImport } from './routes/ds.order-confirmed'
-import { Route as DsRefundRouteImport } from './routes/ds.refund'
-import { Route as DsVipPassRouteImport } from './routes/ds.vip-pass'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
 import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
@@ -184,36 +178,6 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DsActivationOfferRoute = DsActivationOfferRouteImport.update({
-  id: '/ds/activation-offer',
-  path: '/ds/activation-offer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DsActivationPlanRoute = DsActivationPlanRouteImport.update({
-  id: '/ds/activation-plan',
-  path: '/ds/activation-plan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DsHolySealsRoute = DsHolySealsRouteImport.update({
-  id: '/ds/holy-seals',
-  path: '/ds/holy-seals',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DsOrderConfirmedRoute = DsOrderConfirmedRouteImport.update({
-  id: '/ds/order-confirmed',
-  path: '/ds/order-confirmed',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DsRefundRoute = DsRefundRouteImport.update({
-  id: '/ds/refund',
-  path: '/ds/refund',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DsVipPassRoute = DsVipPassRouteImport.update({
-  id: '/ds/vip-pass',
-  path: '/ds/vip-pass',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicDeliveryRoute = ApiPublicDeliveryRouteImport.update({
   id: '/api/public/delivery',
   path: '/api/public/delivery',
@@ -273,12 +237,6 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout/$tier': typeof CheckoutTierRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
@@ -314,12 +272,6 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout/$tier': typeof CheckoutTierRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
@@ -356,12 +308,6 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout_/$tier': typeof CheckoutTierRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
@@ -399,12 +345,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout/$tier'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
@@ -440,12 +380,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout/$tier'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
@@ -481,12 +415,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout_/$tier'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
     | '/api/public/delivery'
     | '/api/public/download'
     | '/api/public/member-access'
@@ -523,12 +451,6 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
-  DsActivationOfferRoute: typeof DsActivationOfferRoute
-  DsActivationPlanRoute: typeof DsActivationPlanRoute
-  DsHolySealsRoute: typeof DsHolySealsRoute
-  DsOrderConfirmedRoute: typeof DsOrderConfirmedRoute
-  DsRefundRoute: typeof DsRefundRoute
-  DsVipPassRoute: typeof DsVipPassRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
   ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
@@ -728,48 +650,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ds/activation-offer': {
-      id: '/ds/activation-offer'
-      path: '/ds/activation-offer'
-      fullPath: '/ds/activation-offer'
-      preLoaderRoute: typeof DsActivationOfferRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ds/activation-plan': {
-      id: '/ds/activation-plan'
-      path: '/ds/activation-plan'
-      fullPath: '/ds/activation-plan'
-      preLoaderRoute: typeof DsActivationPlanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ds/holy-seals': {
-      id: '/ds/holy-seals'
-      path: '/ds/holy-seals'
-      fullPath: '/ds/holy-seals'
-      preLoaderRoute: typeof DsHolySealsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ds/order-confirmed': {
-      id: '/ds/order-confirmed'
-      path: '/ds/order-confirmed'
-      fullPath: '/ds/order-confirmed'
-      preLoaderRoute: typeof DsOrderConfirmedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ds/refund': {
-      id: '/ds/refund'
-      path: '/ds/refund'
-      fullPath: '/ds/refund'
-      preLoaderRoute: typeof DsRefundRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ds/vip-pass': {
-      id: '/ds/vip-pass'
-      path: '/ds/vip-pass'
-      fullPath: '/ds/vip-pass'
-      preLoaderRoute: typeof DsVipPassRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/delivery': {
       id: '/api/public/delivery'
       path: '/api/public/delivery'
@@ -843,12 +723,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
   CheckoutTierRoute: CheckoutTierRoute,
-  DsActivationOfferRoute: DsActivationOfferRoute,
-  DsActivationPlanRoute: DsActivationPlanRoute,
-  DsHolySealsRoute: DsHolySealsRoute,
-  DsOrderConfirmedRoute: DsOrderConfirmedRoute,
-  DsRefundRoute: DsRefundRoute,
-  DsVipPassRoute: DsVipPassRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
   ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
