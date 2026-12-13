@@ -74,10 +74,20 @@ function unique(keys: readonly (string | null | undefined)[], max: number): stri
 }
 
 const HEX_PARAMS = ["sck", "xcod", "src", "utm_source"] as const;
-export interface BrowserKeySources { search: string; leadJson?: string | null; fbc?: string | null }
+export interface BrowserKeySources { search: string; leadJson?: string | null; fbc?: string | null; emailKey?: string | null }
 
-/** Keys the browser saves at checkout: the UTMify lead id first, then the ad click id. */
-export function browserLookupKeys({ search, leadJson, fbc }: BrowserKeySources): string[] {
+/** SHA-256 of the email, prefixed so the webhook can rebuild the same checkout-signal key. */
+export async function emailLookupKey(email: string | null | undefined): Promise<string | null> {
+  const clean = (email ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) || clean.length > 254) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const key = `em:${hex}`;
+  return key.length <= KEY_MAX && KEY_PATTERN.test(key) ? key : null;
+}
+
+/** Keys the browser saves at checkout: the UTMify lead id and email hash first, then the ad click id. */
+export function browserLookupKeys({ search, leadJson, fbc, emailKey }: BrowserKeySources): string[] {
   const params = new URLSearchParams(search);
   let leadId: string | null = null;
   try {
@@ -86,7 +96,7 @@ export function browserLookupKeys({ search, leadJson, fbc }: BrowserKeySources):
   } catch { leadId = null; }
   const click = fbclidKey(params.get("fbclid")) ?? fbclidKey(fbclidFromFbc(fbc));
   // The click id keeps a reserved place: a long hex run in the URL must not crowd it out.
-  const ids = unique([leadId, ...HEX_PARAMS.flatMap((k) => hexIdCandidates(params.get(k)))], click ? MAX_LOOKUP_KEYS - 1 : MAX_LOOKUP_KEYS);
+  const ids = unique([leadId, emailKey, ...HEX_PARAMS.flatMap((k) => hexIdCandidates(params.get(k)))], click ? MAX_LOOKUP_KEYS - 1 : MAX_LOOKUP_KEYS);
   return unique([...ids, click], MAX_LOOKUP_KEYS);
 }
 

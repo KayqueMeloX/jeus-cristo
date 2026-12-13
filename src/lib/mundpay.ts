@@ -12,7 +12,12 @@ export interface MundpaySale {
   /** Browser signals for Meta matching, present only when Mundpay sends them. */
   client?: MundpayClientSignals;
 }
-export interface MundpayClientSignals { ip?: string; userAgent?: string; fbp?: string; fbc?: string; country?: string }
+export interface MundpayClientSignals {
+  ip?: string; userAgent?: string; fbp?: string; fbc?: string;
+  country?: string; city?: string; zip?: string;
+  /** Mundpay customer id, when the payload has one. The email is the fallback external id. */
+  externalId?: string;
+}
 
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 function pick(max: number, ...values: unknown[]): string | undefined {
@@ -20,26 +25,60 @@ function pick(max: number, ...values: unknown[]): string | undefined {
   return found?.trim().slice(0, max);
 }
 
+function idLike(value: string | undefined): string | undefined {
+  if (!value || value.length < 4 || value.length > 120 || value.includes("@")) return undefined;
+  return /^[A-Za-z0-9_.:-]+$/.test(value) ? value : undefined;
+}
+
 /** Reads optional browser signals from wherever Mundpay may place them; absent fields are simply omitted. */
 export function clientSignals(data: Record<string, unknown>): MundpayClientSignals {
   const customer = asRecord(data["customer"]);
   const tracking = asRecord(data["tracking"]);
   const meta = asRecord(data["metadata"]);
-  const address = asRecord(customer["address"] ?? data["address"]);
+  const address = asRecord(customer["address"] ?? data["address"] ?? meta["address"]);
   const out: MundpayClientSignals = {};
-  const ip = pick(64, data["ip"], data["client_ip"], data["ip_address"], customer["ip"], customer["ip_address"], meta["ip"], tracking["ip"]);
-  const userAgent = pick(600, data["user_agent"], data["client_user_agent"], customer["user_agent"], meta["user_agent"], tracking["user_agent"]);
+  const ip = pick(64, data["ip"], data["client_ip"], data["client_ip_address"], data["ip_address"], customer["ip"], customer["ip_address"], customer["client_ip"], meta["ip"], meta["client_ip"], tracking["ip"]);
+  const userAgent = pick(600, data["user_agent"], data["client_user_agent"], customer["user_agent"], customer["userAgent"], meta["user_agent"], meta["client_user_agent"], tracking["user_agent"]);
   const fbp = pick(200, tracking["fbp"], tracking["_fbp"], meta["fbp"], meta["_fbp"], data["fbp"]);
   const fbclid = pick(500, tracking["fbclid"], meta["fbclid"], data["fbclid"]);
   // Meta's click id format; built from the ad click when Mundpay returns only the fbclid.
   const fbc = pick(600, tracking["fbc"], tracking["_fbc"], meta["fbc"], meta["_fbc"], data["fbc"]) ?? (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined);
-  const country = pick(2, customer["country"], address["country"], data["country"]);
+  const country = pick(2, customer["country"], customer["country_code"], address["country"], address["country_code"], data["country"]);
+  const city = pick(80, customer["city"], address["city"], address["city_name"], data["city"]);
+  const zip = pick(20, customer["zip"], customer["postal_code"], address["zip"], address["zip_code"], address["zipcode"], address["postal_code"], address["postal"], data["zip"]);
+  const externalId = idLike(pick(120, customer["id"], customer["uuid"], customer["customer_id"], data["customer_id"]));
   if (ip) out.ip = ip;
   if (userAgent) out.userAgent = userAgent;
   if (fbp) out.fbp = fbp;
   if (fbc) out.fbc = fbc;
   if (country && /^[A-Za-z]{2}$/.test(country)) out.country = country.toLowerCase();
+  if (city) out.city = city;
+  if (zip) out.zip = zip;
+  if (externalId) out.externalId = externalId;
   return out;
+}
+
+function textField(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function personName(customer: Record<string, unknown>): string {
+  const explicit = textField(customer["name"], 200);
+  const first = textField(customer["first_name"], 100) || textField(customer["firstName"], 100);
+  const last = textField(customer["last_name"], 100) || textField(customer["lastName"], 100);
+  const composed = [first, last].filter(Boolean).join(" ");
+  if (explicit && explicit.toLowerCase() !== "blessed friend") return explicit;
+  if (composed) return composed.slice(0, 200);
+  return explicit || "Blessed Friend";
+}
+
+function personPhone(customer: Record<string, unknown>): string {
+  for (const key of ["phone", "phone_number", "mobile", "cellphone"]) {
+    const value = customer[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 50);
+    if (typeof value === "number" && Number.isFinite(value)) return String(value).slice(0, 50);
+  }
+  return "";
 }
 
 /**
@@ -71,8 +110,8 @@ export function parseMundpaySale(body: unknown): MundpaySale {
     orderId: String(data["id"] ?? ""),
     status: String(data["status"] || data["event_type"] || b["event"] || "").replace(/^order\./, "").trim().toLowerCase(),
     email: String(customer["email"] ?? "").trim().toLowerCase(),
-    name: String(customer["name"] ?? "").trim() || "Blessed Friend",
-    phone: String(customer["phone"] ?? ""),
+    name: personName(customer),
+    phone: personPhone(customer),
     amount: toUsd(data["amount"]),
     currency: String(data["currency"] ?? "USD").toUpperCase(),
     offers: Array.isArray(data["offers"]) ? (data["offers"] as MundpayOffer[]) : [],

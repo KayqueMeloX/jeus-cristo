@@ -1,8 +1,9 @@
-import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { checkoutLink } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
-import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
+import { appendMetaClickParams, captureMetaClickIds, sendMetaEventBeacon } from "@/lib/meta-browser-signals";
+import { checkoutAmount, fireBrowserInitiateCheckout, waitForInitiateCheckout } from "@/lib/meta-ic";
 
 export interface CheckoutHandoffProps { readonly tier?: string }
 
@@ -26,29 +27,18 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
       // UTMify reads the creative only from Stripe's client_reference_id
       const ref = buildClientReferenceId(readTrackingGetter(params));
       if (ref && !forwardParams.get("client_reference_id")) forwardParams.set("client_reference_id", ref);
+      // fbp/fbc ride along as extra params Mundpay can echo. The site's own /checkout URL is unchanged.
+      try { appendMetaClickParams(forwardParams, captureMetaClickIds()); } catch (e) {}
 
       const queryString = forwardParams.toString();
       const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;
       setTargetUrl(finalUrl);
 
-      // Track InitiateCheckout
+      // Same InitiateCheckout id the offer button used, so the browser and the server copy dedupe.
       try {
-        const w = window as any;
-        const value = UPSELL_VALUES[seed] ?? (Number(seed) || 27);
-        // One id for the pixel and the server copy, so Meta counts a single InitiateCheckout.
-        const eventId: string = w.__icEventId || (w.__icEventId = `ic_${seed}_${Date.now()}`);
-        if (typeof w.fbq === "function" && !w.__icFired) {
-          w.__icFired = true;
-          w.fbq("track", "InitiateCheckout", {
-            value,
-            currency: "USD",
-          }, { eventID: eventId });
-        }
-        // Server copy: survives ad blockers and saves the browser signals the payment webhook reuses.
-        if (!w.__icBeaconSent) {
-          w.__icBeaconSent = true;
-          sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
-        }
+        const value = checkoutAmount(seed);
+        const eventId = fireBrowserInitiateCheckout(seed, value);
+        sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
       } catch (e) {}
 
       // UTMify InitiateCheckout is captured by its own pixel (URL rule) — no manual send, to avoid duplicates.
@@ -68,9 +58,10 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
         }
       };
 
-      // Long enough for the pixel and beacon requests to leave before the page unloads.
-      const timer = setTimeout(doRedirect, 750);
-      return () => clearTimeout(timer);
+      // Wait until the pixel request finishes, and never longer than the cap, before leaving.
+      let cancelled = false;
+      void waitForInitiateCheckout().then(() => { if (!cancelled) doRedirect(); });
+      return () => { cancelled = true; };
     }
     return undefined;
   }, [tier]);

@@ -3,6 +3,8 @@
  * Pixel ID: 29015918781408333
  */
 
+import { allowsProductionMetaSend } from "@/lib/meta-host";
+
 export interface MetaConversionUserData {
   email?: string;
   /** Any format; reduced to digits and hashed before sending. */
@@ -13,10 +15,14 @@ export interface MetaConversionUserData {
   clientUserAgent?: string;
   fbc?: string;
   fbp?: string;
-  /** Stable buyer id (the email); hashed before sending. */
+  /** Stable buyer id (customer id, or the email); hashed before sending. */
   externalId?: string;
   /** Two-letter country code; hashed before sending. */
   country?: string;
+  /** City as Mundpay sent it; normalised and hashed before sending. */
+  city?: string;
+  /** Postal code as Mundpay sent it; normalised and hashed before sending. */
+  zip?: string;
 }
 
 export interface SendMetaConversionParams {
@@ -38,6 +44,20 @@ const PLACEHOLDER_NAME = "blessed friend";
 async function hashed(value: string | undefined): Promise<string[] | undefined> {
   const clean = (value ?? "").trim().toLowerCase();
   return clean ? [await sha256(clean)] : undefined;
+}
+
+/** City in the form Meta matches on: lowercase letters only. */
+export function normalizeMetaCity(value: string | undefined): string | undefined {
+  const clean = (value ?? "").trim().toLowerCase().replace(/[^a-z]/g, "");
+  return clean || undefined;
+}
+
+/** Postal code in the form Meta matches on. A US code keeps its first five digits. */
+export function normalizeMetaZip(value: string | undefined, country?: string): string | undefined {
+  let clean = (value ?? "").trim().toLowerCase().replace(/[\s-]/g, "");
+  if (!clean) return undefined;
+  if ((country ?? "").trim().toLowerCase() === "us") clean = clean.replace(/\D/g, "").slice(0, 5);
+  return clean || undefined;
 }
 
 /** Hashed phone (digits only) and first/last name, in the form Meta matches on. */
@@ -63,6 +83,9 @@ export async function sendMetaConversionEvent({
   customData,
   eventId,
 }: SendMetaConversionParams) {
+  // Preview and local pages must not reach the pixel. A missing URL is a server-built
+  // event (tests, or a caller that already decided); the Mundpay purchase sets the live site.
+  if (eventSourceUrl && !allowsProductionMetaSend({ eventSourceUrl })) return null;
   // Read managed credentials only during server execution; never bundle a private fallback.
   const pixelId = process.env["META_PIXEL_ID"] || "29015918781408333";
   const accessToken = process.env["META_ACCESS_TOKEN"] || process.env["META_ADS_API_KEY"];
@@ -72,6 +95,8 @@ export async function sendMetaConversionEvent({
   }
   const currentTimestamp = Math.floor(Date.now() / 1000);
 
+  const city = normalizeMetaCity(userData?.city);
+  const zip = normalizeMetaZip(userData?.zip, userData?.country);
   const payload = {
     data: [
       {
@@ -89,6 +114,8 @@ export async function sendMetaConversionEvent({
           fbp: userData?.fbp,
           external_id: userData?.externalId ? [await sha256(userData.externalId.trim().toLowerCase())] : undefined,
           country: userData?.country ? [await sha256(userData.country.trim().toLowerCase())] : undefined,
+          ct: city ? await hashed(city) : undefined,
+          zp: zip ? await hashed(zip) : undefined,
         },
         custom_data: customData,
       },

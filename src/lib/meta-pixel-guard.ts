@@ -1,0 +1,8 @@
+/**
+ * Inline bootstrap placed before every pixel snippet.
+ * On any host other than the live site it refuses to load the Meta pixel,
+ * the UTMify pixel (that script calls fbq), and facebook.com/tr.
+ * The UTMify UTM script is not touched, so campaign parameters still reach Mundpay.
+ * On the live site the function returns immediately and changes nothing.
+ */
+export const META_PIXEL_GUARD_SCRIPT = `(function(){if(window.__metaPixelGuard)return;window.__metaPixelGuard=1;var h="";try{h=String(location.hostname||"").toLowerCase();}catch(e){}if(h==="jesuscristoapp.com"||h==="www.jesuscristoapp.com")return;function blocked(u){u=String(u||"");return u.indexOf("cdn.utmify.com.br/scripts/pixel/pixel.js")!==-1||(u.indexOf("connect.facebook.net")!==-1&&u.indexOf("fbevents.js")!==-1)||u.indexOf("facebook.com/tr")!==-1;}function guardSrc(proto){var d=Object.getOwnPropertyDescriptor(proto,"src");if(!d||!d.set||!d.get)return;Object.defineProperty(proto,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(blocked(v))return;return d.set.call(this,v);}});}try{guardSrc(HTMLScriptElement.prototype);guardSrc(HTMLImageElement.prototype);}catch(e){}var orig=document.createElement;document.createElement=function(){var el=orig.apply(document,arguments);var tag=String(arguments[0]||"").toLowerCase();if((tag==="script"||tag==="img")&&el&&typeof el.setAttribute==="function"){var set=el.setAttribute;el.setAttribute=function(name,value){if(String(name).toLowerCase()==="src"&&blocked(value))return;return set.apply(el,arguments);};}return el;};window.fbq=function(){};window.fbq.loaded=!0;window.fbq.queue=[];window._fbq=window.fbq;})();`;

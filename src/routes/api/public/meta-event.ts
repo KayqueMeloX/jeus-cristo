@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendMetaConversionEvent } from "@/lib/meta-capi";
+import { allowsProductionMetaSend } from "@/lib/meta-host";
 import { clientIpFromHeaders, isSiteHost, META_EVENT_MAX_BYTES, metaEventSchema, type CheckoutSignals } from "@/lib/meta-signals";
 
 const NO_CONTENT = () => new Response(null, { status: 204 });
@@ -26,6 +27,12 @@ export const Route = createFileRoute("/api/public/meta-event")({
           const parsed = metaEventSchema.safeParse(JSON.parse(raw));
           if (!parsed.success) return NO_CONTENT();
           const event = parsed.data;
+          // Preview hosts pass the body schema (so a bad payload is still a 204) but must not reach Meta.
+          if (!allowsProductionMetaSend({
+            eventSourceUrl: event.event_source_url,
+            origin: request.headers.get("origin"),
+            referer: request.headers.get("referer"),
+          })) return NO_CONTENT();
 
           const ip = clientIpFromHeaders(request.headers);
           const userAgent = request.headers.get("user-agent")?.slice(0, 600);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browserLookupKeys, clientIpFromHeaders, fbclidKey, hexIdCandidates, metaEventSchema, trackingLookupKeys } from "./meta-signals";
+import { browserLookupKeys, clientIpFromHeaders, emailLookupKey, fbclidKey, hexIdCandidates, metaEventSchema, trackingLookupKeys } from "./meta-signals";
 
 const LEAD = "64f1a2b3c4d5e6f708192a3b";
 
@@ -26,6 +26,14 @@ describe("checkout signal lookup keys", () => {
   it("rejects a click id with unexpected characters", () => {
     expect(fbclidKey("abc def")).toBeNull();
     expect(fbclidKey("")).toBeNull();
+  });
+  it("keeps the click id when the hashed email is saved alongside the lead", async () => {
+    const key = await emailLookupKey("Buyer@Example.test");
+    expect(key).toMatch(/^em:[0-9a-f]{64}$/);
+    expect(await emailLookupKey("  buyer@example.test ")).toBe(key);
+    expect(await emailLookupKey("not-an-email")).toBeNull();
+    const keys = browserLookupKeys({ search: "?fbclid=IwAR0abc", leadJson: JSON.stringify({ _id: LEAD }), emailKey: key });
+    expect(keys).toEqual([LEAD, key, "fbclid:IwAR0abc"]);
   });
 });
 

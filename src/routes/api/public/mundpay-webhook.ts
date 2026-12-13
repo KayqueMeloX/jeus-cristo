@@ -7,7 +7,7 @@ import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
 import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
-import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
+import { emailLookupKey, trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
 
 const SITE = "https://jesuscristoapp.com";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
@@ -61,12 +61,17 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         // Orders without a front kit (upsells, a bump alone) are reported as UpsellPurchase instead.
         const signals = sale.client ?? {};
         // Signals the browser saved when this buyer opened the checkout fill whatever Mundpay did not return.
+        // The email hash matches even when Mundpay sends no tracking. The event URL stays the live site,
+        // so a real order is sent whether or not Mundpay's own request origin is our domain.
         let saved: CheckoutSignals | null = null;
         const needsSaved = !signals.ip || !signals.userAgent || !signals.fbp || !signals.fbc;
         if (needsSaved) {
           try {
             const { findCheckoutSignals } = await import("@/lib/meta-signals.server");
-            saved = await findCheckoutSignals(trackingLookupKeys(sale.tracking));
+            const keys = trackingLookupKeys(sale.tracking);
+            const emailKey = await emailLookupKey(sale.email);
+            if (emailKey && !keys.includes(emailKey)) keys.unshift(emailKey);
+            saved = await findCheckoutSignals(keys);
           } catch { saved = null; }
         }
         // Key names and a yes/no only: no tracking or signal value is ever logged.
@@ -78,7 +83,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         await sendMetaConversionEvent({
           eventName: metaEventForProducts(products, sale.offers), eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`,
           userData: {
-            email: sale.email, externalId: sale.email,
+            email: sale.email, externalId: signals.externalId || sale.email,
             ...(sale.phone ? { phone: sale.phone } : {}),
             ...(sale.name ? { name: sale.name } : {}),
             ...(clientIp ? { clientIpAddress: clientIp } : {}),
@@ -86,6 +91,8 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
             ...(fbp ? { fbp } : {}),
             ...(fbc ? { fbc } : {}),
             ...(signals.country ? { country: signals.country } : {}),
+            ...(signals.city ? { city: signals.city } : {}),
+            ...(signals.zip ? { zip: signals.zip } : {}),
           },
           customData: { value: sale.amount, currency: sale.currency },
         });
