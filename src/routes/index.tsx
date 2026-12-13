@@ -4,7 +4,7 @@ import { DS_STORE_BOOKS } from "@/components/store/dsCatalog";
 import { DigistoreScript, DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
-const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 30-day refund guarantee and friendly support.";
+const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 60-day refund guarantee and friendly support.";
 
 export const Route = createFileRoute("/")({
   component: Storefront,
