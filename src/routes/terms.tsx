@@ -6,6 +6,7 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Use — My Faith Sanctuary" },
+      { name: "description", content: "Terms for digital prayer guides from My Faith Sanctuary. Digistore24 is the reseller. Refunds are covered for 60 days." },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),
