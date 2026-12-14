@@ -7,8 +7,8 @@ import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type F
 import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
 import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
-/** Seconds of VSL before the offer appears (same as the reference page). */
-const REVEAL_AFTER = 289;
+/** Seconds of VSL before the offer appears. */
+const REVEAL_AFTER = 120;
 
 export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,

@@ -67,3 +67,8 @@
 # Imprint privacy
 - [x] Remove the personal legal notice and Imprint links from all current entry pages.
 - [x] Verify the redirect and remaining legal links in the browser; all 274 existing tests passed.
+
+# Earlier upsell offers
+- [x] Reduce offer reveal to 120 / 180 / 120 seconds without changing videos, prices, payment links or layout.
+- [x] Verify threshold boundaries in all three running pages and run 277 passing regression tests.
+- [ ] Publish the shorter waits — waiting for the owner’s explicit request.
