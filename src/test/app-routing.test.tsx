@@ -19,4 +19,19 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["/ds", "/ds/"],
+    ["/ds/activation-plan", "/ds/activation-plan"],
+    ["/ds/activation-offer", "/ds/activation-offer"],
+    ["/ds/vip-pass", "/ds/vip-pass"],
+    ["/ds/holy-seals", "/ds/holy-seals"],
+    ["/ds/order-confirmed", "/ds/order-confirmed"],
+    ["/ds/refund", "/ds/refund"],
+    ["/ds/privacy", "/ds/privacy"],
+    ["/ds/terms", "/ds/terms"],
+  ])("matches %s on the Digistore24 path", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
 });

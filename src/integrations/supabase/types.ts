@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      ds24_orders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          currency: string | null
+          email: string | null
+          event: string
+          id: string
+          name: string | null
+          order_id: string
+          product_id: string
+          raw: Json
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          event: string
+          id?: string
+          name?: string | null
+          order_id: string
+          product_id?: string
+          raw?: Json
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          event?: string
+          id?: string
+          name?: string | null
+          order_id?: string
+          product_id?: string
+          raw?: Json
+        }
+        Relationships: []
+      }
       delivery_orders: {
         Row: {
           created_at: string

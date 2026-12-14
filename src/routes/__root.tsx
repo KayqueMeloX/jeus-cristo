@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -11,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { isDigistorePath } from "../lib/ds24";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 const META_PIXEL_ID = "29015918781408333";
@@ -98,6 +100,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The /ds funnel is reviewed by Digistore24 and does not load the site pixels.
+  const siteTracking = !isDigistorePath(pathname);
   return (
     <html lang="en">
       <head>
@@ -116,6 +121,8 @@ function RootShell({ children }: { children: ReactNode }) {
           }}
         />
 
+        {siteTracking ? (
+          <>
         {/* UTMify Pixel & UTMs */}
         <script
           dangerouslySetInnerHTML={{
@@ -188,6 +195,8 @@ function RootShell({ children }: { children: ReactNode }) {
             alt=""
           />
         </noscript>
+          </>
+        ) : null}
       </head>
       <body>
         {children}

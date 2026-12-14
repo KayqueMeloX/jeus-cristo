@@ -1,3 +1,5 @@
+import { MONEY_BACK_DAYS } from "@/config/checkout";
+
 const ASSURANCES: readonly string[] = ["📩 Delivered instantly by email", "💻 100% digital – no shipping", "🔒 Secure checkout"];
 
 /** Short "what you receive" summary, worded as the owner chose (same as the reference offer page). */
@@ -13,7 +15,7 @@ export function OfferInfo() {
         <div key={label} className="rounded-xl border border-primary/40 bg-card/60 p-3 font-bold">{label}</div>
       ))}
       <p className="text-sm italic text-primary">
-        Backed by our 30-day money-back guarantee – see our{" "}
+        Backed by our {MONEY_BACK_DAYS}-day money-back guarantee – see our{" "}
         <a href="/refund" className="font-bold underline">Refund Policy</a>.
       </p>
     </section>

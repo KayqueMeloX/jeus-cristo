@@ -1,4 +1,4 @@
-import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { checkoutLink, forwardCheckoutQuery, UPSELL_VALUES } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -23,15 +23,7 @@ function PaySlug() {
       const seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
       const baseStripe = checkoutLink(seed.trim());
 
-      const forwardParams = new URLSearchParams();
-      params.forEach((val, key) => {
-        if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
-          forwardParams.append(key, val);
-        }
-      });
-
-      const queryString = forwardParams.toString();
-      const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;
+      const finalUrl = forwardCheckoutQuery(baseStripe, search);
       setTargetUrl(finalUrl);
 
       try {

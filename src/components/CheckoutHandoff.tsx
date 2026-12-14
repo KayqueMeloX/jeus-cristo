@@ -1,4 +1,4 @@
-import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { checkoutLink, forwardCheckoutQuery, UPSELL_VALUES } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
@@ -16,19 +16,14 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
       const seed = checkoutTier(params, tier);
       const baseStripe = checkoutLink(seed.trim());
 
-      const forwardParams = new URLSearchParams();
-      params.forEach((val, key) => {
-        if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
-          forwardParams.append(key, val);
-        }
-      });
-
       // UTMify reads the creative only from Stripe's client_reference_id
       const ref = buildClientReferenceId(readTrackingGetter(params));
-      if (ref && !forwardParams.get("client_reference_id")) forwardParams.set("client_reference_id", ref);
-
-      const queryString = forwardParams.toString();
-      const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;
+      let finalUrl = forwardCheckoutQuery(baseStripe, search);
+      if (ref) {
+        const tracked = new URL(finalUrl);
+        if (!tracked.searchParams.get("client_reference_id")) tracked.searchParams.set("client_reference_id", ref);
+        finalUrl = tracked.toString();
+      }
       setTargetUrl(finalUrl);
 
       // Track InitiateCheckout

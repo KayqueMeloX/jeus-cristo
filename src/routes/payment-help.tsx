@@ -1,3 +1,4 @@
+import { MONEY_BACK_DAYS } from "@/config/checkout";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Gift, HeartHandshake, LockKeyhole, ShieldCheck, Smartphone } from "lucide-react";
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/payment-help")({
     { title: "Seed of Faith — Payment Help & $47 Prayer Plan" },
     { name: "description", content: "Find help if your bank declined payment or you chose not to buy. Choose 120 sacred prayers for a one-time payment of $47." },
     { property: "og:title", content: "Seed of Faith — Payment Help & $47 Prayer Plan" },
-    { property: "og:description", content: "Payment support and the 120-prayer guide for $47, with a 30-day money-back guarantee." },
+    { property: "og:description", content: `Payment support and the 120-prayer guide for $47, with a ${MONEY_BACK_DAYS}-day money-back guarantee.` },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
@@ -68,7 +69,7 @@ function PaymentHelp() {
               Choose the <span translate="no" className="notranslate">$47</span> prayer plan <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
             </a>
             <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary" />30-day money-back guarantee</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary" />{MONEY_BACK_DAYS}-day money-back guarantee</span>
               <span className="inline-flex items-center gap-1.5"><LockKeyhole aria-hidden="true" className="h-4 w-4 text-primary" />Secure payment · No subscription</span>
             </p>
           </div>
