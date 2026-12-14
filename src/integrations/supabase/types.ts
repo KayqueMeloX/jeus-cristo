@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_secrets: {
+        Row: {
+          name: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          name: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       ds24_orders: {
         Row: {
           amount: number | null

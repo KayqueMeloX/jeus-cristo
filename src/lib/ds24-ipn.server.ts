@@ -1,3 +1,4 @@
+import { ds24IpnPassphrase } from "@/lib/app-secrets.server";
 import { DS24_BILLING_SENTENCE } from "@/config/checkout";
 import { filesForDsProduct, isFrontKitProduct, linksForDsProduct } from "@/lib/ds24-deliver";
 import { buyerEmail, buyerName, ds24Signature, formFields, paidAmount, productIds, signaturesMatch, trackingFromIpn } from "@/lib/ds24-ipn";
@@ -104,7 +105,7 @@ async function deliverPayment(fields: Record<string, string>, productId: string)
 }
 
 export async function handleDs24Ipn(request: Request): Promise<Response> {
-  const passphrase = process.env["DS24_IPN_PASSPHRASE"];
+  const passphrase = await ds24IpnPassphrase();
   if (!passphrase) return new Response("DS24_IPN_PASSPHRASE is not set", { status: 503 });
   let fields: Record<string, string>;
   try {
