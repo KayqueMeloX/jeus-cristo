@@ -5,7 +5,7 @@ export const Route = createFileRoute("/privacy")({
   component: Privacy,
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Plan Faith" },
+      { title: "Privacy Policy — My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

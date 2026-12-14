@@ -167,12 +167,12 @@ export const DS_VIP: DsProduct = {
   price: 37,
   name: "Sanctuary VIP Pass",
   summary: "One payment of $37. No subscription and no monthly fee.",
-  format: "A digital PDF devotional, plus a web app that opens in the browser. There is no app-store download.",
+  format: "A digital PDF devotional, plus a web app that opens in the browser. Online access is for 12 months. The PDF is yours to download and keep. There is no app-store download.",
   delivery:
     "After purchase, Digistore24 emails the PDF download link and the link that opens the web app in a browser. Nothing is shipped.",
   includes: [
-    "Faith Daily Sanctuary Devotional (PDF)",
-    "A browser page with a short daily verse and prayer, prayers for difficult moments, and an answered-prayer journal",
+    "Faith Daily Sanctuary Devotional (PDF), yours to download and keep",
+    "Online access for 12 months to a browser page with a short daily verse and prayer, prayers for difficult moments, and an answered-prayer journal",
   ],
 };
 
