@@ -94,7 +94,7 @@ function OrderComplete() {
           <p><strong className="text-foreground">{isDigistoreCheckout() ? DS24_BILLING_SENTENCE : "Billing: Your payment was processed securely by Mundpay."}</strong></p>
           <p><strong className="text-foreground">{MONEY_BACK_DAYS}-day money-back guarantee:</strong> If you are not satisfied, request a full refund within {MONEY_BACK_DAYS} days of purchase. See our <a href="/refund" className="underline">Refund Policy</a>.</p>
           <p><strong className="text-foreground">Support:</strong> Email <a href="mailto:support.fakko.solutions@gmail.com" className="underline">support.fakko.solutions@gmail.com</a> or use our <a href="/support" className="underline">support page</a>. We reply within 24 hours.</p>
-          <p><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a></p>
+          <p><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/imprint" className="underline">Imprint</a></p>
         </section>
       </main>
     </div>

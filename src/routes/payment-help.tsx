@@ -95,7 +95,7 @@ function PaymentHelp() {
         }}>No thanks, continue back</button>
 
         <footer className="mt-6 flex flex-wrap justify-center gap-4 font-sans text-xs text-muted-foreground">
-          <a href="/refund" className="underline">Refund policy</a><a href="/terms" className="underline">Terms</a><a href="/privacy" className="underline">Privacy</a>
+          <a href="/refund" className="underline">Refund policy</a><a href="/terms" className="underline">Terms</a><a href="/privacy" className="underline">Privacy</a><a href="/imprint" className="underline">Imprint</a>
         </footer>
       </main>
     </div>

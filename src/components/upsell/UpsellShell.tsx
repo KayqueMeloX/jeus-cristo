@@ -34,7 +34,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, children }:
       <footer className="pb-8 text-center text-xs text-muted-foreground">
         <p>{isDigistoreCheckout() ? DS24_BILLING_SENTENCE : "Billing is processed securely by Mundpay."}</p>
         <p className="mt-1">Your product download link is sent to your checkout email. {MONEY_BACK_DAYS}-day money-back guarantee.</p>
-        <p className="mt-2"><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/refund" className="underline">Refund</a></p>
+        <p className="mt-2"><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/refund" className="underline">Refund</a> · <a href="/imprint" className="underline">Imprint</a></p>
       </footer>
     </div>
   );
