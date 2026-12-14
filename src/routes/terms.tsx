@@ -5,7 +5,7 @@ export const Route = createFileRoute("/terms")({
   component: Terms,
   head: () => ({
     meta: [
-      { title: "Terms and Conditions — Plan Faith" },
+      { title: "Terms of Use — My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

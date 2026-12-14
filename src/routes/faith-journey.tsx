@@ -40,6 +40,7 @@ const FAQ = [
   { q: "Will I be charged today?", a: "Yes. You pay $37 once for your Sanctuary VIP Pass. There is no trial, subscription or automatic renewal." },
   { q: "Do I need to download anything?", a: "No. The Sanctuary opens right in your phone's browser." },
   { q: "Will I ever pay a monthly fee?", a: "No. Your pass is one payment. No monthly or annual fees." },
+  { q: "How long does the Sanctuary stay open?", a: "Online access is for 12 months from the purchase date. The PDF is yours to download and keep." },
   { q: "What if it is not right for me?", a: `Your purchase is covered by our ${MONEY_BACK_DAYS}-day money-back guarantee. Contact support within ${MONEY_BACK_DAYS} days to request a refund.` },
   { q: "Is this different from my 90-Day Plan?", a: "Yes. The plan is a guide you download. The Sanctuary is a daily companion." },
 ];
@@ -64,7 +65,7 @@ function FaithJourney() {
       onDecline={() => navigate({ to: "/faith-protection" })}
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Pass</h2>
-      <p className="text-sm text-muted-foreground">No subscription required. Unlock your daily Sanctuary with a single payment.</p>
+      <p className="text-sm text-muted-foreground">No subscription required. One payment. Online access is for 12 months. The PDF is yours to download and keep.</p>
     </OfferCard>
   );
   return (

@@ -15,7 +15,7 @@ function DsTerms() {
 
       <section className="mt-8 space-y-3 text-sm leading-relaxed">
         <h2 className="font-serif text-xl font-semibold">The products</h2>
-        <p>We sell digital files: PDF prayer guides and, on some kits, MP3 audio. The Sanctuary VIP Pass also includes access to a web app that opens in a browser. Nothing is shipped. The sales page lists the price and the files for each product. Each price is a single payment in USD. These products are not a subscription.</p>
+        <p>We sell digital files: PDF prayer guides and, on some kits, MP3 audio. The Sanctuary VIP Pass also includes a web app that opens in a browser. Online access to that web app is for 12 months from the purchase date. The PDF is yours to download and keep. Nothing is shipped. The sales page lists the price and the files for each product. Each price is a single payment in USD. These products are not a subscription.</p>
       </section>
 
       <section className="mt-8 space-y-3 text-sm leading-relaxed">
