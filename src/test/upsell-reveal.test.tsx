@@ -32,6 +32,8 @@ describe("upsell offers", () => {
     const text = container.textContent ?? "";
     expect(text).toContain(price);
     expect(text).toMatch(/Your order is confirmed/);
+    expect(container.querySelector("video")).toBeNull();
+    expect(text).not.toMatch(/Your video has already started|Click to listen|Click below to order now/i);
     for (const re of FORBIDDEN) expect(text).not.toMatch(re);
   });
 
@@ -39,5 +41,7 @@ describe("upsell offers", () => {
     const Page = journey.options.component as ComponentType;
     const { container } = render(<Page />);
     expect(container.textContent).toMatch(/12 months of online access/);
+    expect(container.textContent).toMatch(/No subscription required\. One payment of \$37/);
+    expect(container.textContent).not.toMatch(/If the video mentions a subscription/);
   });
 });
