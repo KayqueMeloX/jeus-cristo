@@ -6,6 +6,7 @@ export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy Policy — My Faith Sanctuary" },
+      { name: "description", content: "How My Faith Sanctuary and Digistore24 handle information for purchases on jesuscristoapp.com." },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),
