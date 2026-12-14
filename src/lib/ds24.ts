@@ -151,12 +151,12 @@ export const DS_ACTIVATION: DsProduct = {
   includes: DS_ACTIVATION_INCLUDES,
 };
 
-/** Same plan as 789717, offered at $47 on its own order step. */
+/** Separate product (789718), priced $47. Sold as its own one-time payment; no reference to any other price. */
 export const DS_ACTIVATION_OFFER: DsProduct = {
   id: 789718,
   price: 47,
-  name: "90-Day Faith Activation Plan",
-  summary: "The same digital PDF plan as the $97 edition. One payment of $47 on this page.",
+  name: "90-Day Activation Plan",
+  summary: "One payment of $47.",
   format: "Digital PDF prayer plan.",
   delivery: DS_EMAIL_DELIVERY,
   includes: DS_ACTIVATION_INCLUDES,

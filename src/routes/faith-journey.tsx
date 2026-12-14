@@ -25,9 +25,6 @@ export const Route = createFileRoute("/faith-journey")({
   }),
 });
 
-/** Seconds of VSL before the offer appears. */
-const REVEAL_AFTER = 180;
-
 const FEATURES = [
   { title: "Sunrise Word", text: "A verse, a short reflection and a declaration to speak over your day — in under 5 minutes." },
   { title: "Sanctuary SOS", text: "Worry, panic, lost hope, a restless night — open a ready prayer for that exact moment." },
@@ -61,24 +58,27 @@ function FaithJourney() {
       declineHref={upsellActionHref({ kit, step: "u2", plan: "journey", search, decline: true })}
       buyLabel="Yes! Claim My Sanctuary Pass ($37)"
       note={`One-time payment · No monthly fees · ${MONEY_BACK_DAYS}-day money-back guarantee`}
-      declineLabel="No thanks, I'll walk my journey alone"
+      declineLabel="No thanks, continue without this add-on"
       onDecline={() => navigate({ to: "/faith-protection" })}
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Pass</h2>
-      <p className="text-sm text-muted-foreground">No subscription required. One payment. Online access is for 12 months. The PDF is yours to download and keep.</p>
+      <p className="text-sm text-muted-foreground">No subscription required. One payment of $37.</p>
+      <ul className="space-y-1 text-left text-sm">
+        <li>✓ 12 months of online access to the Sanctuary web app, opened in your phone's browser</li>
+        <li>✓ The Faith Daily Sanctuary Devotional (PDF), yours to download and keep</li>
+      </ul>
     </OfferCard>
   );
   return (
     <>
     <UpsellShell
-      eyebrow="Your one-time invitation"
+      eyebrow="Optional add-on"
       title={<>Your daily Sanctuary. <span className="text-primary">One payment of $37.</span></>}
       videoSrc={vslVideo.url}
       videoPoster={vslCover.url}
-      revealAfter={REVEAL_AFTER}
     >
       <div className="space-y-10">
-        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">If the video mentions a subscription, this special member offer replaces it: one payment of <span translate="no">$37</span>. No trial and no recurring charges.</p>
+        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">If the video mentions a subscription: this is a single payment of <span translate="no">$37</span>. No trial and no recurring charges. Online access lasts 12 months.</p>
         <img src={phoneImg.url} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">

@@ -127,7 +127,8 @@ export function DsOrderBox({ children }: { children: ReactNode }) {
 export function DsUpsellOffer({ product, note, yesLabel }: { product: DsProduct; note?: string; yesLabel: string }) {
   return (
     <DsFrame badge="sales">
-      <p className="text-sm uppercase tracking-widest text-muted-foreground">Optional add-on</p>
+      <p className="rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm">✅ Your order is confirmed. Here is an optional add-on.</p>
+      <p className="mt-6 text-sm uppercase tracking-widest text-muted-foreground">Optional add-on</p>
       <h1 className="mt-3 font-serif text-3xl font-semibold">{product.name}</h1>
       <p className="mt-3 text-muted-foreground">{product.summary}</p>
       {note ? <p className="mt-3 text-sm text-muted-foreground">{note}</p> : null}
