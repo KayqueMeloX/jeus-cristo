@@ -142,6 +142,7 @@ export function OfferPage() {
           <a href="/refund" className="underline underline-offset-4 hover:text-foreground">Refund Policy</a>
           <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
           <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
+          <a href="/imprint" className="underline underline-offset-4 hover:text-foreground">Imprint</a>
         </nav>
       </header>
 
@@ -248,6 +249,7 @@ export function OfferPage() {
               <a href="/refund" className="underline underline-offset-4 hover:text-foreground">Refund Policy</a>
               <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
               <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
+              <a href="/imprint" className="underline underline-offset-4 hover:text-foreground">Imprint</a>
             </nav>
             <p>Digital product: immediate access to the members area and by email after payment. {isDigistoreCheckout() ? DS24_BILLING_SENTENCE : "Payments are processed securely by Mundpay."}</p>
             <p className="mx-auto mt-3 max-w-xl italic">

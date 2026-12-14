@@ -86,5 +86,5 @@ use the editor.
 ## Mundpay 1-click upsells
 - 1-click link ids per front kit live in `src/lib/mundpay-upsell-links.ts`; upsell pages use them only when `?k=<kit>` (or the remembered kit) is known and otherwise keep the `/checkout` links, so a visit without a kit never breaks. The wheel renders outside `UpsellShell` so `?d=1` can open it before the video reveal.
 
-## Retired personal legal notice
-- Keep `/imprint` as a permanent redirect to `/support`, with no personal data or public navigation links, to protect privacy while preserving old bookmarks.
+## Imprint
+- Keep `/imprint` as the English legal notice for Digistore24: Kayque Melo (sole trader), the Portugal address, phone and email on the page, the Digistore24 GmbH reseller paragraph, and the EU online-dispute line. It follows `/terms`: `public/imprint.html` and `public/imprint/index.html` are the same document, framed by `src/routes/imprint.tsx`, and every footer that lists Terms, Privacy or Refund also links Imprint.

@@ -42,6 +42,9 @@ export function DsFrame({ badge, children }: { badge?: "sales" | "thankyou"; chi
             <a href="/ds/refund" className="hover:text-foreground">
               Refund
             </a>
+            <a href="/imprint" className="hover:text-foreground">
+              Imprint
+            </a>
             <a href={`mailto:${DS_SUPPORT_EMAIL}`} className="hover:text-foreground">
               Contact
             </a>
