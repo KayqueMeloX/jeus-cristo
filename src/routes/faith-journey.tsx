@@ -5,8 +5,6 @@ import { isDigistoreCheckout, MONEY_BACK_DAYS } from "@/config/checkout";
 import { DigistoreUpsell } from "@/components/ds/DigistoreScript";
 import { upsellActionHref } from "@/lib/funnel-upsell";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, type FunnelKit } from "@/lib/mundpay-upsell-links";
-import vslVideo from "@/assets/faith_journey_message.mp4.asset.json";
-import vslCover from "@/assets/faith_journey_cover.jpg.asset.json";
 import phoneImg from "@/assets/faith_sanctuary_phone.jpg.asset.json";
 
 export const Route = createFileRoute("/faith-journey")({
@@ -74,11 +72,8 @@ function FaithJourney() {
     <UpsellShell
       eyebrow="Optional add-on"
       title={<>Your daily Sanctuary. <span className="text-primary">One payment of $37.</span></>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
     >
       <div className="space-y-10">
-        <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">If the video mentions a subscription: this is a single payment of <span translate="no">$37</span>. No trial and no recurring charges. Online access lasts 12 months.</p>
         <img src={phoneImg.url} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">

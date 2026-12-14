@@ -1,8 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
-import vslCover from "@/assets/faith_activation_cover.jpg.asset.json";
-import vslVideo from "@/assets/faith_activation_message.mp4.asset.json";
 import { isDigistoreCheckout, MONEY_BACK_DAYS } from "@/config/checkout";
 import { DigistoreUpsell } from "@/components/ds/DigistoreScript";
 import { upsellActionHref } from "@/lib/funnel-upsell";
@@ -54,8 +52,6 @@ function FaithActivation() {
     <UpsellShell
       eyebrow="Optional add-on"
       title={<>90-Day Activation Plan — <span className="text-primary">{price}</span>, one-time payment</>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
     >
       <OfferCard
         price={price}

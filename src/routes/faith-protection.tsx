@@ -6,8 +6,6 @@ import { DigistoreUpsell } from "@/components/ds/DigistoreScript";
 import { upsellActionHref } from "@/lib/funnel-upsell";
 import { memberAppUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, type FunnelKit } from "@/lib/mundpay-upsell-links";
-import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
-import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
 export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,
@@ -34,10 +32,7 @@ function FaithProtection() {
   }, []);
   return (
     <>
-    <UpsellShell eyebrow="Optional add-on" title={<>The 7 Holy Seals — <span className="text-primary">$47</span>, one-time payment</>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
-    >
+    <UpsellShell eyebrow="Optional add-on" title={<>The 7 Holy Seals — <span className="text-primary">$47</span>, one-time payment</>}>
       <OfferCard
         price="$47"
         buyHref={upsellActionHref({ kit, step: "u3", plan: "protection", search }) ?? ""}
