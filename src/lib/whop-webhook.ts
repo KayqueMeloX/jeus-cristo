@@ -67,7 +67,7 @@ export const UPSELL_BY_ID: Record<string, UpsellKey> = {
 export const UPSELL_NAMES: Record<UpsellKey, string> = {
   activation: "90-Day Faith Activation Plan",
   activationDiscount: "90-Day Faith Activation Plan",
-  journey: "Sanctuary VIP Lifetime Pass",
+  journey: "Sanctuary VIP Pass",
   protection: "The 7 Holy Seals — Family Prayer Study",
 };
 /** PDF deliverable (in /media/ebooks) emailed for each upsell. */

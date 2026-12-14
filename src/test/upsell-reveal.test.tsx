@@ -20,7 +20,7 @@ afterEach(cleanup);
 describe("earlier upsell offers", () => {
   it.each([
     { route: activation, seconds: 120, label: "Yes — add my 90-Day Activation Plan for $97" },
-    { route: journey, seconds: 180, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
+    { route: journey, seconds: 180, label: "Yes! Claim My Sanctuary Pass ($37)" },
     { route: protection, seconds: 120, label: "Yes — add the 7 Holy Seals for $47" },
   ])("reveals $label at $seconds seconds of video, not before", ({ route, seconds, label }) => {
     const Page = route.options.component as ComponentType;

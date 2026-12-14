@@ -4,13 +4,15 @@ import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { BlessingWheel } from "@/components/upsell/BlessingWheel";
 import vslCover from "@/assets/faith_activation_cover.jpg.asset.json";
 import vslVideo from "@/assets/faith_activation_message.mp4.asset.json";
-import { upsellCheckoutUrl } from "@/lib/upsell-flow";
-import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import { isDigistoreCheckout } from "@/config/checkout";
+import { DigistoreUpsell } from "@/components/ds/DigistoreScript";
+import { upsellActionHref } from "@/lib/funnel-upsell";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, type FunnelKit } from "@/lib/mundpay-upsell-links";
 
 export const Route = createFileRoute("/faith-activation")({
   component: FaithActivation,
   head: () => ({
-    scripts: [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
+    scripts: isDigistoreCheckout() ? [] : [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
     meta: [
       { title: "Your 90-Day Faith & Abundance Activation Plan" },
       { name: "description", content: "One-time offer for new members: a guided 90-day daily path of prayer, scripture and declarations." },
@@ -39,8 +41,8 @@ function FaithActivation() {
     setSearch(window.location.search);
     const k = funnelKit(window.location.search);
     setKit(k);
-    // Mundpay sends the buyer back here with d=1 after a declined first offer: open the wheel right away.
-    if (k && new URLSearchParams(window.location.search).get("d") === "1") setWheel(true);
+    // A declined first offer returns here with d=1 (Mundpay) or the Digistore24 downsell URL: open the wheel.
+    if (new URLSearchParams(window.location.search).get("d") === "1" && (isDigistoreCheckout() || k)) setWheel(true);
   }, []);
 
   return (
@@ -55,9 +57,9 @@ function FaithActivation() {
       <OfferCard
         regularPrice="$197"
         price="$97"
-        buyHref={kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
-        onBuyClick={kit ? (e) => followUpsellLink(e, "activation") : undefined}
-        declineHref={kit ? oneClickUrl(kit, "u1", true) : undefined}
+        buyHref={upsellActionHref({ kit, step: "u1", plan: "activation", search }) ?? ""}
+        onBuyClick={isDigistoreCheckout() || kit ? (e) => followUpsellLink(e, "activation") : undefined}
+        declineHref={upsellActionHref({ kit, step: "u1", plan: "activation", search, decline: true })}
         buyLabel="Yes — add my 90-Day Activation Plan for $97"
         declineLabel="No thanks, I'll try to apply my Blueprint on my own"
         onDecline={() => setWheel(true)}
@@ -71,12 +73,13 @@ function FaithActivation() {
     <div className="theme-sanctuary text-foreground">
       <BlessingWheel
         open={wheel}
-        buyHref={kit ? oneClickUrl(kit, "d1") : upsellCheckoutUrl("activationDiscount", search)}
-        onBuyClick={kit ? (e) => followUpsellLink(e, "activationDiscount") : undefined}
-        declineHref={kit ? oneClickUrl(kit, "d1", true) : undefined}
+        buyHref={upsellActionHref({ kit, step: "d1", plan: "activationDiscount", search }) ?? ""}
+        onBuyClick={isDigistoreCheckout() || kit ? (e) => followUpsellLink(e, "activationDiscount") : undefined}
+        declineHref={upsellActionHref({ kit, step: "d1", plan: "activationDiscount", search, decline: true })}
         onDecline={() => navigate({ to: "/faith-journey" })}
       />
     </div>
+    {isDigistoreCheckout() ? <DigistoreUpsell key={search || "ds"} /> : null}
     </>
   );
 }

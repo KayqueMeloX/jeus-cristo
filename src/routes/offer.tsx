@@ -1,3 +1,4 @@
+import { DS24_BILLING_SENTENCE, isDigistoreCheckout, MONEY_BACK_DAYS } from "@/config/checkout";
 import { checkoutPath } from "@/lib/checkout-path";
 import { MUNDPAY_LINKS, checkoutLink } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/offer")({
   head: () => ({
     meta: [
       { title: "Your Divine Manifestation Script — Plan Faith" },
-      { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee." },
+      { name: "description", content: `Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a ${MONEY_BACK_DAYS}-day guarantee.` },
       { property: "og:title", content: "Seed of Faith — Choose Your Prayer Kit" },
       { property: "og:description", content: "Sacred Prayers guide, 3 free bonus guides and the members app, delivered after payment approval." },
       { property: "og:type", content: "website" },
@@ -238,7 +239,7 @@ export function OfferPage() {
           </div>
 
           <p className="mt-6 font-sans text-sm italic text-muted-foreground">
-            30-day refund guarantee · Immediate digital access · 100% digital, nothing is shipped.
+            {MONEY_BACK_DAYS}-day refund guarantee · Immediate digital access · 100% digital, nothing is shipped.
           </p>
 
           <footer className="mx-auto mt-12 max-w-3xl border-t border-border px-4 py-8 text-center font-sans text-sm text-muted-foreground">
@@ -248,7 +249,7 @@ export function OfferPage() {
               <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
               <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
             </nav>
-            <p>Digital product: immediate access to the members area and by email after payment. Payments are processed securely by Mundpay.</p>
+            <p>Digital product: immediate access to the members area and by email after payment. {isDigistoreCheckout() ? DS24_BILLING_SENTENCE : "Payments are processed securely by Mundpay."}</p>
             <p className="mx-auto mt-3 max-w-xl italic">
               Inspirational and spiritual content for personal reflection. Results vary from person to person. This is not
               financial, medical, legal or professional advice, and no specific outcome is promised.

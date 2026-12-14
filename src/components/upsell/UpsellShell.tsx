@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { DS24_BILLING_SENTENCE, isDigistoreCheckout, MONEY_BACK_DAYS } from "@/config/checkout";
 import { VslPlayer } from "./VslPlayer";
 import { rememberPurchase } from "@/lib/upsell-flow";
 
@@ -43,8 +44,8 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
         </div>
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">
-        <p>Billing is processed securely by Mundpay.</p>
-        <p className="mt-1">Your product download link is sent to your checkout email. 30-day money-back guarantee.</p>
+        <p>{isDigistoreCheckout() ? DS24_BILLING_SENTENCE : "Billing is processed securely by Mundpay."}</p>
+        <p className="mt-1">Your product download link is sent to your checkout email. {MONEY_BACK_DAYS}-day money-back guarantee.</p>
         <p className="mt-2"><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/refund" className="underline">Refund</a></p>
       </footer>
     </div>
@@ -82,7 +83,7 @@ export function OfferCard({ price, regularPrice, buyHref, buyLabel, note, declin
           {buyLabel}
         </a>
       )}
-      <p className="text-xs text-muted-foreground">{note ?? "Instant digital access · Secure checkout · 30-day money-back guarantee"}</p>
+      <p className="text-xs text-muted-foreground">{note ?? `Instant digital access · Secure checkout · ${MONEY_BACK_DAYS}-day money-back guarantee`}</p>
       {declineHref ? (
         <a key={declineHref} href={declineHref} className="text-xs text-muted-foreground underline underline-offset-4">
           {declineLabel}

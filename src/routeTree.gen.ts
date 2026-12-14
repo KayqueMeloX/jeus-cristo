@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DsRouteRouteImport } from './routes/ds/route'
 import { Route as EbookRouteImport } from './routes/ebook'
 import { Route as EntregavelRouteImport } from './routes/entregavel'
 import { Route as FaithActivationRouteImport } from './routes/faith-activation'
@@ -36,8 +37,18 @@ import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
+import { Route as DsIndexRouteImport } from './routes/ds/index'
+import { Route as DsActivationOfferRouteImport } from './routes/ds/activation-offer'
+import { Route as DsActivationPlanRouteImport } from './routes/ds/activation-plan'
+import { Route as DsHolySealsRouteImport } from './routes/ds/holy-seals'
+import { Route as DsOrderConfirmedRouteImport } from './routes/ds/order-confirmed'
+import { Route as DsPrivacyRouteImport } from './routes/ds/privacy'
+import { Route as DsRefundRouteImport } from './routes/ds/refund'
+import { Route as DsTermsRouteImport } from './routes/ds/terms'
+import { Route as DsVipPassRouteImport } from './routes/ds/vip-pass'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
+import { Route as ApiPublicDs24IpnRouteImport } from './routes/api/public/ds24-ipn'
 import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
 import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
@@ -56,6 +67,11 @@ const AppRoute = AppRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DsRouteRoute = DsRouteRouteImport.update({
+  id: '/ds',
+  path: '/ds',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EbookRoute = EbookRouteImport.update({
@@ -178,6 +194,51 @@ const CheckoutTierRoute = CheckoutTierRouteImport.update({
   path: '/checkout/$tier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DsIndexRoute = DsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsActivationOfferRoute = DsActivationOfferRouteImport.update({
+  id: '/activation-offer',
+  path: '/activation-offer',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsActivationPlanRoute = DsActivationPlanRouteImport.update({
+  id: '/activation-plan',
+  path: '/activation-plan',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsHolySealsRoute = DsHolySealsRouteImport.update({
+  id: '/holy-seals',
+  path: '/holy-seals',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsOrderConfirmedRoute = DsOrderConfirmedRouteImport.update({
+  id: '/order-confirmed',
+  path: '/order-confirmed',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsPrivacyRoute = DsPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsRefundRoute = DsRefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsTermsRoute = DsTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => DsRouteRoute,
+} as any)
+const DsVipPassRoute = DsVipPassRouteImport.update({
+  id: '/vip-pass',
+  path: '/vip-pass',
+  getParentRoute: () => DsRouteRoute,
+} as any)
 const ApiPublicDeliveryRoute = ApiPublicDeliveryRouteImport.update({
   id: '/api/public/delivery',
   path: '/api/public/delivery',
@@ -186,6 +247,11 @@ const ApiPublicDeliveryRoute = ApiPublicDeliveryRouteImport.update({
 const ApiPublicDownloadRoute = ApiPublicDownloadRouteImport.update({
   id: '/api/public/download',
   path: '/api/public/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDs24IpnRoute = ApiPublicDs24IpnRouteImport.update({
+  id: '/api/public/ds24-ipn',
+  path: '/api/public/ds24-ipn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMemberAccessRoute = ApiPublicMemberAccessRouteImport.update({
@@ -211,6 +277,7 @@ const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ds': typeof DsRouteRouteWithChildren
   '/app': typeof AppRoute
   '/checkout': typeof CheckoutRoute
   '/ebook': typeof EbookRoute
@@ -237,8 +304,18 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/ds/activation-offer': typeof DsActivationOfferRoute
+  '/ds/activation-plan': typeof DsActivationPlanRoute
+  '/ds/holy-seals': typeof DsHolySealsRoute
+  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
+  '/ds/privacy': typeof DsPrivacyRoute
+  '/ds/refund': typeof DsRefundRoute
+  '/ds/terms': typeof DsTermsRoute
+  '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds/': typeof DsIndexRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/ds24-ipn': typeof ApiPublicDs24IpnRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -272,8 +349,18 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout/$tier': typeof CheckoutTierRoute
+  '/ds/activation-offer': typeof DsActivationOfferRoute
+  '/ds/activation-plan': typeof DsActivationPlanRoute
+  '/ds/holy-seals': typeof DsHolySealsRoute
+  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
+  '/ds/privacy': typeof DsPrivacyRoute
+  '/ds/refund': typeof DsRefundRoute
+  '/ds/terms': typeof DsTermsRoute
+  '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds': typeof DsIndexRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/ds24-ipn': typeof ApiPublicDs24IpnRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -282,6 +369,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ds': typeof DsRouteRouteWithChildren
   '/app': typeof AppRoute
   '/checkout': typeof CheckoutRoute
   '/ebook': typeof EbookRoute
@@ -308,8 +396,18 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/checkout_/$tier': typeof CheckoutTierRoute
+  '/ds/activation-offer': typeof DsActivationOfferRoute
+  '/ds/activation-plan': typeof DsActivationPlanRoute
+  '/ds/holy-seals': typeof DsHolySealsRoute
+  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
+  '/ds/privacy': typeof DsPrivacyRoute
+  '/ds/refund': typeof DsRefundRoute
+  '/ds/terms': typeof DsTermsRoute
+  '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds/': typeof DsIndexRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/ds24-ipn': typeof ApiPublicDs24IpnRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -319,6 +417,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ds'
     | '/app'
     | '/checkout'
     | '/ebook'
@@ -345,8 +444,18 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout/$tier'
+    | '/ds/activation-offer'
+    | '/ds/activation-plan'
+    | '/ds/holy-seals'
+    | '/ds/order-confirmed'
+    | '/ds/privacy'
+    | '/ds/refund'
+    | '/ds/terms'
+    | '/ds/vip-pass'
+    | '/ds/'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/ds24-ipn'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -380,8 +489,18 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout/$tier'
+    | '/ds/activation-offer'
+    | '/ds/activation-plan'
+    | '/ds/holy-seals'
+    | '/ds/order-confirmed'
+    | '/ds/privacy'
+    | '/ds/refund'
+    | '/ds/terms'
+    | '/ds/vip-pass'
+    | '/ds'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/ds24-ipn'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -389,6 +508,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/ds'
     | '/app'
     | '/checkout'
     | '/ebook'
@@ -415,8 +535,18 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/checkout_/$tier'
+    | '/ds/activation-offer'
+    | '/ds/activation-plan'
+    | '/ds/holy-seals'
+    | '/ds/order-confirmed'
+    | '/ds/privacy'
+    | '/ds/refund'
+    | '/ds/terms'
+    | '/ds/vip-pass'
+    | '/ds/'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/ds24-ipn'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -425,6 +555,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DsRouteRoute: typeof DsRouteRouteWithChildren
   AppRoute: typeof AppRoute
   CheckoutRoute: typeof CheckoutRoute
   EbookRoute: typeof EbookRoute
@@ -453,6 +584,7 @@ export interface RootRouteChildren {
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
+  ApiPublicDs24IpnRoute: typeof ApiPublicDs24IpnRoute
   ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
   ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
@@ -480,6 +612,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ds': {
+      id: '/ds'
+      path: '/ds'
+      fullPath: '/ds'
+      preLoaderRoute: typeof DsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ebook': {
@@ -650,6 +789,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutTierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ds/': {
+      id: '/ds/'
+      path: '/'
+      fullPath: '/ds/'
+      preLoaderRoute: typeof DsIndexRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/activation-offer': {
+      id: '/ds/activation-offer'
+      path: '/activation-offer'
+      fullPath: '/ds/activation-offer'
+      preLoaderRoute: typeof DsActivationOfferRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/activation-plan': {
+      id: '/ds/activation-plan'
+      path: '/activation-plan'
+      fullPath: '/ds/activation-plan'
+      preLoaderRoute: typeof DsActivationPlanRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/holy-seals': {
+      id: '/ds/holy-seals'
+      path: '/holy-seals'
+      fullPath: '/ds/holy-seals'
+      preLoaderRoute: typeof DsHolySealsRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/order-confirmed': {
+      id: '/ds/order-confirmed'
+      path: '/order-confirmed'
+      fullPath: '/ds/order-confirmed'
+      preLoaderRoute: typeof DsOrderConfirmedRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/privacy': {
+      id: '/ds/privacy'
+      path: '/privacy'
+      fullPath: '/ds/privacy'
+      preLoaderRoute: typeof DsPrivacyRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/refund': {
+      id: '/ds/refund'
+      path: '/refund'
+      fullPath: '/ds/refund'
+      preLoaderRoute: typeof DsRefundRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/terms': {
+      id: '/ds/terms'
+      path: '/terms'
+      fullPath: '/ds/terms'
+      preLoaderRoute: typeof DsTermsRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
+    '/ds/vip-pass': {
+      id: '/ds/vip-pass'
+      path: '/vip-pass'
+      fullPath: '/ds/vip-pass'
+      preLoaderRoute: typeof DsVipPassRouteImport
+      parentRoute: typeof DsRouteRoute
+    }
     '/api/public/delivery': {
       id: '/api/public/delivery'
       path: '/api/public/delivery'
@@ -662,6 +864,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/download'
       fullPath: '/api/public/download'
       preLoaderRoute: typeof ApiPublicDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ds24-ipn': {
+      id: '/api/public/ds24-ipn'
+      path: '/api/public/ds24-ipn'
+      fullPath: '/api/public/ds24-ipn'
+      preLoaderRoute: typeof ApiPublicDs24IpnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/member-access': {
@@ -695,8 +904,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DsRouteRouteChildren {
+  DsActivationOfferRoute: typeof DsActivationOfferRoute
+  DsActivationPlanRoute: typeof DsActivationPlanRoute
+  DsHolySealsRoute: typeof DsHolySealsRoute
+  DsOrderConfirmedRoute: typeof DsOrderConfirmedRoute
+  DsPrivacyRoute: typeof DsPrivacyRoute
+  DsRefundRoute: typeof DsRefundRoute
+  DsTermsRoute: typeof DsTermsRoute
+  DsVipPassRoute: typeof DsVipPassRoute
+  DsIndexRoute: typeof DsIndexRoute
+}
+
+const DsRouteRouteChildren: DsRouteRouteChildren = {
+  DsActivationOfferRoute: DsActivationOfferRoute,
+  DsActivationPlanRoute: DsActivationPlanRoute,
+  DsHolySealsRoute: DsHolySealsRoute,
+  DsOrderConfirmedRoute: DsOrderConfirmedRoute,
+  DsPrivacyRoute: DsPrivacyRoute,
+  DsRefundRoute: DsRefundRoute,
+  DsTermsRoute: DsTermsRoute,
+  DsVipPassRoute: DsVipPassRoute,
+  DsIndexRoute: DsIndexRoute,
+}
+
+const DsRouteRouteWithChildren =
+  DsRouteRoute._addFileChildren(DsRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DsRouteRoute: DsRouteRouteWithChildren,
   AppRoute: AppRoute,
   CheckoutRoute: CheckoutRoute,
   EbookRoute: EbookRoute,
@@ -725,6 +962,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
+  ApiPublicDs24IpnRoute: ApiPublicDs24IpnRoute,
   ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
   ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
