@@ -1,9 +1,8 @@
 /**
- * Checkout destinations. Mundpay URLs stay here so CHECKOUT_PROVIDER = "mundpay"
- * restores them. Digistore24 uses the product ids in src/config/checkout.ts.
+ * Mundpay checkout links — single source of truth for every buy button.
+ * Fill each value with the link copied from the Mundpay dashboard.
+ * Empty values fall back to the support page so no button ever breaks.
  */
-import { CHECKOUT_PROVIDER, DS24_PRODUCT_IDS, type CheckoutKey } from "@/config/checkout";
-
 export const MUNDPAY_LINKS: Record<string, string> = {
   "27": "https://checkout.mundpay.com/01a20f28-5c62-7096-b0dc-ad271dfb3b93",
   "47": "https://checkout.mundpay.com/01a213d2-be00-736c-aab1-b861e17e4ea9",
@@ -21,30 +20,5 @@ export const UPSELL_VALUES: Readonly<Record<string, number>> = { activation: 97,
 export const FALLBACK_CHECKOUT = "/support";
 
 export function checkoutLink(key: string): string {
-  if (CHECKOUT_PROVIDER === "digistore24") {
-    const id = DS24_PRODUCT_IDS[key as CheckoutKey];
-    return id ? `https://www.checkout-ds24.com/product/${id}` : FALLBACK_CHECKOUT;
-  }
   return MUNDPAY_LINKS[key] || FALLBACK_CHECKOUT;
-}
-
-const CHECKOUT_SKIP = new Set(["plan", "seed", "id", "tier", "amt"]);
-
-/** Page query forwarded onto the processor URL. Digistore24 also receives utm_* inside `custom`, which the IPN returns. */
-export function forwardCheckoutQuery(base: string, pageSearch: string): string {
-  const params = new URLSearchParams(pageSearch.startsWith("?") ? pageSearch.slice(1) : pageSearch);
-  const forward = new URLSearchParams();
-  params.forEach((value, key) => {
-    if (!CHECKOUT_SKIP.has(key)) forward.append(key, value);
-  });
-  if (CHECKOUT_PROVIDER === "digistore24" && !forward.has("custom")) {
-    const utm = new URLSearchParams();
-    params.forEach((value, key) => {
-      if (key.toLowerCase().startsWith("utm_") && value) utm.append(key, value);
-    });
-    const custom = utm.toString();
-    if (custom) forward.set("custom", custom.slice(0, 200));
-  }
-  const query = forward.toString();
-  return query ? `${base}${base.includes("?") ? "&" : "?"}${query}` : base;
 }

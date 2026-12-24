@@ -35,7 +35,7 @@ describe("App routing", () => {
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
   });
 
-  it("matches /imprint as its own page", () => {
+  it("matches /imprint so old bookmarks still resolve", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/imprint").at(-1)?.routeId).toBe("/imprint");
   });

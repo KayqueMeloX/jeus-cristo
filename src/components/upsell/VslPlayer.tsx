@@ -3,16 +3,19 @@ import { useRef, useState } from "react";
 export interface VslPlayerProps {
   src: string;
   poster?: string | undefined;
+  /** Called on every time update with the current second. */
+  onProgress?: (seconds: number) => void;
 }
 
 /**
  * VTurb-style sales video: autoplays muted, no seek controls, a big
- * "click to listen" overlay that restarts with sound. No progress bar: the page never implies an unfinished order.
+ * "click to listen" overlay that restarts with sound, and a smooth fake progress bar.
  */
-export function VslPlayer({ src, poster }: VslPlayerProps) {
+export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [pct, setPct] = useState(0);
 
   const unmute = () => {
     const v = ref.current;
@@ -42,6 +45,12 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
         controlsList="nodownload noplaybackrate noremoteplayback"
         onContextMenu={(e) => e.preventDefault()}
         onClick={muted ? unmute : toggle}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          onProgress?.(v.currentTime);
+          // Fast-start curve: the bar looks quicker early on, like VTurb.
+          if (v.duration) setPct(Math.sqrt(v.currentTime / v.duration) * 100);
+        }}
         className="h-full w-full cursor-pointer object-cover"
       />
       {muted && (
@@ -60,6 +69,9 @@ export function VslPlayer({ src, poster }: VslPlayerProps) {
           </span>
         </button>
       )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-background/30" aria-hidden="true">
+        <div className="h-full bg-primary transition-[width] duration-500 ease-linear" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }

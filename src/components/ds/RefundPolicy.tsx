@@ -1,6 +1,6 @@
 import { DS_GUARANTEE_LINE, DS_SUPPORT_EMAIL } from "@/lib/ds24";
 
-/** Same 60-day Digistore24 policy on /refund and /ds/refund. */
+/** 60-day Digistore24 policy on /ds/refund. */
 export function RefundPolicy({ backHref, backLabel }: { backHref: string; backLabel: string }) {
   return (
     <>

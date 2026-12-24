@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
-import { isDigistoreCheckout } from "@/config/checkout";
-import { DigistoreUpsell } from "@/components/ds/DigistoreScript";
-import { upsellActionHref } from "@/lib/funnel-upsell";
-import { memberAppUrl } from "@/lib/upsell-flow";
-import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
+import { MUNDPAY_LINKS } from "@/lib/checkout-links";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
+import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
+
+/** Seconds of VSL before the offer appears. */
+const REVEAL_AFTER = 120;
 
 export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,
   head: () => ({
-    scripts: isDigistoreCheckout() ? [] : [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
+    scripts: [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
     meta: [
       { title: "The 7 Holy Seals — Family Prayer Study" },
       { name: "description", content: "One-time offer for new members: a guided prayer study for your family's protection and peace." },
@@ -31,21 +34,23 @@ function FaithProtection() {
     setKit(funnelKit(window.location.search));
   }, []);
   return (
-    <>
-    <UpsellShell eyebrow="Optional add-on" title={<>The 7 Holy Seals — <span className="text-primary">$47</span>, one-time payment</>}>
+    <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
+      videoSrc={vslVideo.url}
+      videoPoster={vslCover.url}
+      revealAfter={REVEAL_AFTER}
+    >
       <OfferCard
         price="$47"
-        buyHref={upsellActionHref({ kit, step: "u3", plan: "protection", search }) ?? ""}
-        onBuyClick={isDigistoreCheckout() || kit ? (e) => followUpsellLink(e, "protection") : undefined}
-        declineHref={upsellActionHref({ kit, step: "u3", plan: "protection", search, decline: true })}
+        buyHref={kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
+        onBuyClick={kit ? (e) => followUpsellLink(e, "protection") : undefined}
+        declineHref={kit ? oneClickUrl(kit, "u3", true) : undefined}
         buyLabel="Yes — add the 7 Holy Seals for $47"
+        oneClick={!MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"
         onDecline={() => { window.location.href = memberAppUrl(); }}
       >
-        <p className="text-sm text-muted-foreground">A digital PDF prayer study with seven written prayers, one for each day of the week, to read at home with your family. Sent to your email.</p>
+        <p className="text-sm text-muted-foreground">Seven guided prayers, one for each day of the week, to cover your home and family with peace.</p>
       </OfferCard>
     </UpsellShell>
-    {isDigistoreCheckout() ? <DigistoreUpsell key={search || "ds"} /> : null}
-    </>
   );
 }

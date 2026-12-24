@@ -4,7 +4,7 @@
  */
 export type CheckoutProvider = "digistore24" | "mundpay";
 
-export const CHECKOUT_PROVIDER: CheckoutProvider = "digistore24";
+export const CHECKOUT_PROVIDER: CheckoutProvider = "mundpay";
 
 export const MONEY_BACK_DAYS = CHECKOUT_PROVIDER === "digistore24" ? 60 : 30;
 

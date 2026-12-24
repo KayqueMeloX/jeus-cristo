@@ -1,5 +1,4 @@
 import type { MouseEvent } from "react";
-import { MONEY_BACK_DAYS } from "@/config/checkout";
 import type { OfferKit } from "@/lib/offer-kits";
 
 export interface KitCardProps {
@@ -73,7 +72,7 @@ export function KitCard({ kit, href, checkoutUrl, onCheckout }: KitCardProps) {
         Choose this Seed – {price} USD
       </a>
       <p className="font-sans text-xs text-muted-foreground">
-        One-time charge of {price}. No subscription · {MONEY_BACK_DAYS}-day money-back guarantee.
+        One-time charge of {price}. No subscription · 30-day money-back guarantee.
       </p>
     </article>
   );
