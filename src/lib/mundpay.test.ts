@@ -8,6 +8,10 @@ describe("mundpay", () => {
     expect(s.email).toBe("x@y.com");
     expect(s.tracking).toEqual({ utm_source: "FB" });
   });
+  it("reads numeric tracking values as strings", () => {
+    const s = parseMundpaySale({ id: "a", amount: "2700", currency: "usd", status: "paid", customer: { email: "X@Y.com", name: "Ann" }, offers: [], tracking: { utm_source: "FB", src: null, utm_id: 99 } });
+    expect(s.tracking).toEqual({ utm_source: "FB", utm_id: "99" });
+  });
   it("maps $27/$47/$77/$100 to 20/40/60/80 prayers", () => {
     expect(productForOffer({ price: 2700, type: "principal" })).toEqual({ kind: "tier", count: 60 });
     expect(productForOffer({ price: 4700, type: "principal" })).toEqual({ kind: "tier", count: 120 });
@@ -79,6 +83,152 @@ describe("paid order safety net", () => {
     const { productsForPaidSale } = await import("./mundpay");
     expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount: 77 })).toEqual([{ kind: "tier", count: 180 }]);
   });
+  it.each([
+    [27, 60],
+    [47, 120],
+    [77, 180],
+    [100, 240],
+  ] as const)("falls back to the $%s kit when offers are empty", async (amount, count) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [], amount })).toEqual([{ kind: "tier", count }]);
+  });
+  it.each([
+    [44, 60],
+    [64, 120],
+    [94, 180],
+    [117, 240],
+  ] as const)("falls back to the $%s kit plus Psalm 91 when offers are empty", async (amount, count) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [], amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "psalm91" }]);
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "psalm91" }]);
+  });
+  it.each([
+    [44, 60, "Seed of Faith — 60 Sacred Prayers"],
+    [64, 120, "Roots of Faith — 120 Sacred Prayers"],
+    [94, 180, "Harvest of Faith — 180 Sacred Prayers"],
+    [117, 240, "Legacy of Faith — 240 Sacred Prayers"],
+  ] as const)("keeps both products for a $%s combo when offers are populated", async (amount, count, name) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    const offers = [
+      { name, price: (amount - 17) * 100, type: "principal" },
+      { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+    ];
+    expect(productsForPaidSale({ offers, amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "psalm91" }]);
+  });
+  it("adds the missing kit when a combo total only named the Psalm 91 bump", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({
+      offers: [{ name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" }],
+      amount: 117,
+    })).toEqual([{ kind: "tier", count: 240 }, { kind: "bump", key: "psalm91" }]);
+  });
+  it.each([
+    [39, 60],
+    [59, 120],
+    [89, 180],
+    [112, 240],
+  ] as const)("falls back to the $%s kit plus Family Blessing when offers are empty", async (amount, count) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [], amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "familyBlessing" }]);
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "familyBlessing" }]);
+  });
+  it.each([
+    [39, 60, "Seed of Faith — 60 Sacred Prayers"],
+    [59, 120, "Roots of Faith — 120 Sacred Prayers"],
+    [89, 180, "Harvest of Faith — 180 Sacred Prayers"],
+    [112, 240, "Legacy of Faith — 240 Sacred Prayers"],
+  ] as const)("keeps both products for a $%s Family Blessing combo when offers are populated", async (amount, count, name) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    const offers = [
+      { name, price: (amount - 12) * 100, type: "principal" },
+      { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" },
+    ];
+    expect(productsForPaidSale({ offers, amount })).toEqual([{ kind: "tier", count }, { kind: "bump", key: "familyBlessing" }]);
+  });
+  it("adds the missing kit when a combo total only named the Family Blessing bump", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({
+      offers: [{ name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" }],
+      amount: 112,
+    })).toEqual([{ kind: "tier", count: 240 }, { kind: "bump", key: "familyBlessing" }]);
+  });
+  it.each([
+    [56, 60],
+    [76, 120],
+    [106, 180],
+    [129, 240],
+  ] as const)("falls back to the $%s kit plus both bumps when offers are empty", async (amount, count) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    const both = [{ kind: "tier", count }, { kind: "bump", key: "psalm91" }, { kind: "bump", key: "familyBlessing" }];
+    expect(productsForPaidSale({ offers: [], amount })).toEqual(both);
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount })).toEqual(both);
+  });
+  it.each([
+    [56, 60, "Seed of Faith — 60 Sacred Prayers"],
+    [76, 120, "Roots of Faith — 120 Sacred Prayers"],
+    [106, 180, "Harvest of Faith — 180 Sacred Prayers"],
+    [129, 240, "Legacy of Faith — 240 Sacred Prayers"],
+  ] as const)("keeps the kit and both bumps for a $%s combo when offers are populated", async (amount, count, name) => {
+    const { productsForPaidSale } = await import("./mundpay");
+    const offers = [
+      { name, price: (amount - 29) * 100, type: "principal" },
+      { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+      { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" },
+    ];
+    expect(productsForPaidSale({ offers, amount })).toEqual([
+      { kind: "tier", count },
+      { kind: "bump", key: "psalm91" },
+      { kind: "bump", key: "familyBlessing" },
+    ]);
+  });
+  it("adds the missing kit when a double-bump total only named the two bumps", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({
+      offers: [
+        { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+        { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" },
+      ],
+      amount: 129,
+    })).toEqual([{ kind: "tier", count: 240 }, { kind: "bump", key: "psalm91" }, { kind: "bump", key: "familyBlessing" }]);
+  });
+  it("falls back to the standalone $12 Family Blessing bump when offers are empty", async () => {
+    const { productsForPaidSale } = await import("./mundpay");
+    expect(productsForPaidSale({ offers: [], amount: 12 })).toEqual([{ kind: "bump", key: "familyBlessing" }]);
+    expect(productsForPaidSale({ offers: [{ name: "Unknown" }], amount: 12 })).toEqual([{ kind: "bump", key: "familyBlessing" }]);
+  });
+});
+
+describe("Mundpay line items besides offers", () => {
+  it("reads the main product and bump from items when offers is empty", () => {
+    const sale = parseMundpaySale({
+      id: "combo-items", status: "paid", amount: 11700, currency: "USD",
+      customer: { email: "buyer@example.test", name: "Buyer" },
+      offers: [],
+      items: [
+        { name: "Legacy of Faith — 240 Sacred Prayers", price: 10000, type: "principal" },
+        { title: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", amount: 1700, type: "offer_bump" },
+      ],
+    });
+    expect(sale.offers).toHaveLength(2);
+    expect(sale.amount).toBe(117);
+  });
+  it.each(["products", "order_bumps", "bumps"] as const)("reads line items from %s", (key) => {
+    const sale = parseMundpaySale({
+      id: "alt-items", status: "paid", amount: 4400,
+      customer: { email: "buyer@example.test" },
+      [key]: [{ name: "Seed of Faith", price: 2700 }, { name: "Psalm 91 Divine Shield", price: 1700 }],
+    });
+    expect(sale.offers.map((offer) => offer.name)).toEqual(["Seed of Faith", "Psalm 91 Divine Shield"]);
+  });
+  it("reads a cart wrapper and a nested product object", () => {
+    const sale = parseMundpaySale({
+      id: "cart-plan", status: "paid", amount: 2700,
+      customer: { email: "buyer@example.test" },
+      cart: { items: [{ product: { name: "Seed of Faith", price: 2700 }, type: "principal" }] },
+      plan: { name: "Seed of Faith", price: 2700 },
+    });
+    expect(sale.offers.some((offer) => offer.name === "Seed of Faith")).toBe(true);
+  });
 });
 
 describe("enlarged prayer kits", () => {
@@ -120,8 +270,24 @@ describe("Meta event type by name and role, never by price alone", () => {
     // An unnamed kit keeps its Purchase: the bump's name never marks the order as an upsell.
     expect(await eventFor([{ price: 2700, type: "principal" }, { ...bump, name: "Psalm 91 Protection Prayer Pack" }], 44)).toBe("Purchase");
   });
+  it("sends Purchase for Seed of Faith bought with the Family Blessing bump", async () => {
+    const bump = { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "order_bump" };
+    expect(await eventFor([bump, { name: "Seed of Faith — 60 Sacred Prayers", price: 2700, type: "principal" }], 39)).toBe("Purchase");
+    expect(await eventFor([{ name: "Seed of Faith", price: 2700, type: "principal" }, bump], 39)).toBe("Purchase");
+  });
+  it("sends Purchase for a kit bought with both order bumps", async () => {
+    expect(await eventFor([
+      { name: "Legacy of Faith — 240 Sacred Prayers", price: 10000, type: "principal" },
+      { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "order_bump" },
+      { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "order_bump" },
+    ], 129)).toBe("Purchase");
+  });
+  it("sends UpsellPurchase when the Family Blessing bump is bought alone", async () => {
+    expect(await eventFor([{ name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "order_bump" }], 12)).toBe("UpsellPurchase");
+    expect(await eventFor([], 12)).toBe("UpsellPurchase");
+  });
   it("keeps an order with nothing recognisable as a Purchase", async () => {
-    expect(await eventFor([{ name: "Unknown", price: 1234 }], 12.34)).toBe("Purchase");
+    expect(await eventFor([{ name: "Unknown", price: 1334 }], 13.34)).toBe("Purchase");
   });
   it("maps a product named Journey to the journey upsell, whatever its price", () => {
     expect(productForOffer({ name: "Faith Journey Pass", price: 4700 })).toEqual({ kind: "upsell", key: "journey" });
