@@ -1,6 +1,6 @@
 import type { PrayerCount } from "@/lib/prayer-tiers";
 import type { UpsellKey } from "@/lib/whop-webhook";
-import { bumpForName, bumpForPrice, type BumpKey } from "@/lib/order-bumps";
+import { bumpForName, bumpForPrice, ORDER_BUMPS, type BumpKey } from "@/lib/order-bumps";
 
 /** What the buyer receives for a Mundpay offer. */
 export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey } | { kind: "bump"; key: BumpKey };
@@ -44,8 +44,8 @@ export function clientSignals(data: Record<string, unknown>): MundpayClientSigna
 
 /**
  * Converts a Mundpay amount to US dollars. Mundpay documents cents, but a value
- * below 1000 cannot be cents for this catalog (cheapest offer is 2700 cents), so it is
- * read as dollars; this keeps "77" and "7700" both as $77.
+ * below 1000 cannot be cents for this catalog (cheapest offer is 1200 cents), so it is
+ * read as dollars; this keeps "12" and "1200" both as $12.
  */
 export function toUsd(raw: unknown): number {
   const n = Number(raw ?? 0);
@@ -59,6 +59,65 @@ export function isPaidStatus(status: string): boolean {
   return PAID_STATUSES.has(status.trim().toLowerCase());
 }
 
+/** Line-item arrays Mundpay (or a variant payload) may use for the main product and order bumps. */
+const LINE_ITEM_KEYS = ["offers", "items", "products", "order_bumps", "bumps", "cart", "plan", "product"] as const;
+
+function offerPrice(value: unknown): number | string | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") return value;
+  return undefined;
+}
+
+function offerText(max: number, ...values: unknown[]): string | undefined {
+  for (const value of values) {
+    if (typeof value === "number" && Number.isFinite(value)) return String(value).slice(0, max);
+    if (typeof value === "string" && value.trim() !== "") return value.trim().slice(0, max);
+  }
+  return undefined;
+}
+
+/** Turns one Mundpay line item, or a nested product/plan object, into an offer. */
+function offersFromValue(value: unknown): MundpayOffer[] {
+  if (typeof value === "string" && value.trim()) return [{ name: value.trim() }];
+  if (Array.isArray(value)) return value.flatMap(offersFromValue);
+  if (!value || typeof value !== "object") return [];
+  const rec = value as Record<string, unknown>;
+  for (const nestedKey of ["items", "offers", "products", "order_bumps", "bumps"] as const) {
+    if (Array.isArray(rec[nestedKey])) return offersFromValue(rec[nestedKey]);
+  }
+  const nested = asRecord(rec["product"] ?? rec["offer"] ?? rec["plan"]);
+  const name = offerText(500, rec["name"], rec["title"], rec["product_name"], rec["offer_name"], nested["name"], nested["title"]);
+  const price = offerPrice(rec["price"] ?? rec["amount"] ?? rec["unit_price"] ?? rec["value"] ?? rec["total"] ?? nested["price"] ?? nested["amount"]);
+  const type = offerText(40, rec["type"], rec["role"], rec["offer_type"]);
+  const id = offerText(100, rec["id"], nested["id"]);
+  const sku = offerText(100, rec["sku"], nested["sku"]);
+  if (!name && price === undefined && !type) return [];
+  const offer: MundpayOffer = {};
+  if (id) offer.id = id;
+  if (name) offer.name = name;
+  if (price !== undefined) offer.price = price;
+  if (type) offer.type = type;
+  if (sku) offer.sku = sku;
+  return [offer];
+}
+
+/** Collects every line item Mundpay may have placed on the sale, without dropping the main product or a bump. */
+function collectOffers(...sources: Record<string, unknown>[]): MundpayOffer[] {
+  const out: MundpayOffer[] = [];
+  const seen = new Set<string>();
+  for (const source of sources) {
+    for (const key of LINE_ITEM_KEYS) {
+      for (const offer of offersFromValue(source[key])) {
+        const stamp = `${offer.id ?? ""}|${offer.name ?? ""}|${String(offer.price ?? "")}|${offer.type ?? ""}`;
+        if (seen.has(stamp)) continue;
+        seen.add(stamp);
+        out.push(offer);
+      }
+    }
+  }
+  return out;
+}
+
 /** Normalises the Mundpay sales webhook JSON. */
 export function parseMundpaySale(body: unknown): MundpaySale {
   const b = (body ?? {}) as Record<string, unknown>;
@@ -66,7 +125,10 @@ export function parseMundpaySale(body: unknown): MundpaySale {
   const customer = (data["customer"] || {}) as Record<string, unknown>;
   const trackingRaw = (data["tracking"] || {}) as Record<string, unknown>;
   const tracking: Record<string, string> = {};
-  for (const [k, v] of Object.entries(trackingRaw)) if (typeof v === "string" && v) tracking[k] = v;
+  for (const [k, v] of Object.entries(trackingRaw)) {
+    if (typeof v === "number" || typeof v === "boolean") tracking[k] = String(v);
+    else if (typeof v === "string" && v) tracking[k] = v;
+  }
   return {
     orderId: String(data["id"] ?? ""),
     status: String(data["status"] || data["event_type"] || b["event"] || "").replace(/^order\./, "").trim().toLowerCase(),
@@ -75,13 +137,20 @@ export function parseMundpaySale(body: unknown): MundpaySale {
     phone: String(customer["phone"] ?? ""),
     amount: toUsd(data["amount"]),
     currency: String(data["currency"] ?? "USD").toUpperCase(),
-    offers: Array.isArray(data["offers"]) ? (data["offers"] as MundpayOffer[]) : [],
+    offers: collectOffers(data, b),
     tracking,
     client: clientSignals(data),
   };
 }
 
 const TIER_BY_PRICE: Record<number, PrayerCount> = { 27: 60, 47: 120, 77: 180, 100: 240 };
+/** Bump sets whose kit totals match no single catalog price: Psalm 91, Family Blessing, or both. */
+const COMBO_BUMP_SETS: readonly (readonly BumpKey[])[] = [
+  ["psalm91", "familyBlessing"],
+  ["psalm91"],
+  ["familyBlessing"],
+];
+const bumpProduct = (key: BumpKey): MundpayProduct => ({ kind: "bump", key });
 /** Counts printed in product names: the current ones, plus the names used before the kits were enlarged. */
 const TIER_BY_NAMED_COUNT: Record<number, PrayerCount> = { 20: 60, 40: 120, 80: 240, 120: 120, 180: 180, 240: 240 };
 
@@ -172,12 +241,38 @@ export function metaEventForProducts(products: readonly MundpayProduct[], offers
   return offers.some(looksLikeUpsell) ? "UpsellPurchase" : "Purchase";
 }
 
+function comboForAmount(amount: number): { count: PrayerCount; bumps: readonly BumpKey[] } | undefined {
+  const usd = Math.round(amount);
+  for (const bumps of COMBO_BUMP_SETS) {
+    const extra = bumps.reduce((sum, key) => sum + ORDER_BUMPS[key].usd, 0);
+    const count = TIER_BY_PRICE[usd - extra];
+    if (count) return { count, bumps };
+  }
+  return undefined;
+}
+
+/**
+ * When the charged total is a kit plus one or both order bumps, keep every product
+ * even if Mundpay omitted or failed to name one of the line items.
+ */
+function withComboProducts(found: MundpayProduct[], amount: number): MundpayProduct[] {
+  const combo = comboForAmount(amount);
+  if (!combo) return found;
+  const onlyComboBumps = found.length > 0 && found.every((p) => p.kind === "bump" && combo.bumps.includes(p.key));
+  if (found.length === 0 || onlyComboBumps) return [{ kind: "tier", count: combo.count }, ...combo.bumps.map(bumpProduct)];
+  const hasKit = found.some((p) => p.kind === "tier" && p.count === combo.count);
+  if (!hasKit) return found;
+  const missing = combo.bumps.filter((key) => !found.some((p) => p.kind === "bump" && p.key === key));
+  return missing.length ? [...found, ...missing.map(bumpProduct)] : found;
+}
+
 /**
  * Products for a paid sale, never empty when the total matches a known price:
  * when no offer is recognised, the order total picks the tier so the sale is not dropped.
+ * Combo totals restore the kit and the matching order bump (or both bumps) together.
  */
 export function productsForPaidSale(sale: Pick<MundpaySale, "offers" | "amount">): MundpayProduct[] {
-  const found = productsForSale(sale.offers);
+  const found = withComboProducts(productsForSale(sale.offers), sale.amount);
   if (found.length > 0) return found;
   const byTotal = productForOffer({ price: Math.round(sale.amount * 100) });
   return byTotal ? [byTotal] : [];

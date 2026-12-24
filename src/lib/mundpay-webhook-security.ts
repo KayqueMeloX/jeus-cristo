@@ -3,15 +3,37 @@ import { z } from "zod";
 // Mundpay sends null for absent optional fields, so secondary fields accept null or undefined.
 const cents = z.union([z.number(), z.string().regex(/^\d+(?:\.\d+)?$/)])
   .refine((value) => Number.isFinite(Number(value)) && Number(value) >= 0);
+/** Numbers become strings so numeric Mundpay ids, skus and phones are accepted. */
+const text = (max: number) => z.preprocess((value) => {
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return value;
+}, z.string().max(max).nullish());
+
 const offerSchema = z.object({
-  id: z.string().max(100).nullish(),
+  id: text(100),
   name: z.string().max(500).nullish(),
   price: cents.nullish(),
   type: z.string().max(40).nullish(),
-  sku: z.string().max(100).nullish(),
+  sku: text(100),
 }).passthrough();
+
+/** Nested tracking values stay rejected. Numeric scalars are stored as short strings. */
+function trackingInput(value: unknown): unknown {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (item == null) out[key] = null;
+    else if (typeof item === "number" || typeof item === "boolean") out[key] = String(item);
+    else out[key] = item;
+  }
+  return out;
+}
+
 const saleSchema = z.object({
-  id: z.string().trim().min(1).max(100),
+  id: z.preprocess((value) => {
+    const textValue = typeof value === "number" || typeof value === "boolean" ? String(value) : value;
+    return typeof textValue === "string" ? textValue.trim() : textValue;
+  }, z.string().min(1).max(100)),
   status: z.string().max(60).nullish(),
   event_type: z.string().max(60).nullish(),
   amount: cents.nullish(),
@@ -19,10 +41,10 @@ const saleSchema = z.object({
   customer: z.object({
     email: z.string().trim().email().max(254),
     name: z.string().max(200).nullish(),
-    phone: z.string().max(50).nullish(),
+    phone: text(50),
   }).passthrough(),
-  offers: z.array(offerSchema).min(1).max(30),
-  tracking: z.record(z.union([z.string().max(2000), z.null()])).nullish(),
+  offers: z.array(offerSchema).max(30).nullish().transform((value) => value ?? []),
+  tracking: z.preprocess(trackingInput, z.record(z.union([z.string().max(2000), z.null()])).nullish()),
 }).passthrough();
 
 /** Accept the documented flat payload and the previously supported data envelope. */

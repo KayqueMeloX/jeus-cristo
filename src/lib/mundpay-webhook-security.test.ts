@@ -37,6 +37,34 @@ describe("Mundpay webhook security", () => {
   it("rejects a purchase without a valid customer email", () => {
     expect(mundpayWebhookSchema.safeParse({ ...paidSale, customer: { email: "invalid" } }).success).toBe(false);
   });
+  it("accepts a bumped order with numeric tracking and offer fields", () => {
+    const result = mundpayWebhookSchema.safeParse({
+      ...paidSale,
+      customer: { email: "buyer@example.test", name: "Buyer", phone: 5511999999999 },
+      offers: [
+        { name: "Seed of Faith — 60 Sacred Prayers", price: 2700, type: "principal", sku: 1001 },
+        { id: 55, name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "order_bump", sku: 2002 },
+      ],
+      tracking: { utm_campaign: "camp", utm_content: "creative", utm_id: 123456789 },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success || !("tracking" in result.data)) throw new Error("Expected flat sale");
+    expect(result.data.tracking?.["utm_id"]).toBe("123456789");
+    expect(result.data.offers[1]?.sku).toBe("2002");
+    expect(result.data.offers[1]?.id).toBe("55");
+    expect(result.data.customer.phone).toBe("5511999999999");
+  });
+  it("turns a missing offer list into an empty one", () => {
+    const missing = mundpayWebhookSchema.safeParse({ ...paidSale, offers: undefined });
+    expect(missing.success).toBe(true);
+    if (!missing.success || !("offers" in missing.data)) throw new Error("Expected flat sale");
+    expect(missing.data.offers).toEqual([]);
+    const empty = mundpayWebhookSchema.safeParse({ ...paidSale, offers: [] });
+    expect(empty.success).toBe(true);
+    const absent = { ...paidSale } as { offers?: unknown };
+    delete absent.offers;
+    expect(mundpayWebhookSchema.safeParse(absent).success).toBe(true);
+  });
   it("rejects a negative amount", () => {
     expect(mundpayWebhookSchema.safeParse({ ...paidSale, amount: -2700 }).success).toBe(false);
   });
