@@ -7,8 +7,11 @@ import { KitCard } from "@/components/offer/KitCard";
 import { OfferInfo } from "@/components/offer/OfferInfo";
 import { ReflectionThemes } from "@/components/offer/ReflectionThemes";
 import { OFFER_KITS } from "@/lib/offer-kits";
-import vslVideo from "@/assets/offer-message.mp4.asset.json";
-import vslCover from "@/assets/offer-message-cover.jpg.asset.json";
+
+const VSL_VIDEO_SRC = "/media/friend-offer-vsl.mp4";
+const VSL_POSTER_SRC = "/media/friend-offer-vsl-cover.jpg";
+/** Pitch moment: "Click, choose your seed" with the red down arrow. */
+const OFFER_PITCH_REVEAL_SECONDS = 542;
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
@@ -37,7 +40,14 @@ export function OfferPage() {
   const [todayDate, setTodayDate] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [pitchRevealed, setPitchRevealed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const revealPitchFromVideo = (video: HTMLVideoElement | null) => {
+    if (video && video.currentTime >= OFFER_PITCH_REVEAL_SECONDS) {
+      setPitchRevealed(true);
+    }
+  };
 
   useEffect(() => {
     // 1. Get user name from sessionStorage
@@ -167,17 +177,30 @@ export function OfferPage() {
               muted
               loop
               preload="auto"
-              poster={vslCover.url}
+              poster={VSL_POSTER_SRC}
               onClick={handleVideoClick}
               onTimeUpdate={() => {
                 const v = videoRef.current;
                 if (v && v.duration) {
                   setProgress((v.currentTime / v.duration) * 100);
                 }
+                revealPitchFromVideo(v);
+              }}
+              onSeeked={() => {
+                revealPitchFromVideo(videoRef.current);
+              }}
+              onError={() => {
+                setPitchRevealed(true);
               }}
               className="absolute inset-0 h-full w-full cursor-pointer object-cover"
             >
-              <source src={vslVideo.url} type="video/mp4" />
+              <source
+                src={VSL_VIDEO_SRC}
+                type="video/mp4"
+                onError={() => {
+                  setPitchRevealed(true);
+                }}
+              />
             </video>
 
             {/* Red "Click to Listen" Overlay */}
@@ -214,10 +237,12 @@ export function OfferPage() {
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* CHECKOUT OFFER CONTENT — ALWAYS 100% VISIBLE AND FIXED */}
-        {/* ======================================================== */}
-        <div id="offerPitch" className="block w-full">
+        {/* Offer content stays hidden until the VSL pitch at 542s. */}
+        <div
+          id="offerPitch"
+          className={pitchRevealed ? "block w-full" : "hidden w-full"}
+          hidden={!pitchRevealed}
+        >
           <ReflectionThemes />
           <OfferInfo />
 
