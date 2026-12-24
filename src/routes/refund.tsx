@@ -1,22 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DsFrame } from "@/components/ds/DsFrame";
-import { RefundPolicy } from "@/components/ds/RefundPolicy";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/refund")({
   component: Refund,
   head: () => ({
     meta: [
-      { title: "Refund policy — 60-day money-back guarantee" },
-      { name: "description", content: "Every product can be refunded within 60 days of purchase. Digistore24 issues the refund." },
+      { title: "Refund Policy — My Faith Sanctuary" },
+      { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),
 });
 
-/** Rendered here, not in an iframe, so /refund itself contains the policy. */
 function Refund() {
+  const [iframeSrc, setIframeSrc] = useState("/refund.html");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIframeSrc(`/refund.html${window.location.search}`);
+    }
+  }, []);
+
   return (
-    <DsFrame>
-      <RefundPolicy backHref="/" backLabel="Back" />
-    </DsFrame>
+    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-black">
+      <iframe
+        src={iframeSrc}
+        title="Refund Policy"
+        className="h-full w-full border-none"
+      />
+    </div>
   );
 }

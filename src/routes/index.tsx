@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MONEY_BACK_DAYS } from "@/config/checkout";
 import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
-const DESC = `Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, ${MONEY_BACK_DAYS}-day refund guarantee and friendly support.`;
+const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 30-day refund guarantee and friendly support.";
 
 export const Route = createFileRoute("/")({
   component: Storefront,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/")({
 const STEPS = [
   { t: "1. Choose your e-book", d: "Pick a title and pay securely. Every price is a one-time payment in USD — no subscription." },
   { t: "2. Instant download", d: "Right after payment you get a download page with your PDF. No account or password needed." },
-  { t: "3. Copy by email", d: "A download link is also emailed to you within minutes, so you can read on any device." },
+  { t: "3. Copy by email", d: "A permanent download link is also emailed to you within minutes, so you can read on any device." },
 ];
 
 function Storefront() {
@@ -46,7 +45,7 @@ function Storefront() {
         <section className="mx-auto max-w-3xl px-5 py-16 text-center md:py-24">
           <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">Christian devotional publishing</p>
           <h1 className="font-serif text-4xl font-semibold leading-tight md:text-5xl">Prayer guides and devotional e-books, delivered instantly</h1>
-          <p className="mt-5 text-lg text-muted-foreground">Carefully written PDF guides with daily prayers, Psalms and Bible reflections. Download right after purchase and read them on any device.</p>
+          <p className="mt-5 text-lg text-muted-foreground">Carefully written PDF guides with daily prayers, Psalms and Bible reflections. Download right after purchase and keep them forever.</p>
           <a href="#catalog" className="mt-8 inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">Browse the catalog</a>
         </section>
 
@@ -70,8 +69,8 @@ function Storefront() {
 
         <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 py-16 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="mb-2 font-serif text-2xl font-semibold">{MONEY_BACK_DAYS}-day refund guarantee</h2>
-            <p className="text-sm text-muted-foreground">If an e-book is not right for you, request a full refund within {MONEY_BACK_DAYS} days of purchase. No questions asked. See our <a href="/refund" className="underline">refund policy</a>.</p>
+            <h2 className="mb-2 font-serif text-2xl font-semibold">30-day refund guarantee</h2>
+            <p className="text-sm text-muted-foreground">If an e-book is not right for you, request a full refund within 30 days of purchase. No questions asked. See our <a href="/refund" className="underline">refund policy</a>.</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-6">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Customer support</h2>
@@ -87,7 +86,6 @@ function Storefront() {
             <a href="/terms" className="hover:text-foreground">Terms</a>
             <a href="/privacy" className="hover:text-foreground">Privacy</a>
             <a href="/refund" className="hover:text-foreground">Refunds</a>
-            <a href="/imprint" className="hover:text-foreground">Imprint</a>
             <a href="/support" className="hover:text-foreground">Support</a>
           </nav>
         </div>
