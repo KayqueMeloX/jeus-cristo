@@ -11,7 +11,7 @@ import { OFFER_KITS } from "@/lib/offer-kits";
 const VSL_VIDEO_SRC = "/media/friend-offer-vsl.mp4";
 const VSL_POSTER_SRC = "/media/friend-offer-vsl-cover.jpg";
 /** Pitch moment: "Click, choose your seed" with the red down arrow. */
-const OFFER_PITCH_REVEAL_SECONDS = 542;
+const OFFER_PITCH_REVEAL_SECONDS = 90;
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
@@ -237,7 +237,7 @@ export function OfferPage() {
           </div>
         </div>
 
-        {/* Offer content stays hidden until the VSL pitch at 542s. */}
+        {/* Offer content stays hidden until the VSL pitch at 90s (1:30). */}
         <div
           id="offerPitch"
           className={pitchRevealed ? "block w-full" : "hidden w-full"}

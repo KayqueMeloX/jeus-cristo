@@ -18,7 +18,7 @@ function pitch() {
 }
 
 describe("offer pitch reveal", () => {
-  it("keeps kits and offer content hidden until the VSL reaches 542 seconds", () => {
+  it("keeps kits and offer content hidden until the VSL reaches 90 seconds", () => {
     const { container } = render(<OfferPage />);
     const video = offerVideo(container);
 
@@ -27,12 +27,12 @@ describe("offer pitch reveal", () => {
     expect(screen.queryByRole("heading", { name: "Your themes for reflection:" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Seed of Faith — $27" })).toBeNull();
 
-    Object.defineProperty(video, "currentTime", { configurable: true, value: 541 });
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 89 });
     fireEvent.timeUpdate(video);
     expect(pitch()).toHaveAttribute("hidden");
     expect(screen.queryByRole("heading", { name: "Make your choice now" })).toBeNull();
 
-    Object.defineProperty(video, "currentTime", { configurable: true, value: 542 });
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 90 });
     fireEvent.timeUpdate(video);
     expect(pitch()).not.toHaveAttribute("hidden");
     expect(screen.getByRole("heading", { name: "Make your choice now" })).toBeInTheDocument();
@@ -42,11 +42,11 @@ describe("offer pitch reveal", () => {
     expect(screen.getByRole("heading", { name: "Seed of Faith — $27" })).toBeInTheDocument();
   });
 
-  it("reveals immediately when the viewer seeks past 542 seconds", () => {
+  it("reveals immediately when the viewer seeks past 90 seconds", () => {
     const { container } = render(<OfferPage />);
     const video = offerVideo(container);
 
-    Object.defineProperty(video, "currentTime", { configurable: true, value: 600 });
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 91 });
     fireEvent.seeked(video);
     expect(pitch()).not.toHaveAttribute("hidden");
     expect(screen.getByRole("heading", { name: "Make your choice now" })).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("offer pitch reveal", () => {
     const { container } = render(<OfferPage />);
     const video = offerVideo(container);
 
-    Object.defineProperty(video, "currentTime", { configurable: true, value: 542 });
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 90 });
     fireEvent.timeUpdate(video);
     expect(screen.getByRole("heading", { name: "Make your choice now" })).toBeInTheDocument();
 
