@@ -11,15 +11,25 @@ function loadCta(): void {
 function mountHome(): HTMLElement {
   document.body.innerHTML = `
     <div id="react-root">
-      <p>Today's Living Word</p>
+      <p style="text-transform:uppercase">Today's Living Word</p>
       <p>Draw Today's Archangel Word</p>
     </div>
   `;
   return document.getElementById("react-root")!;
 }
 
+function mountLogin(): void {
+  document.body.innerHTML = `
+    <div id="react-root">
+      <h1>My Faith Sanctuary</h1>
+      <button type="submit">Enter My Sanctuary →</button>
+    </div>
+  `;
+}
+
 afterEach(() => {
   document.body.innerHTML = "";
+  delete (document.body as HTMLElement & { innerText?: string }).innerText;
   document.head.querySelector("#mfs-vip-blessing-cta-style")?.remove();
   delete (window as Window & { __mfsVipCtaStarted?: boolean }).__mfsVipCtaStarted;
   vi.useRealTimers();
@@ -55,5 +65,33 @@ describe("VIP app home CTA", () => {
     document.getElementById("react-root")!.innerHTML = "<p>Today's Living Word</p>";
     await vi.advanceTimersByTimeAsync(350);
     expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBe("1");
+  });
+
+  it("keeps the home CTA visible when innerText uppercases the living-word heading", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `
+      <div id="react-root">
+        <p style="text-transform:uppercase">Today's Living Word</p>
+      </div>
+    `;
+    Object.defineProperty(document.body, "innerText", {
+      configurable: true,
+      get() {
+        return "TODAY'S LIVING WORD";
+      },
+    });
+    loadCta();
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBe("1");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBe("1");
+  });
+
+  it("does not flash the CTA on the login shell", async () => {
+    vi.useFakeTimers();
+    mountLogin();
+    loadCta();
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBeNull();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBeNull();
   });
 });
