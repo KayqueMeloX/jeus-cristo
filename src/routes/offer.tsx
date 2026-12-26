@@ -12,6 +12,64 @@ const VSL_VIDEO_SRC = "/media/friend-offer-vsl.mp4";
 const VSL_POSTER_SRC = "/media/friend-offer-vsl-cover.jpg";
 /** Pitch moment: "Click, choose your seed" with the red down arrow. */
 const OFFER_PITCH_REVEAL_SECONDS = 90;
+/** Gentle downward nudge so the visitor notices the newly opened offer. */
+const OFFER_PITCH_SCROLL_NUDGE_PX = 280;
+/** Skip the nudge when the pitch top already sits this far into the viewport. */
+const OFFER_PITCH_CLEARLY_VISIBLE_RATIO = 0.55;
+/** When the pitch is below the fold, land its top around this viewport ratio. */
+const OFFER_PITCH_LANDING_RATIO = 0.6;
+/** Keep this much of the VSL on screen after the nudge. */
+const OFFER_VIDEO_KEEP_VISIBLE_PX = 120;
+
+function readViewportHeight(): number {
+  if (typeof window === "undefined") return 0;
+  return window.innerHeight || document.documentElement.clientHeight || 0;
+}
+
+function pitchAlreadyClearlyVisible(pitchTop: number, viewportHeight: number): boolean {
+  return pitchTop < viewportHeight * OFFER_PITCH_CLEARLY_VISIBLE_RATIO;
+}
+
+function offerPitchScrollAmount(
+  pitchTop: number,
+  viewportHeight: number,
+  videoBottom: number | null,
+): number {
+  if (viewportHeight <= 0 || pitchAlreadyClearlyVisible(pitchTop, viewportHeight)) {
+    return 0;
+  }
+
+  let amount = OFFER_PITCH_SCROLL_NUDGE_PX;
+  if (pitchTop >= viewportHeight) {
+    const landingTop = Math.round(viewportHeight * OFFER_PITCH_LANDING_RATIO);
+    amount = Math.max(OFFER_PITCH_SCROLL_NUDGE_PX, Math.round(pitchTop - landingTop));
+  }
+
+  if (videoBottom != null && videoBottom > 0) {
+    const maxKeepVideo = Math.max(0, videoBottom - OFFER_VIDEO_KEEP_VISIBLE_PX);
+    amount = Math.min(amount, maxKeepVideo);
+  }
+
+  return amount > 0 ? amount : 0;
+}
+
+function smoothScrollWindowBy(top: number): void {
+  if (typeof window === "undefined" || top <= 0) return;
+  try {
+    if (typeof window.scrollBy === "function") {
+      window.scrollBy({ top, left: 0, behavior: "smooth" });
+      return;
+    }
+  } catch {
+    // Older browsers and some test environments reject ScrollToOptions.
+  }
+  try {
+    const currentY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    window.scrollTo(0, currentY + top);
+  } catch {
+    // Scrolling is a hint only; never block the offer reveal.
+  }
+}
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
@@ -42,6 +100,7 @@ export function OfferPage() {
   const [progress, setProgress] = useState(0);
   const [pitchRevealed, setPitchRevealed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pitchScrollDoneRef = useRef(false);
 
   const revealPitchFromVideo = (video: HTMLVideoElement | null) => {
     if (video && video.currentTime >= OFFER_PITCH_REVEAL_SECONDS) {
@@ -79,6 +138,32 @@ export function OfferPage() {
       }
     } catch (e) {}
   }, []);
+
+  useEffect(() => {
+    if (!pitchRevealed || pitchScrollDoneRef.current) return;
+
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      if (cancelled || pitchScrollDoneRef.current) return;
+      pitchScrollDoneRef.current = true;
+
+      const pitch = document.getElementById("offerPitch");
+      if (!pitch) return;
+
+      const viewportHeight = readViewportHeight();
+      const pitchTop = pitch.getBoundingClientRect().top;
+      const video = videoRef.current;
+      const videoRect = video?.getBoundingClientRect();
+      const videoBottom = videoRect && videoRect.height > 0 ? videoRect.bottom : null;
+      const amount = offerPitchScrollAmount(pitchTop, viewportHeight, videoBottom);
+      if (amount > 0) smoothScrollWindowBy(amount);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [pitchRevealed]);
 
   const handleUnmute = () => {
     const v = videoRef.current;
