@@ -8,6 +8,8 @@ import { Route as protection } from "@/routes/faith-protection";
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
   useNavigate: () => vi.fn(),
+  useRouterState: ({ select }: { select: (state: { location: { searchStr: string } }) => unknown }) =>
+    select({ location: { searchStr: window.location.search } }),
 }));
 vi.mock("@/lib/upsell-flow", () => ({
   rememberPurchase: vi.fn(),
@@ -15,7 +17,11 @@ vi.mock("@/lib/upsell-flow", () => ({
   memberAppUrl: () => "/faith-app",
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  window.history.replaceState({}, "", "/");
+});
 
 describe("earlier upsell offers", () => {
   it.each([
@@ -37,5 +43,26 @@ describe("earlier upsell offers", () => {
     Object.defineProperty(video, "currentTime", { configurable: true, value: 0 });
     fireEvent.timeUpdate(video);
     expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { route: activation, path: "/faith-activation?k=roots", seconds: 120, hrefPart: "01a2ab22-86a1-7345-938a-640d570218f1" },
+    { route: journey, path: "/faith-journey?k=roots", seconds: 180, hrefPart: "01a2ab23-3968-71dc-bbae-dd8032922bf0" },
+    { route: protection, path: "/faith-protection?k=roots", seconds: 120, hrefPart: "01a2ab23-7910-7359-b6e5-4d902d6e957e" },
+  ])("keeps $path 1-click links in the DOM while the offer is still hidden", ({ route, path, seconds, hrefPart }) => {
+    window.history.replaceState({}, "", path);
+    const Page = route.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const hiddenLinks = [...container.querySelectorAll(`a[href*="${hrefPart}"]`)];
+    expect(hiddenLinks.length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole("link", { name: /Yes/ })).toHaveLength(0);
+    expect(screen.getByText("Keep watching — your next step will appear below the video.")).toBeInTheDocument();
+
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: seconds });
+    fireEvent.timeUpdate(video);
+    expect(screen.getAllByRole("link", { name: /Yes/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Keep watching — your next step will appear below the video.")).toBeNull();
   });
 });

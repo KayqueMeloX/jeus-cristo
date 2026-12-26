@@ -5,7 +5,7 @@ import { BlessingWheel } from "@/components/upsell/BlessingWheel";
 import vslCover from "@/assets/faith_activation_cover.jpg.asset.json";
 import vslVideo from "@/assets/faith_activation_message.mp4.asset.json";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
-import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, oneClickUrl, useFunnelKit } from "@/lib/mundpay-upsell-links";
 
 export const Route = createFileRoute("/faith-activation")({
   component: FaithActivation,
@@ -33,15 +33,11 @@ const INCLUDES = [
 function FaithActivation() {
   const navigate = useNavigate();
   const [wheel, setWheel] = useState(false);
-  const [search, setSearch] = useState("");
-  const [kit, setKit] = useState<FunnelKit | null>(null);
+  const { kit, search } = useFunnelKit();
   useEffect(() => {
-    setSearch(window.location.search);
-    const k = funnelKit(window.location.search);
-    setKit(k);
     // Mundpay sends the buyer back here with d=1 after a declined first offer: open the wheel right away.
-    if (k && new URLSearchParams(window.location.search).get("d") === "1") setWheel(true);
-  }, []);
+    if (kit && new URLSearchParams(window.location.search).get("d") === "1") setWheel(true);
+  }, [kit]);
 
   return (
     <>

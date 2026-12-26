@@ -37,9 +37,13 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
           <VslPlayer src={videoSrc} poster={videoPoster} onProgress={(t) => { if (!revealed && t >= revealAfter) setRevealed(true); }} />
         )}
         <div className="mt-8">
-          {revealed ? children : (
+          {!revealed && (
             <p className="text-sm text-muted-foreground">Keep watching — your next step will appear below the video.</p>
           )}
+          {/* Keep Mundpay 1-click anchors in the DOM so link.js can resolve them before the VSL reveal. */}
+          <div className={revealed ? "block" : "hidden"} hidden={!revealed}>
+            {children}
+          </div>
         </div>
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">
