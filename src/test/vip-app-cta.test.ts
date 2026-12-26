@@ -94,4 +94,45 @@ describe("VIP app home CTA", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBeNull();
   });
+
+  it("hides immediately on the 21-Day view so the back button stays clear", async () => {
+    vi.useFakeTimers();
+    mountHome();
+    loadCta();
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBe("1");
+
+    document.getElementById("react-root")!.innerHTML = `
+      <button type="button">← Back to Sanctuary Home</button>
+      <h1>21-Day Activation Journey</h1>
+    `;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBeNull();
+    expect(document.body.getAttribute("data-mfs-vip-cta")).toBeNull();
+  });
+
+  it("hides while a fullscreen ritual overlay is open on Home", async () => {
+    vi.useFakeTimers();
+    mountHome();
+    loadCta();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div style="position:fixed;inset:0;z-index:99999"><button type="button">✕ Exit</button></div>`,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.getElementById("mfs-vip-blessing-host")?.getAttribute("data-visible")).toBeNull();
+  });
+
+  it("pins the members header below the visible home CTA", async () => {
+    vi.useFakeTimers();
+    mountHome();
+    document.getElementById("react-root")!.insertAdjacentHTML(
+      "afterbegin",
+      `<div style="position: sticky; top: 0px; z-index: 100;">My Faith Sanctuary</div>`,
+    );
+    loadCta();
+    expect(document.body.getAttribute("data-mfs-vip-cta")).toBe("1");
+    const style = document.getElementById("mfs-vip-blessing-cta-style")?.textContent || "";
+    expect(style).toContain("data-mfs-vip-cta");
+    expect(style).toContain("--mfs-vip-cta-offset");
+  });
 });
