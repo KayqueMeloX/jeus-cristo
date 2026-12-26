@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
-import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, oneClickUrl, useFunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
 import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
@@ -27,12 +26,7 @@ export const Route = createFileRoute("/faith-protection")({
 });
 
 function FaithProtection() {
-  const [search, setSearch] = useState("");
-  const [kit, setKit] = useState<FunnelKit | null>(null);
-  useEffect(() => {
-    setSearch(window.location.search);
-    setKit(funnelKit(window.location.search));
-  }, []);
+  const { kit, search } = useFunnelKit();
   return (
     <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
       videoSrc={vslVideo.url}

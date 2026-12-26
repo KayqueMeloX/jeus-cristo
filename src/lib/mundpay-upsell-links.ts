@@ -1,4 +1,5 @@
-import type { MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { UPSELL_VALUES } from "@/lib/checkout-links";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 import type { UpsellKey } from "@/lib/upsell-flow";
@@ -40,6 +41,28 @@ export function funnelKit(search: string): FunnelKit | null {
 /** Mundpay 1-click accept (or decline) URL for one step of a kit's funnel. */
 export function oneClickUrl(kit: FunnelKit, step: FunnelStep, decline = false): string {
   return "https://checkout.mundpay.com/upsell-payment?l=" + MUNDPAY_UPSELL_LINKS[kit][step] + (decline ? "&action=decline" : "");
+}
+
+function kitFromUrl(search: string): FunnelKit | null {
+  const fromUrl = new URLSearchParams(search).get("k");
+  return isFunnelKit(fromUrl) ? fromUrl : null;
+}
+
+/**
+ * Resolve `?k=` during SSR and the first client render so Mundpay 1-click hrefs
+ * are in the HTML link.js scans. A remembered kit is applied after mount.
+ */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+export function useFunnelKit(): { kit: FunnelKit | null; search: string } {
+  const routerSearch = useRouterState({ select: (state) => state.location.searchStr });
+  const search = routerSearch || (typeof window !== "undefined" ? window.location.search : "");
+  const urlKit = kitFromUrl(search);
+  const [rememberedKit, setRememberedKit] = useState<FunnelKit | null>(urlKit);
+  useIsomorphicLayoutEffect(() => {
+    setRememberedKit(funnelKit(window.location.search || search));
+  }, [search]);
+  return { kit: urlKit ?? rememberedKit, search };
 }
 
 /** Buy click on a 1-click link: sends the InitiateCheckout the /checkout page would have sent, then follows the link. */

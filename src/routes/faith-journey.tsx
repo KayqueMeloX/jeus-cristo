@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
-import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
+import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, oneClickUrl, useFunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/faith_journey_message.mp4.asset.json";
 import vslCover from "@/assets/faith_journey_cover.jpg.asset.json";
 import phoneImg from "@/assets/faith_sanctuary_phone.jpg.asset.json";
@@ -44,12 +43,7 @@ const FAQ = [
 
 function FaithJourney() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [kit, setKit] = useState<FunnelKit | null>(null);
-  useEffect(() => {
-    setSearch(window.location.search);
-    setKit(funnelKit(window.location.search));
-  }, []);
+  const { kit, search } = useFunnelKit();
   const offer = (
     <OfferCard
       price="$37"

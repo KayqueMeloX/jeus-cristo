@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MUNDPAY_UPSELL_LINKS,
   MUNDPAY_UPSELL_SCRIPT,
+  followUpsellLink,
   funnelKit,
   oneClickUrl,
   type FunnelKit,
@@ -79,5 +80,38 @@ describe("funnel kit for 1-click vs email visits", () => {
   it("remembers a kit from earlier in the same tab session", () => {
     expect(funnelKit("?k=roots")).toBe("roots");
     expect(funnelKit("")).toBe("roots");
+  });
+});
+
+describe("followUpsellLink", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("reads the href Mundpay rewrote at click time, including mps_s and mps_pv", () => {
+    vi.useFakeTimers();
+    const rewritten = `${oneClickUrl("roots", "u1")}&mps_s=3&mps_pv=pv_test`;
+    const anchor = document.createElement("a");
+    anchor.href = rewritten;
+    const preventDefault = vi.fn();
+    const assign = vi.fn();
+    vi.stubGlobal("location", { href: "https://jesuscristoapp.com/faith-activation?k=roots" });
+    Object.defineProperty(window.location, "href", {
+      configurable: true,
+      set: assign,
+      get: () => "https://jesuscristoapp.com/faith-activation?k=roots",
+    });
+
+    followUpsellLink(
+      { preventDefault, currentTarget: anchor } as unknown as Parameters<typeof followUpsellLink>[0],
+      "activation",
+    );
+
+    expect(preventDefault).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(300);
+    expect(assign).toHaveBeenCalledWith(expect.stringContaining("mps_s=3"));
+    expect(assign).toHaveBeenCalledWith(expect.stringContaining("mps_pv=pv_test"));
   });
 });
