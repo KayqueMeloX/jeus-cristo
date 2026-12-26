@@ -131,7 +131,7 @@ describe("1-click links mount before the VSL reveal", () => {
 describe("1-click when ?k= is present", () => {
   it("sends the $97 activation buy and decline to the seed u1 link", async () => {
     window.history.replaceState({}, "", "/faith-activation?k=seed");
-    reveal(activation, 120);
+    reveal(activation, 60);
     await waitFor(() => {
       expect(
         screen.getByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
@@ -144,7 +144,7 @@ describe("1-click when ?k= is present", () => {
 
   it("sends the $37 Sanctuary buy and decline to the roots u2 link", async () => {
     window.history.replaceState({}, "", "/faith-journey?k=roots");
-    reveal(journey, 180);
+    reveal(journey, 60);
     await waitFor(() => {
       expect(
         screen.getAllByRole("link", { name: "Yes! Claim My Lifetime Sanctuary Pass ($37)" })[0],
@@ -157,7 +157,7 @@ describe("1-click when ?k= is present", () => {
 
   it("sends the $47 Holy Seals buy and decline to the harvest u3 link", async () => {
     window.history.replaceState({}, "", "/faith-protection?k=harvest");
-    reveal(protection, 120);
+    reveal(protection, 60);
     await waitFor(() => {
       expect(
         screen.getByRole("link", { name: "Yes — add the 7 Holy Seals for $47" }),
@@ -172,7 +172,7 @@ describe("1-click when ?k= is present", () => {
 describe("direct email visits without ?k=", () => {
   it("falls back to the activation checkout instead of a 1-click link", async () => {
     window.history.replaceState({}, "", "/faith-activation?utm_source=email");
-    reveal(activation, 120);
+    reveal(activation, 60);
     await waitFor(() => {
       expect(
         screen.getByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
@@ -185,7 +185,7 @@ describe("direct email visits without ?k=", () => {
 
   it("falls back to the Sanctuary checkout instead of a 1-click link", async () => {
     window.history.replaceState({}, "", "/faith-journey");
-    reveal(journey, 180);
+    reveal(journey, 60);
     await waitFor(() => {
       expect(
         screen.getAllByRole("link", { name: "Yes! Claim My Lifetime Sanctuary Pass ($37)" })[0],
@@ -198,7 +198,7 @@ describe("direct email visits without ?k=", () => {
 
   it("falls back to the Holy Seals checkout instead of a 1-click link", async () => {
     window.history.replaceState({}, "", "/faith-protection");
-    reveal(protection, 120);
+    reveal(protection, 60);
     await waitFor(() => {
       expect(
         screen.getByRole("link", { name: "Yes — add the 7 Holy Seals for $47" }),

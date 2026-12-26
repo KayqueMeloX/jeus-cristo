@@ -7,7 +7,7 @@ import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
 import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
 
 /** Seconds of VSL before the offer appears. */
-const REVEAL_AFTER = 120;
+const REVEAL_AFTER = 60;
 
 export const Route = createFileRoute("/faith-protection")({
   component: FaithProtection,
