@@ -63,7 +63,7 @@ describe("1-click links mount before the VSL reveal", () => {
         oneClickUrl(kit, "d1"),
         oneClickUrl(kit, "d1", true),
       ]));
-      expect(screen.queryByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" })).toBeNull();
+      expect(screen.queryByRole("link", { name: "YES — I want to continue my journey" })).toBeNull();
       expect(screen.getByText("Keep watching — your next step will appear below the video.")).toBeInTheDocument();
     },
   );
@@ -134,7 +134,7 @@ describe("1-click when ?k= is present", () => {
     reveal(activation, 60);
     await waitFor(() => {
       expect(
-        screen.getByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+        screen.getByRole("link", { name: "YES — I want to continue my journey" }),
       ).toHaveAttribute("href", oneClickUrl("seed", "u1"));
     });
     expect(
@@ -175,7 +175,7 @@ describe("direct email visits without ?k=", () => {
     reveal(activation, 60);
     await waitFor(() => {
       expect(
-        screen.getByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+        screen.getByRole("link", { name: "YES — I want to continue my journey" }),
       ).toHaveAttribute("href", "/checkout?plan=activation&utm_source=email");
     });
     expect(

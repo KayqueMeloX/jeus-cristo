@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe("earlier upsell offers", () => {
   it.each([
-    { route: activation, seconds: 60, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: activation, seconds: 60, label: "YES — I want to continue my journey" },
     { route: journey, seconds: 60, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
     { route: protection, seconds: 60, label: "Yes — add the 7 Holy Seals for $47" },
   ])("reveals $label at $seconds seconds of video, not before", ({ route, seconds, label }) => {
@@ -75,7 +75,7 @@ describe("earlier upsell offers", () => {
       const { container } = render(<Page />);
       const hiddenLinks = [...container.querySelectorAll(`a[href*="${hrefPart}"]`)];
       expect(hiddenLinks.length).toBeGreaterThan(0);
-      expect(screen.queryAllByRole("link", { name: /Yes/ })).toHaveLength(0);
+      expect(screen.queryAllByRole("link", { name: /Yes/i })).toHaveLength(0);
       expect(
         screen.getByText("Keep watching — your next step will appear below the video."),
       ).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("earlier upsell offers", () => {
       if (!video) throw new Error("The upsell video must exist");
       Object.defineProperty(video, "currentTime", { configurable: true, value: seconds });
       fireEvent.timeUpdate(video);
-      expect(screen.getAllByRole("link", { name: /Yes/ }).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("link", { name: /Yes/i }).length).toBeGreaterThan(0);
       expect(
         screen.queryByText("Keep watching — your next step will appear below the video."),
       ).toBeNull();
@@ -108,13 +108,13 @@ describe("earlier upsell offers", () => {
     fireEvent.pause(video);
     fireEvent.timeUpdate(video);
     expect(
-      screen.queryAllByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+      screen.queryAllByRole("link", { name: "YES — I want to continue my journey" }),
     ).toHaveLength(0);
     fireEvent.play(video);
     currentTime = 60;
     fireEvent.timeUpdate(video);
     expect(
-      screen.getAllByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }).length,
+      screen.getAllByRole("link", { name: "YES — I want to continue my journey" }).length,
     ).toBeGreaterThan(0);
   });
 });
@@ -154,10 +154,69 @@ describe("upsell VSL player matches /offer", () => {
     expect(currentTime).toBe(10);
     fireEvent.timeUpdate(video);
     expect(
-      screen.queryAllByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+      screen.queryAllByRole("link", { name: "YES — I want to continue my journey" }),
     ).toHaveLength(0);
     expect(
       screen.getByText("Keep watching — your next step will appear below the video."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("upsell offer copy and warning banner", () => {
+  it("shows a solid red warning bar above the order-confirmed bar", () => {
+    const Page = activation.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const warning = screen.getByText("⚠ Do not close this page or press the back button. Your spiritual journey is not yet complete.");
+    expect(warning.className).toContain("bg-red-600");
+    expect(warning.className).toContain("text-white");
+    expect(screen.getByText("✅ Your order is confirmed. Your guide was sent to your email.")).toBeInTheDocument();
+    expect(container.textContent).toContain("Your order is confirmed");
+  });
+
+  it("reveals the activation contents card without a $97 or $197 price", () => {
+    const Page = activation.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 60 });
+    fireEvent.timeUpdate(video);
+    expect(screen.getByRole("heading", { name: "What you receive today" })).toBeInTheDocument();
+    expect(screen.getByText("The 90-Day Sacred Activation Plan")).toBeInTheDocument();
+    expect(screen.getByText("Added to your Members app")).toBeInTheDocument();
+    expect(screen.getByText("One-time payment · Instant digital access · 7-day money-back guarantee")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "YES — I want to continue my journey" })).toBeInTheDocument();
+    expect(screen.queryByText("$97")).toBeNull();
+    expect(screen.queryByText("$197")).toBeNull();
+    expect(screen.queryByText("Regular price")).toBeNull();
+  });
+
+  it("reveals the $47 Holy Seals contents card without a third-party bank descriptor", () => {
+    const Page = protection.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 60 });
+    fireEvent.timeUpdate(video);
+    expect(screen.getByRole("heading", { name: "Inside Heavenly Shield" })).toBeInTheDocument();
+    expect(screen.getByText("The Seal of the Blood")).toBeInTheDocument();
+    expect(screen.getByText("Psalm 91 closing prayer")).toBeInTheDocument();
+    expect(screen.getByText("A 7-day prayer journey · Instant digital access · also sent by email")).toBeInTheDocument();
+    expect(screen.getByText("$47")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Yes — add the 7 Holy Seals for $47" })).toBeInTheDocument();
+    expect(screen.getByText("One-time charge of $47.")).toBeInTheDocument();
+    expect(screen.getByText("Instant digital access · Secure checkout · 7-day money-back guarantee")).toBeInTheDocument();
+    expect(screen.queryByText(/JARIK/i)).toBeNull();
+  });
+
+  it("keeps the Sanctuary lifetime OfferCard on /faith-journey", () => {
+    const Page = journey.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 60 });
+    fireEvent.timeUpdate(video);
+    expect(screen.getAllByText("Sanctuary VIP Lifetime Pass").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("$37").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Yes! Claim My Lifetime Sanctuary Pass ($37)" }).length).toBeGreaterThan(0);
   });
 });
