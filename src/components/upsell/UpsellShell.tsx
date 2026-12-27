@@ -24,7 +24,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
 
   return (
     <div className="theme-sanctuary min-h-screen bg-background text-foreground">
-      <div className="bg-primary px-4 py-2 text-center text-xs font-semibold text-primary-foreground sm:text-sm">
+      <div className="bg-red-600 px-4 py-2 text-center text-xs font-semibold text-white sm:text-sm">
         ⚠ Do not close this page or press the back button. Your spiritual journey is not yet complete.
       </div>
       <div className="border-b border-border bg-card px-4 py-3 text-center text-sm">
@@ -87,6 +87,91 @@ export function OfferCard({ price, regularPrice, buyHref, buyLabel, note, declin
         </a>
       )}
       <p className="text-xs text-muted-foreground">{note ?? "Instant digital access · Secure checkout · 30-day money-back guarantee"}</p>
+      {declineHref ? (
+        <a key={declineHref} href={declineHref} className="text-xs text-muted-foreground underline underline-offset-4">
+          {declineLabel}
+        </a>
+      ) : (
+        <button type="button" onClick={onDecline} className="text-xs text-muted-foreground underline underline-offset-4">
+          {declineLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export interface ContentsOfferItem {
+  icon: string;
+  lead: string;
+  rest?: string;
+}
+
+export interface ContentsOfferProps {
+  title: string;
+  items: readonly ContentsOfferItem[];
+  cardNote: string;
+  /** Shown below the card when the offer still displays a price. */
+  price?: string;
+  chargeNote?: string;
+  buyHref: string;
+  buyLabel: string;
+  note?: string;
+  declineLabel: string;
+  onDecline: () => void;
+  /** Optional custom buy button replacing the default link. */
+  oneClick?: ReactNode;
+  /** Runs on the default buy link's click (Mundpay 1-click links). */
+  onBuyClick?: ((e: MouseEvent<HTMLAnchorElement>) => void) | undefined;
+  /** When set, the decline is a link to this URL instead of a button. */
+  declineHref?: string | undefined;
+}
+
+const CONTENTS_BUY_CLASS =
+  "block w-full rounded-xl bg-primary px-5 py-4 text-base font-bold text-primary-foreground shadow-[0_0_28px_color-mix(in_oklab,var(--primary)_55%,transparent)] transition-opacity hover:opacity-90";
+
+/** Contents card with the buy button and decline link below, used by the first and last upsells. */
+export function ContentsOffer({
+  title,
+  items,
+  cardNote,
+  price,
+  chargeNote,
+  buyHref,
+  buyLabel,
+  note,
+  declineLabel,
+  onDecline,
+  oneClick,
+  onBuyClick,
+  declineHref,
+}: ContentsOfferProps) {
+  return (
+    <div className="mx-auto max-w-md space-y-4">
+      <div className="rounded-2xl border border-primary/50 bg-card px-5 py-6 text-left shadow-[0_0_24px_color-mix(in_oklab,var(--primary)_12%,transparent)]">
+        <h2 className="font-display text-center text-2xl font-semibold text-primary">{title}</h2>
+        <ul className="mt-5 space-y-2.5">
+          {items.map((item) => (
+            <li key={item.lead} className="flex gap-2.5 text-sm leading-snug text-foreground">
+              <span aria-hidden="true" className="mt-0.5 shrink-0">
+                {item.icon}
+              </span>
+              <span>
+                <strong className="font-semibold">{item.lead}</strong>
+                {item.rest}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-center text-xs text-muted-foreground">{cardNote}</p>
+      </div>
+      {price && <p className="font-display text-5xl font-bold text-primary">{price}</p>}
+      {oneClick ?? (
+        <a key={buyHref} href={buyHref} onClick={onBuyClick} className={CONTENTS_BUY_CLASS}>
+          {buyLabel}
+        </a>
+      )}
+      {chargeNote && <p className="text-xs text-muted-foreground">{chargeNote}</p>}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
       {declineHref ? (
         <a key={declineHref} href={declineHref} className="text-xs text-muted-foreground underline underline-offset-4">
           {declineLabel}

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
+import { ContentsOffer, UpsellShell } from "@/components/upsell/UpsellShell";
 import { BlessingWheel } from "@/components/upsell/BlessingWheel";
 import vslCover from "@/assets/faith_activation_cover.jpg.asset.json";
 import vslVideo from "@/assets/faith_activation_message.mp4.asset.json";
@@ -20,15 +20,22 @@ export const Route = createFileRoute("/faith-activation")({
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" },
+    ],
   }),
 });
 
-const INCLUDES = [
-  "90 days of guided morning prayers",
-  "A daily scripture and reflection",
-  "Spoken declarations for each week",
-  "Printable 90-day progress tracker",
-];
+const RECEIVE_TODAY = [
+  { icon: "📖", lead: "The 90-Day Sacred Activation Plan", rest: " — a 39-page daily guided journey" },
+  { icon: "🌊", lead: "Three 30-day waves:", rest: " Wealth, Health and Love" },
+  { icon: "🌅", lead: "Every day:", rest: " an Anchor Verse and a Morning Decree to speak aloud" },
+  { icon: "✋", lead: "A small Daily Action", rest: " to put your faith into practice" },
+  { icon: "🌙", lead: "An Evening Sealing Prayer", rest: " and a one-line gratitude note" },
+  { icon: "📱", lead: "Added to your Members app", rest: " — instant access, also sent by email" },
+] as const;
 
 function FaithActivation() {
   const navigate = useNavigate();
@@ -48,20 +55,17 @@ function FaithActivation() {
       videoPoster={vslCover.url}
       revealAfter={60}
     >
-      <OfferCard
-        regularPrice="$197"
-        price="$97"
+      <ContentsOffer
+        title="What you receive today"
+        items={RECEIVE_TODAY}
+        cardNote="One-time payment · Instant digital access · 7-day money-back guarantee"
         buyHref={kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
         onBuyClick={kit ? (e) => followUpsellLink(e, "activation") : undefined}
         declineHref={kit ? oneClickUrl(kit, "u1", true) : undefined}
-        buyLabel="Yes — add my 90-Day Activation Plan for $97"
+        buyLabel="YES — I want to continue my journey"
         declineLabel="No thanks, I'll try to apply my Blueprint on my own"
         onDecline={() => setWheel(true)}
-      >
-        <ul className="space-y-2 text-left text-sm">
-          {INCLUDES.map((i) => <li key={i}>✓ {i}</li>)}
-        </ul>
-      </OfferCard>
+      />
     </UpsellShell>
     {/* Outside the shell so it can open before the video reveals the offer; same theme tokens as the shell. */}
     <div className="theme-sanctuary text-foreground">
