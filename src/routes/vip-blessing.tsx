@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { VturbVslPlayer } from "@/components/vsl/VturbVslPlayer";
 import { UPSELL_VALUES } from "@/lib/checkout-links";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 import {
@@ -8,6 +9,7 @@ import {
   VIP_UNLOCK_KEY,
   VIP_VIDEO_POSTER,
   VIP_VIDEO_SRC,
+  VIP_VSL_PROGRESS_KEY,
   vipCheckoutHref,
   vipUnlockedFromSearch,
   type VipKey,
@@ -53,8 +55,6 @@ function currentSearch(): string {
 }
 
 export function VipBlessingPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -72,19 +72,9 @@ export function VipBlessingPage() {
     setRevealed(true);
   };
 
-  const playMessage = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = false;
-    const play = video.play();
-    if (play && play.catch) play.catch(() => {});
-    setStarted(true);
-  };
-
-  const onTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video || revealed) return;
-    if (video.currentTime >= VIP_REVEAL_SECONDS) unlock();
+  const onUnmutedProgress = (seconds: number) => {
+    if (revealed) return;
+    if (seconds >= VIP_REVEAL_SECONDS) unlock();
   };
 
   const checkoutHref = (key: VipKey) => vipCheckoutHref(key, search);
@@ -126,29 +116,13 @@ export function VipBlessingPage() {
 
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <div className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border-[3px] border-[#b88812] bg-[#0d1730] shadow-[0_18px_50px_rgba(13,23,48,0.18)]">
-          <video
-            ref={videoRef}
+          <VturbVslPlayer
             src={VIP_VIDEO_SRC}
             poster={VIP_VIDEO_POSTER}
-            playsInline
-            preload="metadata"
-            controls={started}
-            onTimeUpdate={onTimeUpdate}
+            resumeKey={VIP_VSL_PROGRESS_KEY}
+            onUnmutedProgress={onUnmutedProgress}
             onEnded={unlock}
-            className="h-full w-full object-cover"
           />
-          {!started && (
-            <button
-              type="button"
-              onClick={playMessage}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0d1730]/45 p-6 text-center"
-            >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
-              <span className="max-w-sm rounded-xl bg-[#b88812] px-5 py-3 text-base font-bold text-[#fffaf0] shadow-lg">
-                Tap to Watch Your Private Blessing Message
-              </span>
-            </button>
-          )}
         </div>
 
         {!revealed && (
