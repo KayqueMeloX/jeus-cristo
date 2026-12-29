@@ -182,6 +182,74 @@ describe("Mundpay postback delivery", () => {
     expect(email.attachment.map((item) => item.name)).toContain("Psalm-91-Divine-Shield-Prayer-Pack.pdf");
     expect(email.attachment.map((item) => item.name)).toContain("Family-Loved-Ones-Blessing-Prayer-Pack.pdf");
   });
+  it("delivers a $129 Legacy of Faith order with two order bumps as one UTMify sale", async () => {
+    const body = {
+      id: "01a2bfb1-1a68-731d-8ab3-b11e56de4aa7",
+      event_type: "order.paid",
+      status: "paid",
+      amount: "12900",
+      currency: "USD",
+      customer: { email: "buyer@example.test", name: "Buyer" },
+      offers: [
+        { name: "Legacy of Faith", price: 10000, type: "principal" },
+        { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+        { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" },
+      ],
+      tracking: {
+        src: null,
+        utm_source: "FBjLj6b331a61167d196cc57c6fd5",
+        utm_campaign: "MUNDPAY | JC TESTE 24/12 1-1-1 C11 - BID 60|120253317624760551",
+        utm_medium: "CJ 01 - C11|120253317624840551",
+        utm_term: "Facebook_Mobile_Feed",
+        utm_content: "crtv 24/12 C11 v01|120253317625060551",
+      },
+    };
+    expect((await deliver(body)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({
+      eventName: "Purchase", eventId: body.id, customData: { value: 129, currency: "USD" },
+    }));
+    expect(state.utmify).toHaveBeenCalledOnce();
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      orderId: body.id,
+      products: [expect.objectContaining({
+        name: "Seed of Faith — 240 Sacred Prayers + Psalm 91 Divine Shield & Emergency Warfare Prayer Pack + Family & Loved Ones Blessing & Protection Prayer Pack",
+        priceInCents: 12900,
+      })],
+      commission: expect.objectContaining({ totalPriceInCents: 12900, currency: "USD" }),
+    }));
+    expect(fetch).toHaveBeenCalledOnce();
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { subject: string; htmlContent: string; attachment: { name: string }[]; headers: { idempotencyKey: string } };
+    expect(email.subject).toContain("Your 240 Sacred Prayers");
+    expect(email.subject).toContain("Psalm 91 Divine Shield");
+    expect(email.subject).toContain("Family & Loved Ones Blessing");
+    expect(email.htmlContent).toContain("/psalm-91-audios");
+    expect(email.htmlContent).toContain("/family-blessing-audios");
+    expect(email.attachment.map((item) => item.name)).toContain("Psalm-91-Divine-Shield-Prayer-Pack.pdf");
+    expect(email.attachment.map((item) => item.name)).toContain("Family-Loved-Ones-Blessing-Prayer-Pack.pdf");
+    expect(email.headers.idempotencyKey).toBe(`mundpay-delivery-${body.id}`);
+  });
+  it("accepts the same $129 sale when Mundpay lists the bumps in offer_bumps", async () => {
+    const body = {
+      ...sale,
+      id: "01a2bfb1-offer-bumps",
+      amount: 12900,
+      offers: { name: "Legacy of Faith", price: 10000, type: "principal" },
+      offer_bumps: [
+        { offer: { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700 }, type: "offer_bump" },
+        { offer: { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200 }, type: "offer_bump" },
+      ],
+    };
+    expect((await deliver(body)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", customData: { value: 129, currency: "USD" } }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      orderId: body.id,
+      products: [expect.objectContaining({ priceInCents: 12900 })],
+    }));
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { attachment: { name: string }[] };
+    expect(email.attachment.map((item) => item.name)).toContain("Psalm-91-Divine-Shield-Prayer-Pack.pdf");
+    expect(email.attachment.map((item) => item.name)).toContain("Family-Loved-Ones-Blessing-Prayer-Pack.pdf");
+  });
   it("delivers a standalone $12 Family Blessing bump as UpsellPurchase with its audio page", async () => {
     expect((await deliver({
       ...sale, id: "family-alone", amount: 1200,

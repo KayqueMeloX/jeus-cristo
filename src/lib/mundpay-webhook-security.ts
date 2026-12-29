@@ -29,7 +29,102 @@ function trackingInput(value: unknown): unknown {
   return out;
 }
 
-const saleSchema = z.object({
+const LINE_ITEM_KEYS = ["offers", "items", "products", "offer_bumps", "order_bumps", "bumps", "orderBumps"] as const;
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+
+function clip(value: string, max: number): string {
+  return value.length > max ? value.slice(0, max) : value;
+}
+
+function coerceText(value: unknown, max: number): string | null | undefined {
+  if (value == null) return value;
+  if (typeof value === "number" || typeof value === "boolean") return clip(String(value), max);
+  if (typeof value === "string") return clip(value, max);
+  const rec = asRecord(value);
+  if (!rec) return undefined;
+  for (const key of ["name", "title", "en", "pt", "label"] as const) {
+    const nested = rec[key];
+    if (typeof nested === "string" && nested.trim()) return clip(nested, max);
+  }
+  return undefined;
+}
+
+/** Accepts cents, dollar strings and Mundpay formatted prices so a bump never fails the sale. */
+function coercePrice(value: unknown): unknown {
+  if (value == null || typeof value === "number") return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+(?:\.\d+)?$/.test(trimmed)) return trimmed;
+    const normalized = trimmed.replace(/,/g, ".");
+    const match = normalized.match(/\d+(?:\.\d+)?/);
+    return match?.[0] ?? value;
+  }
+  const rec = asRecord(value);
+  if (!rec) return value;
+  return coercePrice(rec["amount"] ?? rec["value"] ?? rec["price"] ?? rec["total"] ?? rec["unit_price"]);
+}
+
+function normalizeOffer(value: unknown): unknown {
+  if (typeof value === "string" && value.trim()) return { name: clip(value.trim(), 500) };
+  const rec = asRecord(value);
+  if (!rec) return value;
+  const nested = asRecord(rec["offer"] ?? rec["product"] ?? rec["plan"]) ?? {};
+  return {
+    ...rec,
+    id: coerceText(rec["id"] ?? nested["id"], 100),
+    name: coerceText(rec["name"] ?? rec["title"] ?? rec["product_name"] ?? rec["offer_name"] ?? nested["name"] ?? nested["title"], 500),
+    price: coercePrice(rec["price"] ?? rec["amount"] ?? rec["unit_price"] ?? rec["value"] ?? rec["total"] ?? nested["price"] ?? nested["amount"]),
+    type: coerceText(rec["type"] ?? rec["role"] ?? rec["offer_type"], 40),
+    sku: coerceText(rec["sku"] ?? nested["sku"], 100),
+  };
+}
+
+/** Turns any Mundpay line-item collection into an array of offer objects. */
+function offerList(value: unknown): unknown[] {
+  if (value == null) return [];
+  if (Array.isArray(value)) return value.map(normalizeOffer);
+  if (typeof value === "string" && value.trim()) return [normalizeOffer(value)];
+  const rec = asRecord(value);
+  if (!rec) return [];
+  for (const key of LINE_ITEM_KEYS) {
+    if (key in rec) {
+      const nested = offerList(rec[key]);
+      if (nested.length) return nested;
+    }
+  }
+  if (["id", "name", "title", "price", "amount", "type", "sku", "offer", "product", "plan"].some((key) => key in rec)) {
+    return [normalizeOffer(rec)];
+  }
+  const mapped = Object.values(rec);
+  if (mapped.length && mapped.every((item) => item && typeof item === "object")) return mapped.map(normalizeOffer);
+  return [];
+}
+
+/**
+ * Mundpay may put the kit in `offers` and the bumps in `offer_bumps` / `items`,
+ * or send `offers` as a single object. Collect every line item before validation
+ * so a two-bump paid order is never rejected as an invalid payload.
+ */
+function normalizeSaleLineItems(value: unknown): unknown {
+  const rec = asRecord(value);
+  if (!rec) return value;
+  const collected: unknown[] = [];
+  const seen = new Set<string>();
+  for (const key of LINE_ITEM_KEYS) {
+    for (const offer of offerList(rec[key])) {
+      const stamp = JSON.stringify(offer);
+      if (seen.has(stamp)) continue;
+      seen.add(stamp);
+      collected.push(offer);
+    }
+  }
+  return collected.length ? { ...rec, offers: collected } : { ...rec, offers: rec["offers"] == null ? rec["offers"] : offerList(rec["offers"]) };
+}
+
+const saleSchema = z.preprocess(normalizeSaleLineItems, z.object({
   id: z.preprocess((value) => {
     const textValue = typeof value === "number" || typeof value === "boolean" ? String(value) : value;
     return typeof textValue === "string" ? textValue.trim() : textValue;
@@ -45,7 +140,7 @@ const saleSchema = z.object({
   }).passthrough(),
   offers: z.array(offerSchema).max(30).nullish().transform((value) => value ?? []),
   tracking: z.preprocess(trackingInput, z.record(z.union([z.string().max(2000), z.null()])).nullish()),
-}).passthrough();
+}).passthrough());
 
 /** Accept the documented flat payload and the previously supported data envelope. */
 export const mundpayWebhookSchema = z.union([
