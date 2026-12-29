@@ -68,4 +68,42 @@ describe("Mundpay webhook security", () => {
   it("rejects a negative amount", () => {
     expect(mundpayWebhookSchema.safeParse({ ...paidSale, amount: -2700 }).success).toBe(false);
   });
+  it("accepts a $129 Legacy of Faith order with two order bumps", () => {
+    const result = mundpayWebhookSchema.safeParse({
+      id: "01a2bfb1-1a68-731d-8ab3-b11e56de4aa7",
+      event_type: "order.paid",
+      status: "paid",
+      amount: "12900",
+      currency: "USD",
+      customer: { email: "buyer@example.test", name: "Buyer" },
+      offers: [
+        { name: "Legacy of Faith", price: 10000, type: "principal" },
+        { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+        { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: 1200, type: "offer_bump" },
+      ],
+      tracking: { src: null, utm_source: "FBjLj6b331a61167d196cc57c6fd5" },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success || !("offers" in result.data)) throw new Error("Expected flat sale");
+    expect(result.data.offers).toHaveLength(3);
+  });
+  it("accepts bumps sent beside offers as offer_bumps, including nested offer objects", () => {
+    const result = mundpayWebhookSchema.safeParse({
+      ...paidSale,
+      id: "two-bump-offer-bumps",
+      amount: "12900",
+      offers: { id: "kit", name: "Legacy of Faith", price: 10000, type: "principal" },
+      offer_bumps: [
+        { offer: { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: "US$ 17.00" }, type: "offer_bump" },
+        { offer: { name: "Family & Loved Ones Blessing & Protection Prayer Pack", price: { amount: 1200 } }, type: "offer_bump" },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (!result.success || !("offers" in result.data)) throw new Error("Expected flat sale");
+    expect(result.data.offers.map((offer) => offer.name)).toEqual([
+      "Legacy of Faith",
+      "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack",
+      "Family & Loved Ones Blessing & Protection Prayer Pack",
+    ]);
+  });
 });

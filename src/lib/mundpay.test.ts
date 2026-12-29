@@ -212,7 +212,7 @@ describe("Mundpay line items besides offers", () => {
     expect(sale.offers).toHaveLength(2);
     expect(sale.amount).toBe(117);
   });
-  it.each(["products", "order_bumps", "bumps"] as const)("reads line items from %s", (key) => {
+  it.each(["products", "offer_bumps", "order_bumps", "bumps"] as const)("reads line items from %s", (key) => {
     const sale = parseMundpaySale({
       id: "alt-items", status: "paid", amount: 4400,
       customer: { email: "buyer@example.test" },

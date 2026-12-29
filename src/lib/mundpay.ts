@@ -61,11 +61,16 @@ export function isPaidStatus(status: string): boolean {
 }
 
 /** Line-item arrays Mundpay (or a variant payload) may use for the main product and order bumps. */
-const LINE_ITEM_KEYS = ["offers", "items", "products", "order_bumps", "bumps", "cart", "plan", "product"] as const;
+const LINE_ITEM_KEYS = ["offers", "items", "products", "offer_bumps", "order_bumps", "bumps", "orderBumps", "cart", "plan", "product"] as const;
 
 function offerPrice(value: unknown): number | string | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() !== "") return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const trimmed = value.trim();
+    if (/^\d+(?:\.\d+)?$/.test(trimmed)) return trimmed;
+    const match = trimmed.replace(/,/g, ".").match(/\d+(?:\.\d+)?/);
+    return match?.[0] ?? trimmed;
+  }
   return undefined;
 }
 
@@ -83,7 +88,7 @@ function offersFromValue(value: unknown): MundpayOffer[] {
   if (Array.isArray(value)) return value.flatMap(offersFromValue);
   if (!value || typeof value !== "object") return [];
   const rec = value as Record<string, unknown>;
-  for (const nestedKey of ["items", "offers", "products", "order_bumps", "bumps"] as const) {
+  for (const nestedKey of ["items", "offers", "products", "offer_bumps", "order_bumps", "bumps", "orderBumps"] as const) {
     if (Array.isArray(rec[nestedKey])) return offersFromValue(rec[nestedKey]);
   }
   const nested = asRecord(rec["product"] ?? rec["offer"] ?? rec["plan"]);
