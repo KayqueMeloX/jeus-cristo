@@ -153,6 +153,11 @@ describe("VIP app home CTA", () => {
     expect(style).toContain("data-mfs-vip-cta");
     expect(style).toContain("--mfs-vip-cta-offset");
     expect(style).toContain("prefers-reduced-motion");
+    expect(style).toContain("scale(1.04)");
+    expect(style).toContain("1.6s");
+    expect(style).toContain("mfsVipShimmer");
+    expect(style).toContain("mfsVipOpenShimmer");
+    expect(style).toContain("mfsVipRays");
   });
 
   it("remaps scattered member-app colors onto the navy and gold palette", () => {
