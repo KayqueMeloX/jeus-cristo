@@ -30,7 +30,7 @@ export const Route = createFileRoute("/vip-blessing")({
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" },
     ],
   }),
 });
@@ -51,83 +51,6 @@ function currentSearch(): string {
   } catch { /* cross-origin parent */ }
   return search;
 }
-
-const VIP_PAGE_CSS = `
-  @keyframes vipReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  html, body { background: #0b1426; }
-  .vip-sanctuary {
-    --vip-bg: #0b1426;
-    --vip-card: #101a2e;
-    --vip-card-2: #152238;
-    --vip-gold: #f3c96b;
-    --vip-gold-deep: #d9902f;
-    --vip-ink: #1a1208;
-    --vip-muted: #b7c0d1;
-    --vip-line: rgba(243, 201, 107, 0.38);
-    background:
-      radial-gradient(1200px 520px at 50% -80px, rgba(243, 201, 107, 0.16), transparent 58%),
-      radial-gradient(700px 380px at 100% 20%, rgba(217, 144, 47, 0.08), transparent 50%),
-      var(--vip-bg);
-    color: #f4f1ea;
-    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  }
-  .vip-display { font-family: "Cormorant Garamond", Georgia, serif; }
-  .vip-kicker {
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: var(--vip-gold);
-  }
-  .vip-hero .vip-kicker { color: #3a2408; }
-  .vip-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 22px;
-    border: 1px solid rgba(255, 236, 190, 0.55);
-    background: linear-gradient(135deg, #f6d27a 0%, #e8b14a 42%, #d9902f 100%);
-    box-shadow: 0 0 0 1px rgba(243, 201, 107, 0.25), 0 18px 48px rgba(217, 144, 47, 0.28), 0 0 60px rgba(243, 201, 107, 0.18);
-    color: var(--vip-ink);
-  }
-  .vip-hero-rays {
-    position: absolute;
-    left: -18px;
-    top: 50%;
-    width: 168px;
-    height: 168px;
-    transform: translateY(-50%);
-    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.34) 0 8deg, transparent 8deg 18deg);
-    mask-image: radial-gradient(circle, #000 0 42%, transparent 72%);
-    pointer-events: none;
-  }
-  .vip-card {
-    border-radius: 20px;
-    border: 1px solid var(--vip-line);
-    background: linear-gradient(180deg, var(--vip-card-2) 0%, var(--vip-card) 100%);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-  }
-  .vip-card-featured {
-    border-color: rgba(243, 201, 107, 0.72);
-    box-shadow: 0 0 0 1px rgba(243, 201, 107, 0.18), 0 16px 40px rgba(217, 144, 47, 0.18), 0 0 36px rgba(243, 201, 107, 0.12);
-  }
-  .vip-gold-btn {
-    display: block;
-    width: 100%;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #f6d27a 0%, #e0a43a 100%);
-    color: var(--vip-ink);
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-    box-shadow: 0 8px 22px rgba(217, 144, 47, 0.38), 0 0 18px rgba(243, 201, 107, 0.22);
-  }
-  .vip-gold-btn:hover { filter: brightness(1.05); }
-  .vip-play {
-    background: linear-gradient(180deg, #f6d27a 0%, #d9902f 100%);
-    color: var(--vip-ink);
-    box-shadow: 0 0 28px rgba(243, 201, 107, 0.55);
-  }
-`;
 
 export function VipBlessingPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -189,30 +112,20 @@ export function VipBlessingPage() {
   };
 
   return (
-    <div className="vip-sanctuary relative isolate min-h-screen w-full">
-      <style>{VIP_PAGE_CSS}</style>
-      <header className="mx-auto max-w-5xl px-4 pt-6">
-        <div className="vip-hero px-5 py-6 sm:px-8 sm:py-7">
-          <div className="vip-hero-rays" aria-hidden="true" />
-          <div className="relative z-10 flex items-center gap-3 sm:gap-5">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-16 sm:w-16" aria-hidden="true">
-              <span className="text-3xl drop-shadow-[0_4px_10px_rgba(80,40,0,0.25)] sm:text-4xl">🎁</span>
-            </div>
-            <div className="min-w-0 flex-1 text-left">
-              <p className="vip-kicker">My Faith Sanctuary · Private VIP Invitation</p>
-              <h1 className="vip-display mt-1.5 text-[1.85rem] font-bold leading-[1.05] text-[#1a1208] sm:mt-2 sm:text-5xl">
-                Your Private VIP Blessing Sanctuary
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#3d2a10] sm:mt-3 sm:text-base">
-                Watch this short message first. Then choose the sacred print-ready collection prepared for you and your household.
-              </p>
-            </div>
-          </div>
-        </div>
+    <div className="relative isolate min-h-screen w-full bg-[#fffaf0] text-[#0d1730]" style={{ fontFamily: "Manrope, sans-serif" }}>
+      <style>{`@keyframes vipReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }`}</style>
+      <header className="mx-auto max-w-5xl px-4 pt-6 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#b88812]">My Faith Sanctuary · Private VIP Invitation</p>
+        <h1 className="mt-3 text-4xl font-bold leading-tight text-[#0d1730] md:text-5xl" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+          Your Private VIP Blessing Sanctuary
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-[#3b4a68]">
+          Watch this short message first. Then choose the sacred print-ready collection prepared for you and your household.
+        </p>
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
-        <div className="vip-card relative mx-auto aspect-video w-full max-w-3xl overflow-hidden border-[rgba(243,201,107,0.55)] bg-[#0b1426] shadow-[0_0_40px_rgba(243,201,107,0.16)]">
+        <div className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border-[3px] border-[#b88812] bg-[#0d1730] shadow-[0_18px_50px_rgba(13,23,48,0.18)]">
           <video
             ref={videoRef}
             src={VIP_VIDEO_SRC}
@@ -228,10 +141,10 @@ export function VipBlessingPage() {
             <button
               type="button"
               onClick={playMessage}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0b1426]/50 p-6 text-center"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0d1730]/45 p-6 text-center"
             >
-              <span className="vip-play flex h-20 w-20 items-center justify-center rounded-full text-4xl">▶</span>
-              <span className="vip-gold-btn max-w-[min(100%,22rem)] px-5 py-3 text-[0.95rem] leading-snug sm:text-base">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
+              <span className="max-w-sm rounded-xl bg-[#b88812] px-5 py-3 text-base font-bold text-[#fffaf0] shadow-lg">
                 Tap to Watch Your Private Blessing Message
               </span>
             </button>
@@ -239,17 +152,17 @@ export function VipBlessingPage() {
         </div>
 
         {!revealed && (
-          <p className="mt-6 text-center text-sm font-semibold text-[var(--vip-muted,#b7c0d1)]">
+          <p className="mt-6 text-center text-sm font-semibold text-[#3b4a68]">
             Keep watching — your 3 private paths will appear below in a moment.
           </p>
         )}
 
         {revealed && (
           <section id="vip-plans" className="mt-10" style={{ animation: "vipReveal 0.6s ease-out" }}>
-            <h2 className="vip-display text-center text-3xl font-bold text-white sm:text-4xl">
+            <h2 className="text-center text-3xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
               Make Your Choice Now
             </h2>
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-5">
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
               {VIP_TIER_LIST.map((tier) => (
                 <VipPlanCard key={tier.key} tier={tier} href={checkoutHref(tier.key)} onCheckout={onCheckout} />
               ))}
@@ -257,16 +170,16 @@ export function VipBlessingPage() {
           </section>
         )}
 
-        <section className="vip-card mx-auto mt-12 max-w-3xl p-6 text-center">
-          <h2 className="vip-display text-2xl font-bold text-white sm:text-3xl">30-Day Peace-of-Mind Guarantee</h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#b7c0d1]">
+        <section className="mx-auto mt-12 max-w-3xl rounded-2xl border border-[#b88812]/40 bg-white p-6 text-center shadow-[0_10px_30px_rgba(13,23,48,0.08)]">
+          <h2 className="text-2xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>30-Day Peace-of-Mind Guarantee</h2>
+          <p className="mt-3 text-[#3b4a68]">
             If a collection is not right for you, write to support within 30 days and we will refund your payment. Every PDF is delivered by email after Mundpay confirms the order.
           </p>
-          <p className="mt-4 text-sm font-semibold text-[#f3c96b]">🔒 Secure checkout · One-time payment · Instant digital delivery</p>
+          <p className="mt-4 text-sm font-semibold text-[#b88812]">🔒 Secure checkout · One-time payment · Instant digital delivery</p>
         </section>
 
         <p className="mt-8 text-center">
-          <a href="/app" className="text-sm font-semibold text-[#f3c96b] underline underline-offset-4 hover:text-[#f6d27a]">
+          <a href="/app" className="text-sm font-semibold text-[#0d1730] underline underline-offset-4 hover:text-[#b88812]">
             Back to My Faith Sanctuary
           </a>
         </p>
@@ -287,9 +200,9 @@ function VipPlanCard({
   const headingId = `vip-${tier.key}`;
   const price = <span translate="no" className="notranslate">${tier.usd}</span>;
   return (
-    <article aria-labelledby={headingId} className={`vip-card relative flex flex-col gap-3 p-4 ${tier.featured ? "vip-card-featured" : ""}`}>
+    <article aria-labelledby={headingId} className={`relative flex flex-col gap-3 rounded-2xl border-[3px] bg-white p-4 shadow-[0_12px_32px_rgba(13,23,48,0.1)] ${tier.featured ? "border-[#b88812]" : "border-[#b88812]/70"}`}>
       {tier.badge ? (
-        <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#f3c96b] bg-[#0b1426] px-4 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#f3c96b] shadow-[0_0_16px_rgba(243,201,107,0.28)]">
+        <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#b88812] bg-[#fffaf0] px-4 py-1 text-sm font-bold text-[#b88812] shadow-lg">
           {tier.badge}
         </span>
       ) : null}
@@ -299,16 +212,16 @@ function VipPlanCard({
           alt={`${tier.name} $${tier.usd}`}
           width={420}
           height={420}
-          className="aspect-square w-full rounded-2xl border border-[rgba(243,201,107,0.45)] object-cover"
+          className="aspect-square w-full rounded-2xl border-[3px] border-[#b88812] object-cover"
         />
       </a>
-      <h3 id={headingId} className="vip-display text-2xl font-bold leading-tight text-white">
+      <h3 id={headingId} className="text-2xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
         {tier.name} — {price}
       </h3>
-      <ul className="flex flex-1 flex-col gap-1.5 rounded-2xl border border-[rgba(243,201,107,0.22)] bg-[#0b1426]/70 p-4 text-left text-sm text-[#d5dbe8]">
+      <ul className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[#b88812]/40 bg-[#fffaf0] p-4 text-left text-sm">
         {tier.deliverables.map((line) => (
           <li key={line} className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-0.5 shrink-0 text-[#f3c96b]">✓</span>
+            <span aria-hidden="true" className="mt-0.5 shrink-0 text-[#b88812]">✓</span>
             <span className="min-w-0">{line}</span>
           </li>
         ))}
@@ -317,11 +230,11 @@ function VipPlanCard({
         href={href}
         onClick={(e) => onCheckout(tier, e)}
         data-checkout-url={href}
-        className="checkout-btn go-to-checkout vip-gold-btn cursor-pointer px-4 py-4 text-lg"
+        className={`checkout-btn go-to-checkout block w-full cursor-pointer rounded-xl px-4 py-4 text-center text-lg font-bold no-underline shadow-lg ${tier.featured ? "bg-[#1f7a3a] text-white" : "bg-[#b88812] text-[#fffaf0]"}`}
       >
         This is the path I choose — {price}
       </a>
-      <p className="text-center text-xs text-[#b7c0d1]">One-time charge of {price}. No subscription · 30-day money-back guarantee.</p>
+      <p className="text-center text-xs text-[#3b4a68]">One-time charge of {price}. No subscription · 30-day money-back guarantee.</p>
     </article>
   );
 }
