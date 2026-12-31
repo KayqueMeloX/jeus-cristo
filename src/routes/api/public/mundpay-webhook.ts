@@ -10,6 +10,7 @@ import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
 import { brevoFailureMessage, mundpayBrevoIdempotencyKey } from "@/lib/brevo-idempotency";
 import { recordMundpayDispatch } from "@/lib/mundpay-dispatch-log.server";
+import { hasUsableMundpayUtms, mundpayUtmDispatchNote, type MundpayUtmOrigin } from "@/lib/mundpay-utms";
 
 const SITE = "https://jesuscristoapp.com";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
@@ -32,6 +33,14 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           return new Response("Invalid sale payload", { status: 400 });
         }
         const sale = parseMundpaySale(validated.data);
+
+        // Every status can carry the buyer's ad UTMs; a later recovery-link payment often arrives without them.
+        try {
+          const { persistMundpayOrderUtms } = await import("@/lib/mundpay-utms.server");
+          await persistMundpayOrderUtms(sale);
+        } catch (error) {
+          console.error("[mundpay] utm persist failed", error instanceof Error ? error.message : "Unknown failure");
+        }
 
         // Recovery is an email-producing public action: unlike legacy paid delivery,
         // it must never operate without a verified shared secret.
@@ -59,6 +68,18 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const products = productsForPaidSale(sale);
         if (products.length === 0) console.error("[mundpay] paid order with no recognised product", sale.orderId);
 
+        // Recovery-email checkouts often arrive with empty or N/A UTMs; reuse this buyer's recent attribution.
+        let tracking = sale.tracking;
+        let utmOrigin: MundpayUtmOrigin = hasUsableMundpayUtms(sale.tracking) ? { kind: "original" } : { kind: "none" };
+        try {
+          const { resolveMundpayPaidTracking } = await import("@/lib/mundpay-utms.server");
+          const resolved = await resolveMundpayPaidTracking(sale);
+          tracking = resolved.tracking;
+          utmOrigin = resolved.origin;
+        } catch (error) {
+          console.error("[mundpay] utm fallback failed", error instanceof Error ? error.message : "Unknown failure");
+        }
+
         // One Purchase per front sale: the order id is the event id the browser tracker uses, so Meta merges both.
         // Orders without a front kit (upsells, a bump alone) are reported as UpsellPurchase instead.
         const signals = sale.client ?? {};
@@ -68,11 +89,11 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         if (needsSaved) {
           try {
             const { findCheckoutSignals } = await import("@/lib/meta-signals.server");
-            saved = await findCheckoutSignals(trackingLookupKeys(sale.tracking));
+            saved = await findCheckoutSignals(trackingLookupKeys(tracking));
           } catch { saved = null; }
         }
         // Key names and a yes/no only: no tracking or signal value is ever logged.
-        console.log("[mundpay] meta signals", JSON.stringify({ trackingKeys: Object.keys(sale.tracking).sort(), matched: Boolean(saved) }));
+        console.log("[mundpay] meta signals", JSON.stringify({ trackingKeys: Object.keys(tracking).sort(), matched: Boolean(saved) }));
         const clientIp = signals.ip ?? saved?.clientIpAddress;
         const userAgent = signals.userAgent ?? saved?.clientUserAgent;
         const fbp = signals.fbp ?? saved?.fbp;
@@ -103,30 +124,34 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
             // The kit, wherever Mundpay lists it: an order bump can come first in the offers.
             const kit = products.find((p) => p.kind === "tier");
             // A sale that arrives with only the ad name gets its Meta ad id back, so UTMify can attribute it.
-            const tracking = await resolveAdTracking(sale.tracking);
+            const attributed = await resolveAdTracking(tracking);
             const order = buildUtmifyOrder({
               orderId: sale.orderId, email: sale.email, name: sale.name, amount: sale.amount,
               prayerCount: kit?.kind === "tier" ? kit.count : 0,
               productName: products.length
                 ? products.map(productLabel).join(" + ")
                 : sale.offers[0]?.name || "Seed of Faith",
-              platform: "Mundpay", approvedAt: new Date(), tracking,
+              platform: "Mundpay", approvedAt: new Date(), tracking: attributed,
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
             if (!r.ok) console.error(`[mundpay] UTMify failed [${r.status}] ${r.body.slice(0, 300)}`);
             await recordMundpayDispatch({
               orderId: sale.orderId, channel: "utmify", ok: r.ok, statusCode: r.status,
-              message: r.ok ? "sent" : r.body.slice(0, 300),
+              message: `${r.ok ? "sent" : r.body.slice(0, 240)}; ${mundpayUtmDispatchNote(utmOrigin)}`,
             });
           } catch (e) {
             const message = e instanceof Error ? e.message : "Unknown failure";
             console.error("[mundpay] UTMify error", message);
-            await recordMundpayDispatch({ orderId: sale.orderId, channel: "utmify", ok: false, message });
+            await recordMundpayDispatch({
+              orderId: sale.orderId, channel: "utmify", ok: false,
+              message: `${message}; ${mundpayUtmDispatchNote(utmOrigin)}`,
+            });
           }
         } else {
           console.error("[mundpay] UTMify skipped: UTMIFY_API_TOKEN is not set");
           await recordMundpayDispatch({
-            orderId: sale.orderId, channel: "utmify", ok: false, message: "UTMIFY_API_TOKEN is not set",
+            orderId: sale.orderId, channel: "utmify", ok: false,
+            message: `UTMIFY_API_TOKEN is not set; ${mundpayUtmDispatchNote(utmOrigin)}`,
           });
         }
 
