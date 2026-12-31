@@ -157,6 +157,52 @@ export type Database = {
         }
         Relationships: []
       }
+      mundpay_order_utms: {
+        Row: {
+          created_at: string
+          email: string
+          order_id: string
+          sck: string | null
+          src: string | null
+          status: string | null
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          order_id: string
+          sck?: string | null
+          src?: string | null
+          status?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          order_id?: string
+          sck?: string | null
+          src?: string | null
+          status?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       mundpay_recovery_states: {
         Row: {
           claim_id: string | null
