@@ -184,6 +184,16 @@
   font-family: "Cormorant Garamond", serif;
 }
 
+/* Hide native media chrome on locked VSL players so viewers cannot scrub or skip. */
+.vsl-locked-player video::-webkit-media-controls,
+.vsl-locked-player video::-webkit-media-controls-enclosure,
+.vsl-locked-player video::-webkit-media-controls-panel,
+.vsl-locked-player video::-webkit-media-controls-start-playback-button,
+.vsl-locked-player video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+}
+
 /* Sacred dark-gold theme used by the post-purchase upsell pages (matches the offer page). */
 .theme-sanctuary {
   --background: oklch(0.16 0.012 270);

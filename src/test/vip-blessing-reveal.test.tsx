@@ -25,6 +25,12 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     const video = container.querySelector("video");
     if (!video) throw new Error("The VIP video must exist");
     expect(video.getAttribute("src")).toBe("/media/videos/vip-blessing-vsl.mp4");
+    expect(video).not.toHaveAttribute("controls");
+    expect(video).toHaveAttribute("playsinline");
+    expect(video).toHaveAttribute("disablepictureinpicture");
+    expect(video.getAttribute("controlslist")).toContain("nodownload");
+    expect(video.getAttribute("controlslist")).toContain("nofullscreen");
+    expect(video.getAttribute("controlslist")).toContain("noremoteplayback");
     Object.defineProperty(video, "currentTime", { configurable: true, value: VIP_REVEAL_SECONDS - 1 });
     fireEvent.timeUpdate(video);
     expect(screen.queryByText("MOST POPULAR")).toBeNull();
@@ -51,5 +57,27 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     window.history.replaceState({}, "", "/vip-blessing?unlock=1");
     render(<Page />);
     expect(screen.getByRole("heading", { name: /365-Day Royal Covenant & Family Vault/ })).toBeTruthy();
+  });
+
+  it("snaps a skip-ahead seek back so the three paths cannot appear early", () => {
+    const Page = vipBlessing.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The VIP video must exist");
+    let currentTime = 10;
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      get: () => currentTime,
+      set: (value: number) => {
+        currentTime = value;
+      },
+    });
+    fireEvent.timeUpdate(video);
+    currentTime = VIP_REVEAL_SECONDS;
+    fireEvent.seeking(video);
+    expect(currentTime).toBe(10);
+    fireEvent.timeUpdate(video);
+    expect(screen.queryByRole("heading", { name: /The 40-Day Breakthrough Sanctuary/ })).toBeNull();
+    expect(screen.getByText("Keep watching — your 3 private paths will appear below in a moment.")).toBeTruthy();
   });
 });

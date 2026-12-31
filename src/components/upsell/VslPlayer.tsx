@@ -1,10 +1,22 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export interface VslPlayerProps {
   src: string;
   poster?: string | undefined;
   /** Called on every time update with the current second. */
   onProgress?: (seconds: number) => void;
+  /** Called when playback reaches the end. */
+  onEnded?: () => void;
+  /**
+   * Default true: autoplay muted with a tap-to-unmute overlay, matching /offer.
+   * False: wait for a play tap, then play with sound.
+   */
+  autoPlayMuted?: boolean;
+  className?: string;
+  /** Overlay shown until the first play when autoPlayMuted is false. */
+  startOverlay?: ReactNode;
+  /** Overlay shown while paused after playback has started. */
+  pausedOverlay?: ReactNode;
 }
 
 /** Ignore tiny currentTime jitter so normal playback is never treated as a seek. */
@@ -22,19 +34,61 @@ const SEEK_KEYS = new Set([
   "J",
   "l",
   "L",
+  "MediaTrackNext",
+  "MediaTrackPrevious",
+  "MediaFastForward",
+  "MediaRewind",
 ]);
+const CONTROLS_LIST = "nodownload nofullscreen noremoteplayback noplaybackrate";
+const DEFAULT_FRAME =
+  "relative mx-auto mt-6 aspect-video w-full overflow-hidden rounded-2xl bg-card shadow-2xl";
 
 /**
- * Sales video matching the /offer VSL: autoplays muted, no seek/scrub controls,
- * click to listen, then tap/click only to play or pause.
+ * Sales video matching the /offer VSL: no native seek/scrub controls,
+ * tap/click only to play or pause, and skip-ahead snapped back.
  */
-export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
+export function VslPlayer({
+  src,
+  poster,
+  onProgress,
+  onEnded,
+  autoPlayMuted = true,
+  className,
+  startOverlay,
+  pausedOverlay,
+}: VslPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const watchedTime = useRef(0);
   const allowSeek = useRef(false);
-  const [muted, setMuted] = useState(true);
-  const [paused, setPaused] = useState(false);
+  const clickToStart = autoPlayMuted === false;
+  const [muted, setMuted] = useState(!clickToStart);
+  const [started, setStarted] = useState(!clickToStart);
+  const [paused, setPaused] = useState(clickToStart);
   const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.controls = false;
+    video.disablePictureInPicture = true;
+    video.setAttribute("playsinline", "true");
+    video.setAttribute("webkit-playsinline", "true");
+    video.setAttribute("controlslist", CONTROLS_LIST);
+    if (clickToStart && !started) {
+      video.autoplay = false;
+      video.muted = false;
+    }
+  }, [clickToStart, started]);
+
+  useEffect(() => {
+    const blockWindowSeekKeys = (event: globalThis.KeyboardEvent) => {
+      if (!event.key.startsWith("Media")) return;
+      if (!SEEK_KEYS.has(event.key)) return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", blockWindowSeekKeys);
+    return () => window.removeEventListener("keydown", blockWindowSeekKeys);
+  }, []);
 
   const rememberWatched = (video: HTMLVideoElement) => {
     if (video.seeking) return;
@@ -54,6 +108,21 @@ export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
     }
   };
 
+  const playSafe = (video: HTMLVideoElement) => {
+    const play = video.play();
+    if (play && play.catch) play.catch(() => {});
+  };
+
+  const startWithSound = () => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = false;
+    setMuted(false);
+    setStarted(true);
+    setPaused(false);
+    playSafe(v);
+  };
+
   const unmute = () => {
     const v = ref.current;
     if (!v) return;
@@ -64,44 +133,68 @@ export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
     v.muted = false;
     setMuted(false);
     setPaused(false);
-    void v.play();
+    playSafe(v);
   };
+
   const toggle = () => {
     const v = ref.current;
     if (!v) return;
     if (v.paused) {
-      void v.play();
+      playSafe(v);
       setPaused(false);
     } else {
       v.pause();
       setPaused(true);
     }
   };
+
+  const onSurfaceClick = () => {
+    if (clickToStart && !started) {
+      startWithSound();
+      return;
+    }
+    if (muted) {
+      unmute();
+      return;
+    }
+    toggle();
+  };
+
   const blockSeekKeys = (e: KeyboardEvent<HTMLVideoElement>) => {
     if (SEEK_KEYS.has(e.key)) e.preventDefault();
   };
 
   return (
-    <div className="relative mx-auto mt-6 aspect-video w-full overflow-hidden rounded-2xl bg-card shadow-2xl">
+    <div className={`vsl-locked-player ${className ?? DEFAULT_FRAME}`}>
       <video
         ref={ref}
         src={src}
         poster={poster}
-        autoPlay
-        muted
+        autoPlay={!clickToStart}
+        muted={!clickToStart}
         playsInline
         preload="auto"
         controls={false}
         disablePictureInPicture
-        controlsList="nodownload noplaybackrate noremoteplayback"
+        controlsList={CONTROLS_LIST}
         onContextMenu={(e) => e.preventDefault()}
-        onClick={muted ? unmute : toggle}
+        onClick={onSurfaceClick}
         onKeyDown={blockSeekKeys}
         onSeeking={(e) => lockSeek(e.currentTarget)}
         onSeeked={(e) => lockSeek(e.currentTarget)}
-        onPlay={() => setPaused(false)}
+        onRateChange={(e) => {
+          if (e.currentTarget.playbackRate !== 1) e.currentTarget.playbackRate = 1;
+        }}
+        onPlay={() => {
+          setStarted(true);
+          setPaused(false);
+        }}
         onPause={() => {
-          if (!muted) setPaused(true);
+          if (!muted && started) setPaused(true);
+        }}
+        onEnded={() => {
+          setPaused(true);
+          onEnded?.();
         }}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
@@ -112,6 +205,29 @@ export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
         }}
         className="h-full w-full cursor-pointer object-cover"
       />
+      {clickToStart && !started && (
+        <button
+          type="button"
+          onClick={startWithSound}
+          aria-label="Play video"
+          className="absolute inset-0"
+        >
+          {startOverlay ?? (
+            <span className="flex h-full w-full items-center justify-center bg-background/40">
+              <span className="rounded-full bg-primary p-5 text-primary-foreground shadow-2xl">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-10 w-10"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </span>
+          )}
+        </button>
+      )}
       {muted && (
         <button
           type="button"
@@ -128,29 +244,33 @@ export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
           </span>
         </button>
       )}
-      {!muted && paused && (
+      {!muted && started && paused && (
         <button
           type="button"
           onClick={toggle}
           aria-label="Resume video"
           className="absolute inset-0 flex items-center justify-center bg-background/40"
         >
-          <span className="rounded-full bg-primary p-5 text-primary-foreground shadow-2xl">
-            <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
+          {pausedOverlay ?? (
+            <span className="rounded-full bg-primary p-5 text-primary-foreground shadow-2xl">
+              <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          )}
         </button>
       )}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-background/30"
-        aria-hidden="true"
-      >
+      {(!clickToStart || started) && (
         <div
-          className="h-full bg-primary transition-[width] duration-500 ease-linear"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-background/30"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full bg-primary transition-[width] duration-500 ease-linear"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      )}
     </div>
   );
 }
