@@ -14,6 +14,8 @@ const state = vi.hoisted(() => ({
   recordOrder: vi.fn(),
   findSignals: vi.fn(),
   dispatch: vi.fn(),
+  persistUtms: vi.fn(),
+  resolveUtms: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -28,6 +30,8 @@ vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.rec
 vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: state.findSignals }));
 vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
 vi.mock("@/lib/mundpay-dispatch-log.server", () => ({ recordMundpayDispatch: state.dispatch }));
+vi.mock("@/lib/mundpay-utms.server", () => ({ persistMundpayOrderUtms: state.persistUtms, resolveMundpayPaidTracking: state.resolveUtms }));
+import { hasUsableMundpayUtms } from "./mundpay-utms";
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -64,6 +68,11 @@ describe("Mundpay postback delivery", () => {
     state.recovery.mockResolvedValue(undefined);
     state.closeRecovery.mockResolvedValue(undefined);
     state.dispatch.mockResolvedValue(undefined);
+    state.persistUtms.mockResolvedValue(undefined);
+    state.resolveUtms.mockImplementation(async (paid: { tracking: Record<string, string> }) => ({
+      tracking: paid.tracking,
+      origin: hasUsableMundpayUtms(paid.tracking) ? { kind: "original" } : { kind: "none" },
+    }));
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -83,7 +92,8 @@ describe("Mundpay postback delivery", () => {
     expect(fetch).toHaveBeenCalledWith("https://connector-gateway.lovable.dev/brevo/smtp/email", expect.objectContaining({
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
     }));
-    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, channel: "utmify", ok: true }));
+    expect(state.persistUtms).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, email: "buyer@example.test" }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, channel: "utmify", ok: true, message: "sent; utms=original" }));
     expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, channel: "access_email", ok: true }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
     const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
@@ -447,9 +457,50 @@ describe("Mundpay postback delivery", () => {
   });
   it.each(["refused", "incomplete", "abandoned_cart"])("recovers %s without recording a Purchase", async (status) => {
     expect((await deliver({ ...sale, status })).status).toBe(200);
+    expect(state.persistUtms).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, status, email: "buyer@example.test" }));
     expect(state.recovery).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, status }));
     expect(state.meta).not.toHaveBeenCalled();
     expect(state.utmify).not.toHaveBeenCalled();
+  });
+  it("keeps original UTMs on a paid order and records that in the UTMify dispatch", async () => {
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.resolveUtms).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, tracking: sale.tracking }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      trackingParameters: expect.objectContaining({ utm_campaign: "test-campaign", utm_content: "test-creative" }),
+    }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      channel: "utmify", message: "sent; utms=original",
+    }));
+  });
+  it("uses the buyer's stored UTMs when a paid order arrives empty or N/A", async () => {
+    state.resolveUtms.mockResolvedValue({
+      tracking: { utm_source: "FB", utm_campaign: "Campaign|111", utm_medium: "Adset|222", utm_content: "Ad|333", utm_term: "feed", sck: "lead" },
+      origin: { kind: "fallback", orderId: "refused-earlier" },
+    });
+    const emptyPaid = {
+      ...sale, id: "01a2caa3-1a38-714f-9c58-c8b134824900",
+      tracking: { utm_source: "N/A", utm_campaign: "N/A", utm_medium: "N/A", utm_content: "N/A", utm_term: "N/A", src: "N/A", sck: "N/A" },
+    };
+    expect((await deliver(emptyPaid)).status).toBe(200);
+    expect(state.adLookup).toHaveBeenCalledWith(expect.objectContaining({ utm_campaign: "Campaign|111", utm_content: "Ad|333" }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      orderId: emptyPaid.id,
+      trackingParameters: expect.objectContaining({ utm_source: "FB", utm_campaign: "Campaign|111", utm_content: "Ad|333" }),
+    }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      channel: "utmify", ok: true, message: "sent; utms=fallback:refused-earlier",
+    }));
+  });
+  it("sends a paid order unchanged when it has no UTMs and no fallback is stored", async () => {
+    const emptyPaid = { ...sale, id: "untracked-paid", tracking: { utm_source: "", utm_campaign: "N/A" } };
+    expect((await deliver(emptyPaid)).status).toBe(200);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      orderId: emptyPaid.id,
+      trackingParameters: expect.objectContaining({ utm_source: null, utm_campaign: "N/A", utm_content: null }),
+    }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      channel: "utmify", ok: true, message: "sent; utms=none",
+    }));
   });
   it("requires a configured secret for recovery without breaking legacy paid orders", async () => {
     vi.stubEnv("MUNDPAY_WEBHOOK_SECRET", "");
@@ -460,6 +511,7 @@ describe("Mundpay postback delivery", () => {
   });
   it("does not recover awaiting payment, canceled, refunded or chargeback notifications", async () => {
     for (const status of ["awaiting_payment", "canceled", "refunded", "chargeback"]) await deliver({ ...sale, status });
+    expect(state.persistUtms).toHaveBeenCalledTimes(4);
     expect(state.recovery).not.toHaveBeenCalled();
     expect(state.closeRecovery).toHaveBeenCalledTimes(3);
   });
