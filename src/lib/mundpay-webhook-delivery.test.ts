@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isBrevoIdempotencyKey, mundpayBrevoIdempotencyKey } from "./brevo-idempotency";
 
 interface WebhookConfig {
   server: { handlers: { POST: (context: { request: Request }) => Promise<Response> } };
@@ -12,6 +13,7 @@ const state = vi.hoisted(() => ({
   closeRecovery: vi.fn(),
   recordOrder: vi.fn(),
   findSignals: vi.fn(),
+  dispatch: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -25,6 +27,7 @@ vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
 vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: state.findSignals }));
 vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
+vi.mock("@/lib/mundpay-dispatch-log.server", () => ({ recordMundpayDispatch: state.dispatch }));
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -60,6 +63,7 @@ describe("Mundpay postback delivery", () => {
     state.adLookup.mockImplementation(async (tracking: Record<string, string>) => tracking);
     state.recovery.mockResolvedValue(undefined);
     state.closeRecovery.mockResolvedValue(undefined);
+    state.dispatch.mockResolvedValue(undefined);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -79,6 +83,8 @@ describe("Mundpay postback delivery", () => {
     expect(fetch).toHaveBeenCalledWith("https://connector-gateway.lovable.dev/brevo/smtp/email", expect.objectContaining({
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
     }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, channel: "utmify", ok: true }));
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ orderId: sale.id, channel: "access_email", ok: true }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
     const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
@@ -227,7 +233,24 @@ describe("Mundpay postback delivery", () => {
     expect(email.htmlContent).toContain("/family-blessing-audios");
     expect(email.attachment.map((item) => item.name)).toContain("Psalm-91-Divine-Shield-Prayer-Pack.pdf");
     expect(email.attachment.map((item) => item.name)).toContain("Family-Loved-Ones-Blessing-Prayer-Pack.pdf");
-    expect(email.headers.idempotencyKey).toBe(`mundpay-delivery-${body.id}`);
+    expect(isBrevoIdempotencyKey(email.headers.idempotencyKey)).toBe(true);
+    expect(email.headers.idempotencyKey).toBe(await mundpayBrevoIdempotencyKey("delivery", body.id));
+  });
+  it("still delivers the access email and UTMify sale when Meta CAPI fails", async () => {
+    state.meta.mockRejectedValue(new Error("Meta CAPI timeout"));
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.utmify).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("still emails the buyer when the UTMify forward fails", async () => {
+    state.utmify.mockRejectedValue(new Error("UTMify timeout"));
+    expect((await deliver(sale)).status).toBe(200);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("sends a UUID idempotency key on the $27 access email", async () => {
+    expect((await deliver(sale)).status).toBe(200);
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { headers: { idempotencyKey: string } };
+    expect(email.headers.idempotencyKey).toBe(await mundpayBrevoIdempotencyKey("delivery", sale.id));
   });
   it("accepts the same $129 sale when Mundpay lists the bumps in offer_bumps", async () => {
     const body = {

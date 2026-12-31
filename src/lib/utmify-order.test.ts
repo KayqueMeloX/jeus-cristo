@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { buildUtmifyOrder, extractUtms } from "./utmify-order";
 
 describe("utmify order", () => {
@@ -26,7 +26,7 @@ describe("utmify order", () => {
   });
 });
 
-import { fetchWhopUtms } from "./utmify-order";
+import { fetchWhopUtms, sendUtmifyOrder } from "./utmify-order";
 describe("whop attribution fallback", () => {
   it("reads the ad from Whop's payment API when the webhook has none", async () => {
     const fake = (async () => new Response(JSON.stringify({ acquisition_data: {
@@ -37,5 +37,19 @@ describe("whop attribution fallback", () => {
   });
   it("returns nothing without a payment id", async () => {
     expect(await fetchWhopUtms(undefined, "key")).toEqual({});
+  });
+});
+
+describe("utmify dispatch timeout", () => {
+  it("aborts a hung UTMify request", async () => {
+    const send = vi.fn().mockRejectedValue(new DOMException("The operation was aborted.", "TimeoutError"));
+    vi.stubGlobal("fetch", send);
+    await expect(sendUtmifyOrder("token", buildUtmifyOrder({
+      orderId: "p", email: "a@b.com", name: "A", amount: 27, prayerCount: 60, approvedAt: new Date(), tracking: {},
+    }))).rejects.toThrow();
+    expect(send).toHaveBeenCalledWith("https://api.utmify.com.br/api-credentials/orders", expect.objectContaining({
+      method: "POST", signal: expect.any(AbortSignal),
+    }));
+    vi.unstubAllGlobals();
   });
 });

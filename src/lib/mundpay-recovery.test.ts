@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { parseMundpaySale } from "./mundpay";
 import { recoveryCheckout, recoveryReason } from "./mundpay-recovery";
 import { sendMundpayRecovery, closeMundpayRecovery } from "./mundpay-recovery.server";
+import { mundpayBrevoIdempotencyKey } from "./brevo-idempotency";
 
 const db = vi.hoisted(() => ({
   row: { paid: false, sent_at: null as string | null, claim_id: null as string | null },
@@ -92,8 +93,9 @@ describe("Durable recovery sending", () => {
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
-    const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
+    const email = JSON.parse(String(request?.body)) as { sender: { email: string }; headers: { idempotencyKey: string } };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
+    expect(email.headers.idempotencyKey).toBe(await mundpayBrevoIdempotencyKey("recovery", sale().orderId));
     expect(db.row.sent_at).not.toBeNull();
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
