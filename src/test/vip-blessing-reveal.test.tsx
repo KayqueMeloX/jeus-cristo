@@ -25,6 +25,12 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     expect(screen.getByText("← Back to Members Area")).toBeTruthy();
     expect(screen.getByText("PRIVATE MEMBER BLESSING")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "The 40-Day Breakthrough Audio Sanctuary" })).toBeNull();
+    expect(screen.getByText("Keep watching — your 3 private paths will appear below in a moment.")).toBeTruthy();
+    expect(screen.queryByText("Delivered instantly by email")).toBeNull();
+    expect(screen.queryByText(/Every collection is delivered immediately by email/)).toBeNull();
+    expect(screen.queryByText("One-time payment · 7-day money-back guarantee · Instant access")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Terms of Use" })).toBeNull();
+    expect(screen.queryByText(/30-Day Peace-of-Mind Guarantee/)).toBeNull();
     expect(screen.queryByText("for $147.")).toBeNull();
     const video = container.querySelector("video");
     if (!video) throw new Error("The VIP video must exist");
@@ -49,6 +55,9 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     expect(screen.queryByText("CHOOSE THIS PATH")).toBeNull();
     expect(screen.queryByText("PRIVATE INVITATION UNLOCKED BELOW")).toBeNull();
     expect(screen.getByText("Make Your Choice Now")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Terms of Use" })).toBeTruthy();
+    expect(screen.getByText(/7-Day Money-Back Guarantee/)).toBeTruthy();
+    expect(screen.queryByText(/30-Day Peace-of-Mind Guarantee/)).toBeNull();
     const images = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(images).toEqual([
       "/media/vip/vip-147-offer.jpg",
