@@ -22,8 +22,14 @@ describe("Meta CAPI credential handling", () => {
     expect(await sendMetaConversionEvent({ eventName: "Purchase" })).toEqual({ events_received: 1 });
     expect(send).toHaveBeenCalledWith(
       "https://graph.facebook.com/v19.0/12345/events?access_token=test-only-managed-meta",
-      expect.objectContaining({ method: "POST" }),
+      expect.objectContaining({ method: "POST", signal: expect.any(AbortSignal) }),
     );
+  });
+  it("returns null when Meta does not answer before the timeout", async () => {
+    vi.stubEnv("META_ADS_API_KEY", "test-only-managed-meta");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("The operation was aborted.", "TimeoutError")));
+    expect(await sendMetaConversionEvent({ eventName: "Purchase" })).toBeNull();
   });
   it("sends hashed phone digits and first/last name, and never the placeholder name", async () => {
     vi.stubEnv("META_ADS_API_KEY", "test-only-managed-meta");

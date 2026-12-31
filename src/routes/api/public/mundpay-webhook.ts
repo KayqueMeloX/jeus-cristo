@@ -8,6 +8,8 @@ import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
 import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
+import { brevoFailureMessage, mundpayBrevoIdempotencyKey } from "@/lib/brevo-idempotency";
+import { recordMundpayDispatch } from "@/lib/mundpay-dispatch-log.server";
 
 const SITE = "https://jesuscristoapp.com";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
@@ -75,20 +77,24 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const userAgent = signals.userAgent ?? saved?.clientUserAgent;
         const fbp = signals.fbp ?? saved?.fbp;
         const fbc = signals.fbc ?? saved?.fbc;
-        await sendMetaConversionEvent({
-          eventName: metaEventForProducts(products, sale.offers), eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`,
-          userData: {
-            email: sale.email, externalId: sale.email,
-            ...(sale.phone ? { phone: sale.phone } : {}),
-            ...(sale.name ? { name: sale.name } : {}),
-            ...(clientIp ? { clientIpAddress: clientIp } : {}),
-            ...(userAgent ? { clientUserAgent: userAgent } : {}),
-            ...(fbp ? { fbp } : {}),
-            ...(fbc ? { fbc } : {}),
-            ...(signals.country ? { country: signals.country } : {}),
-          },
-          customData: { value: sale.amount, currency: sale.currency },
-        });
+        try {
+          await sendMetaConversionEvent({
+            eventName: metaEventForProducts(products, sale.offers), eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`,
+            userData: {
+              email: sale.email, externalId: sale.email,
+              ...(sale.phone ? { phone: sale.phone } : {}),
+              ...(sale.name ? { name: sale.name } : {}),
+              ...(clientIp ? { clientIpAddress: clientIp } : {}),
+              ...(userAgent ? { clientUserAgent: userAgent } : {}),
+              ...(fbp ? { fbp } : {}),
+              ...(fbc ? { fbc } : {}),
+              ...(signals.country ? { country: signals.country } : {}),
+            },
+            customData: { value: sale.amount, currency: sale.currency },
+          });
+        } catch (error) {
+          console.error("[mundpay] Meta CAPI error", error instanceof Error ? error.message : "Unknown failure");
+        }
 
         // Backup delivery to UTMify: same orderId as Mundpay's native integration, so UTMify merges rather than duplicates.
         const utmifyToken = process.env["UTMIFY_API_TOKEN"];
@@ -108,12 +114,31 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
             if (!r.ok) console.error(`[mundpay] UTMify failed [${r.status}] ${r.body.slice(0, 300)}`);
-          } catch (e) { console.error("[mundpay] UTMify error", e instanceof Error ? e.message : e); }
+            await recordMundpayDispatch({
+              orderId: sale.orderId, channel: "utmify", ok: r.ok, statusCode: r.status,
+              message: r.ok ? "sent" : r.body.slice(0, 300),
+            });
+          } catch (e) {
+            const message = e instanceof Error ? e.message : "Unknown failure";
+            console.error("[mundpay] UTMify error", message);
+            await recordMundpayDispatch({ orderId: sale.orderId, channel: "utmify", ok: false, message });
+          }
+        } else {
+          console.error("[mundpay] UTMify skipped: UTMIFY_API_TOKEN is not set");
+          await recordMundpayDispatch({
+            orderId: sale.orderId, channel: "utmify", ok: false, message: "UTMIFY_API_TOKEN is not set",
+          });
         }
 
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const brevoKey = process.env["BREVO_API_KEY"];
-        if (!lovableKey || !brevoKey || products.length === 0) return OK();
+        if (!lovableKey || !brevoKey || products.length === 0) {
+          await recordMundpayDispatch({
+            orderId: sale.orderId, channel: "access_email", ok: false,
+            message: !lovableKey || !brevoKey ? "Brevo credentials are not configured" : "paid order with no recognised product",
+          });
+          return OK();
+        }
         const items = deliveryFilesFor(products);
         // The subject names what was bought; free bonuses appear as download buttons only.
         const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
@@ -130,19 +155,36 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const buttons = files.map((i) => `<p><a href="${i.url}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         // Pages rather than files: the Script carries the buyer's first name, the audios play on the site.
         const pages = deliveryLinksFor(products, sale.name).map((l) => `<p><a href="${SITE}${l.path}" style="background:#2b200b;color:#f5d67a;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open: ${esc(l.title)}</a></p>`).join("");
-        const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
-          body: JSON.stringify({
-            sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
-            to: [{ email: sale.email, name: sale.name }],
-            subject: `[Access Granted] ${title} — My Faith Sanctuary`,
-            htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
-            attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
-            headers: { idempotencyKey: `mundpay-delivery-${sale.orderId}` },
-          }),
-        });
-        if (!res.ok) console.error(`[mundpay] Brevo failed [${res.status}]`);
+        try {
+          const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
+            method: "POST",
+            signal: AbortSignal.timeout(10000),
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
+            body: JSON.stringify({
+              sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
+              to: [{ email: sale.email, name: sale.name }],
+              subject: `[Access Granted] ${title} — My Faith Sanctuary`,
+              htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
+              attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
+              headers: { idempotencyKey: await mundpayBrevoIdempotencyKey("delivery", sale.orderId) },
+            }),
+          });
+          if (!res.ok) {
+            const message = await brevoFailureMessage(res);
+            console.error(`[mundpay] Brevo failed [${res.status}] ${message}`);
+            await recordMundpayDispatch({
+              orderId: sale.orderId, channel: "access_email", ok: false, statusCode: res.status, message,
+            });
+          } else {
+            await recordMundpayDispatch({
+              orderId: sale.orderId, channel: "access_email", ok: true, statusCode: res.status, message: "sent",
+            });
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Unknown failure";
+          console.error("[mundpay] Brevo error", message);
+          await recordMundpayDispatch({ orderId: sale.orderId, channel: "access_email", ok: false, message });
+        }
         return OK();
       },
     },

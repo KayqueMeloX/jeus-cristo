@@ -45,6 +45,7 @@ use the editor.
 - Mundpay paid orders are never dropped: any success status counts as paid, amounts under 1000 are read as dollars, and an unrecognised product falls back to the order total so tracking still fires.
 - Mundpay products are identified by name before price, because several products share $47; each paid order emails every product it contains (order bumps included).
 - Recovery uses official refused/incomplete/abandoned_cart statuses only after shared-token verification, with a service-only database lease and Brevo idempotency; paid/refunded/chargeback/canceled states permanently suppress reminders, because repeated or delayed postbacks must not chase completed orders. Pending payments are not declines; recovery links preserve attribution and identify the main product before totals.
+- Brevo `headers.idempotencyKey` must be a UUID (`mundpayBrevoIdempotencyKey`); a prefixed order id is rejected and the access or recovery email never sends. Persist each access-email, recovery-email and UTMify result in `mundpay_dispatch_results`. Meta CAPI uses a 5s timeout so a hung conversion call cannot block UTMify or delivery.
 
 ## Meta Purchase (browser)
 - Browser Purchase lives only in `public/purchase-tracker.js` (root layout and static post-purchase pages): one shared record keeps a front sale to one Purchase, eventID = Mundpay order id as in the webhook.

@@ -105,6 +105,7 @@ export async function sendUtmifyOrder(token: string, order: ReturnType<typeof bu
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-token": token, "User-Agent": "Mozilla/5.0 (compatible; FaithSanctuary/1.0)" },
     body: JSON.stringify(order),
+    signal: AbortSignal.timeout(8000),
   });
   return { ok: res.ok, status: res.status, body: await res.text() };
 }

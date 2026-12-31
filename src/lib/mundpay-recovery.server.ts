@@ -1,6 +1,8 @@
 import type { MundpaySale } from "./mundpay";
 import { recoveryCheckout, recoveryEmail, recoveryReason } from "./mundpay-recovery";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { brevoFailureMessage, mundpayBrevoIdempotencyKey } from "./brevo-idempotency";
+import { recordMundpayDispatch } from "./mundpay-dispatch-log.server";
 
 /** Called only after the webhook's shared URL secret has been verified. */
 export async function closeMundpayRecovery(orderId: string): Promise<void> {
@@ -36,9 +38,16 @@ export async function sendMundpayRecovery(sale: MundpaySale): Promise<void> {
     method: "POST",
     signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
-    body: JSON.stringify({ ...recoveryEmail(sale, reason, checkout), headers: { idempotencyKey: `mundpay-recovery-${sale.orderId}` } }),
+    body: JSON.stringify({
+      ...recoveryEmail(sale, reason, checkout),
+      headers: { idempotencyKey: await mundpayBrevoIdempotencyKey("recovery", sale.orderId) },
+    }),
   });
   if (!response.ok) {
+    const message = await brevoFailureMessage(response);
+    await recordMundpayDispatch({
+      orderId: sale.orderId, channel: "recovery_email", ok: false, statusCode: response.status, message,
+    });
     // Keep the lease on ambiguous failures; Brevo may have accepted the request.
     // Do not log the provider response body: it can contain customer information.
     throw new Error(`Brevo recovery failed [${response.status}]`);
@@ -47,4 +56,7 @@ export async function sendMundpayRecovery(sale: MundpaySale): Promise<void> {
     .update({ sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("order_id", sale.orderId).eq("claim_id", claimId);
   if (error) throw new Error(`Recovery confirmation failed: ${error.code}`);
+  await recordMundpayDispatch({
+    orderId: sale.orderId, channel: "recovery_email", ok: true, statusCode: response.status, message: "sent",
+  });
 }
