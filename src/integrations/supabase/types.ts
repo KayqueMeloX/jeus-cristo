@@ -33,46 +33,6 @@ export type Database = {
         }
         Relationships: []
       }
-      ds24_orders: {
-        Row: {
-          amount: number | null
-          created_at: string
-          currency: string | null
-          email: string | null
-          event: string
-          id: string
-          name: string | null
-          order_id: string
-          product_id: string
-          raw: Json
-        }
-        ComputedFields: never
-        Insert: {
-          amount?: number | null
-          created_at?: string
-          currency?: string | null
-          email?: string | null
-          event: string
-          id?: string
-          name?: string | null
-          order_id: string
-          product_id?: string
-          raw?: Json
-        }
-        Update: {
-          amount?: number | null
-          created_at?: string
-          currency?: string | null
-          email?: string | null
-          event?: string
-          id?: string
-          name?: string | null
-          order_id?: string
-          product_id?: string
-          raw?: Json
-        }
-        Relationships: []
-      }
       delivery_orders: {
         Row: {
           created_at: string
@@ -92,6 +52,46 @@ export type Database = {
           items?: NonNullable<Json>
           order_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ds24_orders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          currency: string | null
+          email: string | null
+          event: string
+          id: string
+          name: string | null
+          order_id: string
+          product_id: string
+          raw: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          event: string
+          id?: string
+          name?: string | null
+          order_id: string
+          product_id?: string
+          raw?: NonNullable<Json>
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          email?: string | null
+          event?: string
+          id?: string
+          name?: string | null
+          order_id?: string
+          product_id?: string
+          raw?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -123,6 +123,37 @@ export type Database = {
           id?: string
           lookup_key?: string
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      mundpay_dispatch_results: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          message: string | null
+          ok: boolean
+          order_id: string
+          status_code: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          ok: boolean
+          order_id: string
+          status_code?: number | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          ok?: boolean
+          order_id?: string
+          status_code?: number | null
         }
         Relationships: []
       }
