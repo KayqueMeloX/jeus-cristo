@@ -72,6 +72,9 @@ describe("VIP Blessing Sanctuary catalog", () => {
     expect(existsSync("public/media/vip/vip-147-cover.jpg")).toBe(true);
     expect(existsSync("public/media/vip/vip-197-cover.jpg")).toBe(true);
     expect(existsSync("public/media/vip/vip-297-cover.jpg")).toBe(true);
+    expect(existsSync("public/media/vip/vip-147-offer.jpg")).toBe(true);
+    expect(existsSync("public/media/vip/vip-197-offer.jpg")).toBe(true);
+    expect(existsSync("public/media/vip/vip-297-offer.jpg")).toBe(true);
     expect(existsSync("public/media/videos/vip-blessing-vsl.mp4")).toBe(true);
     for (const tier of Object.values(VIP_TIERS)) {
       for (const file of tier.files) expect(existsSync(`public/media/ebooks/${file.pdf}`)).toBe(true);

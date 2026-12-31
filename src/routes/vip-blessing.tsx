@@ -19,29 +19,109 @@ export const Route = createFileRoute("/vip-blessing")({
   component: VipBlessingPage,
   head: () => ({
     meta: [
-      { title: "VIP Blessing Sanctuary — My Faith Sanctuary" },
-      { name: "description", content: "Watch your private VIP Blessing message, then choose the 40-Day Breakthrough Sanctuary, the 365-Day Royal Covenant Vault, or the Inner Circle collection." },
-      { property: "og:title", content: "VIP Blessing Sanctuary — Private Invitation" },
-      { property: "og:description", content: "A private member invitation to the VIP Blessing Sanctuary collections, delivered by email after checkout." },
+      { title: "Your VIP Blessing Sanctuary — Private Member Access" },
+      {
+        name: "description",
+        content:
+          "Watch this short message first. Then choose the sacred collection prepared for you and your family below.",
+      },
+      { property: "og:title", content: "Your VIP Blessing Sanctuary" },
+      {
+        property: "og:description",
+        content: "A private member blessing. Watch the message, then choose your sacred collection.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
 });
 
+const SUPPORT_EMAIL = "support.fakko.solutions@gmail.com";
+
+interface OfferCopy {
+  heading: string;
+  image: string;
+  badge?: string;
+  featured?: boolean;
+  features: readonly string[];
+  bonusesTitle: string;
+  bonuses: readonly string[];
+}
+
+const OFFER_COPY: Record<VipKey, OfferCopy> = {
+  vip147: {
+    heading: "The 40-Day Breakthrough Audio Sanctuary",
+    image: "/media/vip/vip-147-offer.jpg",
+    features: [
+      "40 Guided Breakthrough Prayer Audios — 40-day sanctuary audio series + Listening Guide (Start Here PDF)",
+    ],
+    bonusesTitle: "3 Free Bonuses Included:",
+    bonuses: [
+      "Bonus #1: 40-Page 40-Day Sacred Companion Journal & Prayer Guide",
+      "Bonus #2: 7 Emergency Peace & Protection Scripture Cards",
+      "Bonus #3: The Midnight Watch (4:39 sleep & peace prayer audio)",
+    ],
+  },
+  vip197: {
+    heading: "The 365-Day Royal Covenant & Family Vault",
+    image: "/media/vip/vip-197-offer.jpg",
+    badge: "MOST COMPLETE – BEST CHOICE",
+    featured: true,
+    features: [
+      "Everything in the $147 Plan Included (all 40 Breakthrough Audios + Listening Guide + 3 Free Bonuses)",
+      "365-Page 365-Day Royal Covenant Devotional & Prayer Book + Royal Vault Start Guide",
+    ],
+    bonusesTitle: "4 Additional Free Bonuses Included:",
+    bonuses: [
+      "Bonus #1: The Family & Home Decrees Workbook (12-page printable guide)",
+      "Bonus #2: Morning & Evening Sacred Audio Library (4 MP3 prayers)",
+      "Bonus #3: Royal Family Covenant Blessing Certificate (printable keepsake)",
+      "Bonus #4: 7-Day Financial & Peace Reset Guide (17 pages)",
+    ],
+  },
+  vip297: {
+    heading: "The Inner Circle (1-Year VIP Blessing)",
+    image: "/media/vip/vip-297-offer.jpg",
+    badge: "VIP – INNER CIRCLE",
+    features: [
+      "Everything in Both $147 & $197 Plans Included (complete 40-Day Audio Sanctuary + complete 365-Day Royal Covenant Vault)",
+      "12 Monthly Prophetic Blessing & Prayer Letters — a full year of pastoral letters + Inner Circle Guide",
+    ],
+    bonusesTitle: "5 Exclusive Free VIP Bonuses Included:",
+    bonuses: [
+      "Bonus #1: 12-Month Sacred Audio Blessings (12 monthly spoken blessings, January–December)",
+      "Bonus #2: 50-Page Legacy Family Prayer Heirloom Book",
+      "Bonus #3: VIP Inner Circle Welcome & Priority Prayer Request Pass",
+      "Bonus #4: Scripture Wall Art Collection (12 printable 8×10 in posters)",
+      "Bonus #5: Lifetime VIP Access Pass (priority access to all future releases)",
+    ],
+  },
+};
+
 function persistUnlock(): void {
-  try { localStorage.setItem(VIP_UNLOCK_KEY, "1"); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(VIP_UNLOCK_KEY, "1");
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 function alreadyUnlocked(): boolean {
-  try { return localStorage.getItem(VIP_UNLOCK_KEY) === "1"; } catch { return false; }
+  try {
+    return localStorage.getItem(VIP_UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 function currentSearch(): string {
@@ -49,13 +129,16 @@ function currentSearch(): string {
   let search = window.location.search || "";
   try {
     if (window.top && window.top !== window && window.top.location.search) search = window.top.location.search;
-  } catch { /* cross-origin parent */ }
+  } catch {
+    /* cross-origin parent */
+  }
   return search;
 }
 
 export function VipBlessingPage() {
   const [revealed, setRevealed] = useState(false);
   const [search, setSearch] = useState("");
+  const featured = VIP_TIER_LIST[0]!;
 
   useEffect(() => {
     const nextSearch = currentSearch();
@@ -79,7 +162,12 @@ export function VipBlessingPage() {
 
   const onCheckout = (tier: VipTier, event: MouseEvent<HTMLAnchorElement>) => {
     try {
-      const w = window as Window & { fbq?: (...args: unknown[]) => void; __icEventId?: string; __icFired?: boolean; __icBeaconSent?: boolean };
+      const w = window as Window & {
+        fbq?: (...args: unknown[]) => void;
+        __icEventId?: string;
+        __icFired?: boolean;
+        __icBeaconSent?: boolean;
+      };
       const value = UPSELL_VALUES[tier.key] ?? tier.usd;
       const eventId = w.__icEventId || (w.__icEventId = `ic_${tier.key}_${Date.now()}`);
       if (typeof w.fbq === "function" && !w.__icFired) {
@@ -90,133 +178,249 @@ export function VipBlessingPage() {
         w.__icBeaconSent = true;
         sendMetaEventBeacon({ eventName: "InitiateCheckout", eventId, value, currency: "USD" });
       }
-    } catch { /* tracking must never block checkout */ }
+    } catch {
+      /* tracking must never block checkout */
+    }
     try {
       if (window.top && window.top !== window) {
         event.preventDefault();
         window.top.location.href = checkoutHref(tier.key);
       }
-    } catch { /* stay on the in-page link */ }
+    } catch {
+      /* stay on the in-page link */
+    }
   };
 
   return (
-    <div className="relative isolate min-h-screen w-full bg-[#fffaf0] text-[#0d1730]" style={{ fontFamily: "Manrope, sans-serif" }}>
-      <style>{`@keyframes vipReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }`}</style>
-      <header className="mx-auto max-w-5xl px-4 pt-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#b88812]">My Faith Sanctuary · Private VIP Invitation</p>
-        <h1 className="mt-3 text-4xl font-bold leading-tight text-[#0d1730] md:text-5xl" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
-          Your Private VIP Blessing Sanctuary
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-[#3b4a68]">
-          Watch this short message first. Then choose the sacred print-ready collection prepared for you and your household.
-        </p>
+    <div
+      className="min-h-screen text-[#f6efe2]"
+      style={{
+        backgroundColor: "#1a120c",
+        backgroundImage:
+          "radial-gradient(ellipse at 50% -10%, #3a2818 0%, #1a120c 42%, #100c09 100%), radial-gradient(rgba(255,255,255,0.035) 0.6px, transparent 0.6px)",
+        backgroundSize: "auto, 3px 3px",
+        fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+      }}
+    >
+      <header className="mx-auto max-w-[32rem] px-4 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <a
+            href="/faith-app"
+            className="inline-flex items-center rounded-full border border-[#c9a24a]/70 bg-[#1c140e]/80 px-2.5 py-1 text-[10px] font-semibold text-[#f0d78a]"
+          >
+            ← Back to Members Area
+          </a>
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#c9a24a]/70 bg-[#1c140e]/80 px-2 py-1 text-[8px] font-bold tracking-[0.08em] text-[#f0d78a]">
+            <span aria-hidden="true">🔒</span> PRIVATE MEMBER BLESSING
+          </span>
+        </div>
+        <div className="mt-3 flex flex-col items-center">
+          <svg viewBox="0 0 64 40" className="h-8 w-12" aria-hidden="true">
+            <path
+              d="M30 36c-1-7-4-11-7-16-1-2 0-4 2-4 1 0 3 2 5 6 0-7 1-13 3-18 1 4 2 10 2 16 1-3 2-6 4-8 2-1 4 0 4 2-1 4-5 9-7 14-.5 3-1 6-1 8h-5Z"
+              fill="#e8b84a"
+            />
+            <path
+              d="M34 36c1-7 4-11 7-16 1-2 0-4-2-4-1 0-3 2-5 6 0-7-1-13-3-18-1 4-2 10-2 16-1-3-2-6-4-8-2-1-4 0-4 2 1 4 5 9 7 14 .5 3 1 6 1 8h5Z"
+              fill="#f0c14b"
+            />
+          </svg>
+          <p className="mt-0.5 text-[8px] font-bold tracking-[0.18em] text-[#e8c56a]">TIME TO THRIVE</p>
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-8">
-        <VslPlayer
-          src={VIP_VIDEO_SRC}
-          poster={VIP_VIDEO_POSTER}
-          autoPlayMuted={false}
-          onProgress={onVideoProgress}
-          onEnded={unlock}
-          className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border-[3px] border-[#b88812] bg-[#0d1730] shadow-[0_18px_50px_rgba(13,23,48,0.18)]"
-          startOverlay={
-            <span className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[#0d1730]/45 p-6 text-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
-              <span className="max-w-sm rounded-xl bg-[#b88812] px-5 py-3 text-base font-bold text-[#fffaf0] shadow-lg">
-                Tap to Watch Your Private Blessing Message
+      <main className="mx-auto max-w-[32rem] px-4 pb-14 pt-3">
+        <div className="text-center">
+          <h1
+            className="text-[1.85rem] leading-tight text-white"
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+          >
+            Your VIP Blessing Sanctuary
+          </h1>
+          <p className="mx-auto mt-2 max-w-[20rem] text-[13px] leading-relaxed text-[#d9cbb3]">
+            Watch this short message first. Then choose the sacred collection prepared for you and your family below.
+          </p>
+        </div>
+
+        <div className="mt-4">
+          <VslPlayer
+            src={VIP_VIDEO_SRC}
+            poster={VIP_VIDEO_POSTER}
+            autoPlayMuted={false}
+            onProgress={onVideoProgress}
+            onEnded={unlock}
+            progressPlacement="below"
+            className="relative mx-auto aspect-video w-full overflow-hidden rounded-xl border border-[#c9a24a] bg-black shadow-[0_0_24px_rgba(201,162,74,0.28)]"
+            startOverlay={
+              <span className="flex h-full w-full flex-col items-center justify-center gap-3 bg-black/45 px-6 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f0c14b] text-[#1a1208] shadow-2xl">
+                  <svg viewBox="0 0 24 24" className="ml-0.5 h-7 w-7" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+                <span className="text-sm font-semibold text-white drop-shadow">
+                  Tap to Watch Your Private Blessing Message
+                </span>
               </span>
-            </span>
-          }
-          pausedOverlay={
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
-          }
-        />
+            }
+            pitchOverlay={
+              revealed ? (
+                <>
+                  <div className="absolute left-1/2 top-2.5 -translate-x-1/2 rounded-full border border-[#c9a24a]/80 bg-black/60 px-3 py-1 text-[8px] font-bold tracking-[0.12em] text-[#f0d78a]">
+                    PRIVATE INVITATION UNLOCKED BELOW
+                  </div>
+                  <p
+                    className="absolute left-1/2 top-[36%] -translate-x-1/2 text-center text-[1.65rem] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                  >
+                    for ${featured.usd}.
+                  </p>
+                  <a
+                    href={checkoutHref(featured.key)}
+                    onClick={(event) => onCheckout(featured, event)}
+                    data-checkout-url={checkoutHref(featured.key)}
+                    className="pointer-events-auto absolute bottom-2.5 left-2.5 w-[48%] max-w-[12.5rem] rounded-lg border border-[#c9a24a] bg-[#2a1c10]/92 px-2 py-1.5 text-center shadow-lg"
+                  >
+                    <p className="text-[9px] font-semibold leading-tight text-[#f6efe2]">
+                      The 40-Day Breakthrough Audio Sanctuary
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#f0c14b]">${featured.usd}</p>
+                    <span className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-[#f0c14b] px-2 py-1 text-[9px] font-bold tracking-wide text-[#1a1208]">
+                      CHOOSE THIS PATH
+                    </span>
+                  </a>
+                </>
+              ) : null
+            }
+          />
+        </div>
 
         {!revealed && (
-          <p className="mt-6 text-center text-sm font-semibold text-[#3b4a68]">
+          <p className="mt-3 text-center text-sm text-[#d9cbb3]">
             Keep watching — your 3 private paths will appear below in a moment.
           </p>
         )}
 
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#efe4cc]">
+          <p>☁ Delivered instantly by email</p>
+          <p>🔒 100% digital – instant access</p>
+          <p>🔒 Secure checkout</p>
+        </div>
+
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-[#cbb892]">
+          Every collection is delivered immediately by email with organized direct links to your PDFs, journals, and MP3 prayer audios.
+        </p>
+        <p className="mt-2 text-center text-[11px] text-[#e0c98a]">
+          One-time payment · 7-day money-back guarantee · Instant access
+        </p>
+
         {revealed && (
-          <section id="vip-plans" className="mt-10" style={{ animation: "vipReveal 0.6s ease-out" }}>
-            <h2 className="text-center text-3xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
+          <section id="vip-plans" className="mt-6">
+            <h2
+              className="text-center text-[1.85rem] text-[#f3d27a]"
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+            >
               Make Your Choice Now
             </h2>
-            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {VIP_TIER_LIST.map((tier) => (
-                <VipPlanCard key={tier.key} tier={tier} href={checkoutHref(tier.key)} onCheckout={onCheckout} />
-              ))}
+            <div className="mt-5 space-y-6">
+              {VIP_TIER_LIST.map((tier) => {
+                const copy = OFFER_COPY[tier.key];
+                const href = checkoutHref(tier.key);
+                return (
+                  <article
+                    key={tier.key}
+                    className={`relative rounded-2xl bg-[#0d1524] px-4 pb-4 pt-5 ${
+                      copy.featured
+                        ? "border-2 border-[#f0c14b] shadow-[0_0_22px_rgba(240,193,75,0.38)]"
+                        : "border border-[#c9a24a]/55"
+                    }`}
+                  >
+                    {copy.badge ? (
+                      <span className="absolute -top-3 left-4 rounded-full bg-[#f0c14b] px-3 py-1 text-[10px] font-bold tracking-wide text-[#1a1208]">
+                        {copy.badge}
+                      </span>
+                    ) : null}
+                    <img
+                      src={copy.image}
+                      alt={copy.heading}
+                      width={640}
+                      height={640}
+                      className="mx-auto mt-1 aspect-square w-[58%] rounded-lg border border-[#c9a24a] object-cover"
+                    />
+                    <h3
+                      className="mt-3 text-[1.15rem] leading-snug text-white"
+                      style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                    >
+                      {copy.heading}
+                    </h3>
+                    <p className="mt-1">
+                      <span className="text-xl font-bold text-[#f0c14b]">${tier.usd}</span>
+                      <span className="text-[11px] text-[#d9cbb3]"> · one-time payment</span>
+                    </p>
+                    <ul className="mt-3 space-y-2 text-[12px] leading-snug text-[#e7dcc8]">
+                      {copy.features.map((item) => (
+                        <li key={item} className="flex gap-2">
+                          <span className="mt-0.5 text-[#3dcc6e]" aria-hidden="true">
+                            ✓
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-[12px] font-semibold text-[#f0c14b]">🎁 {copy.bonusesTitle}</p>
+                    <ul className="mt-1.5 space-y-1 text-[11px] leading-snug text-[#d5c7ae]">
+                      {copy.bonuses.map((item) => (
+                        <li key={item} className="flex gap-2 pl-1">
+                          <span aria-hidden="true">·</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={href}
+                      onClick={(event) => onCheckout(tier, event)}
+                      data-checkout-url={href}
+                      className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#f6d56a] to-[#e0b03a] px-4 py-3 text-sm font-bold text-[#1a1208]"
+                    >
+                      This is the path I choose — ${tier.usd}
+                    </a>
+                    <p className="mt-2 text-center text-[10px] text-[#b9a888]">
+                      One-time payment · 7-day money-back guarantee
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
 
-        <section className="mx-auto mt-12 max-w-3xl rounded-2xl border border-[#b88812]/40 bg-white p-6 text-center shadow-[0_10px_30px_rgba(13,23,48,0.08)]">
-          <h2 className="text-2xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>30-Day Peace-of-Mind Guarantee</h2>
-          <p className="mt-3 text-[#3b4a68]">
-            If a collection is not right for you, write to support within 30 days and we will refund your payment. Every PDF is delivered by email after Mundpay confirms the order.
+        <footer className="mt-8 text-center text-[11px] text-[#d7c49a]">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <a href="/faith-app">Members Area</a>
+            <span aria-hidden="true">·</span>
+            <a href="/terms">Terms of Use</a>
+            <span aria-hidden="true">·</span>
+            <a href="/privacy">Privacy Policy</a>
+            <span aria-hidden="true">·</span>
+            <a href="/refund">Refund Policy</a>
+            <span aria-hidden="true">·</span>
+            <a href="/support">Support</a>
           </p>
-          <p className="mt-4 text-sm font-semibold text-[#b88812]">🔒 Secure checkout · One-time payment · Instant digital delivery</p>
-        </section>
-
-        <p className="mt-8 text-center">
-          <a href="/app" className="text-sm font-semibold text-[#0d1730] underline underline-offset-4 hover:text-[#b88812]">
-            Back to My Faith Sanctuary
-          </a>
-        </p>
+          <p className="mt-3 text-[10px] text-[#b9a888]">
+            © 2026 My Faith Sanctuary. All rights reserved. 30-Day Peace-of-Mind Guarantee
+          </p>
+          <p className="mt-2 text-[10px] text-[#b9a888]">
+            Support:{" "}
+            <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>
+              {SUPPORT_EMAIL}
+            </a>{" "}
+            Digital product delivered by email after purchase.
+          </p>
+          <p className="mx-auto mt-2 max-w-[22rem] text-[9px] leading-relaxed text-[#8d7d62]">
+            Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.
+          </p>
+        </footer>
       </main>
     </div>
-  );
-}
-
-function VipPlanCard({
-  tier,
-  href,
-  onCheckout,
-}: {
-  tier: VipTier;
-  href: string;
-  onCheckout: (tier: VipTier, event: MouseEvent<HTMLAnchorElement>) => void;
-}) {
-  const headingId = `vip-${tier.key}`;
-  const price = <span translate="no" className="notranslate">${tier.usd}</span>;
-  return (
-    <article aria-labelledby={headingId} className={`relative flex flex-col gap-3 rounded-2xl border-[3px] bg-white p-4 shadow-[0_12px_32px_rgba(13,23,48,0.1)] ${tier.featured ? "border-[#b88812]" : "border-[#b88812]/70"}`}>
-      {tier.badge ? (
-        <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#b88812] bg-[#fffaf0] px-4 py-1 text-sm font-bold text-[#b88812] shadow-lg">
-          {tier.badge}
-        </span>
-      ) : null}
-      <a href={href} onClick={(e) => onCheckout(tier, e)} data-checkout-url={href} className="checkout-btn go-to-checkout block w-full cursor-pointer">
-        <img
-          src={tier.img}
-          alt={`${tier.name} $${tier.usd}`}
-          width={420}
-          height={420}
-          className="aspect-square w-full rounded-2xl border-[3px] border-[#b88812] object-cover"
-        />
-      </a>
-      <h3 id={headingId} className="text-2xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>
-        {tier.name} — {price}
-      </h3>
-      <ul className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[#b88812]/40 bg-[#fffaf0] p-4 text-left text-sm">
-        {tier.deliverables.map((line) => (
-          <li key={line} className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-0.5 shrink-0 text-[#b88812]">✓</span>
-            <span className="min-w-0">{line}</span>
-          </li>
-        ))}
-      </ul>
-      <a
-        href={href}
-        onClick={(e) => onCheckout(tier, e)}
-        data-checkout-url={href}
-        className={`checkout-btn go-to-checkout block w-full cursor-pointer rounded-xl px-4 py-4 text-center text-lg font-bold no-underline shadow-lg ${tier.featured ? "bg-[#1f7a3a] text-white" : "bg-[#b88812] text-[#fffaf0]"}`}
-      >
-        This is the path I choose — {price}
-      </a>
-      <p className="text-center text-xs text-[#3b4a68]">One-time charge of {price}. No subscription · 30-day money-back guarantee.</p>
-    </article>
   );
 }
