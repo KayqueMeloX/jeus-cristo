@@ -131,6 +131,8 @@ describe("upsell VSL player matches /offer", () => {
       expect(video).toHaveAttribute("playsinline");
       expect(video).toHaveAttribute("disablepictureinpicture");
       expect(video.getAttribute("controlslist")).toContain("nodownload");
+      expect(video.getAttribute("controlslist")).toContain("nofullscreen");
+      expect(video.getAttribute("controlslist")).toContain("noremoteplayback");
       expect(video.getAttribute("controlslist")).toContain("noplaybackrate");
     },
   );
