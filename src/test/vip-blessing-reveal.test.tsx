@@ -45,8 +45,9 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     expect(screen.getByRole("heading", { name: "The Inner Circle (1-Year VIP Blessing)" })).toBeTruthy();
     expect(screen.getByText("MOST COMPLETE – BEST CHOICE")).toBeTruthy();
     expect(screen.getByText("VIP – INNER CIRCLE")).toBeTruthy();
-    expect(screen.getByText("for $147.")).toBeTruthy();
-    expect(screen.getByText("CHOOSE THIS PATH")).toBeTruthy();
+    expect(screen.queryByText("for $147.")).toBeNull();
+    expect(screen.queryByText("CHOOSE THIS PATH")).toBeNull();
+    expect(screen.queryByText("PRIVATE INVITATION UNLOCKED BELOW")).toBeNull();
     expect(screen.getByText("Make Your Choice Now")).toBeTruthy();
     const images = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(images).toEqual([
