@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { VslPlayer } from "@/components/upsell/VslPlayer";
 import { UPSELL_VALUES } from "@/lib/checkout-links";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
@@ -138,7 +138,7 @@ function currentSearch(): string {
 export function VipBlessingPage() {
   const [revealed, setRevealed] = useState(false);
   const [search, setSearch] = useState("");
-  const featured = VIP_TIER_LIST[0]!;
+  const scrollToPlans = useRef(false);
 
   useEffect(() => {
     const nextSearch = currentSearch();
@@ -149,13 +149,20 @@ export function VipBlessingPage() {
     }
   }, []);
 
-  const unlock = () => {
+  useEffect(() => {
+    if (!revealed || !scrollToPlans.current) return;
+    scrollToPlans.current = false;
+    document.getElementById("vip-plans")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [revealed]);
+
+  const unlock = (fromPitch = false) => {
     persistUnlock();
+    if (fromPitch) scrollToPlans.current = true;
     setRevealed(true);
   };
 
   const onVideoProgress = (seconds: number) => {
-    if (!revealed && seconds >= VIP_REVEAL_SECONDS) unlock();
+    if (!revealed && seconds >= VIP_REVEAL_SECONDS) unlock(true);
   };
 
   const checkoutHref = (key: VipKey) => vipCheckoutHref(key, search);
@@ -248,7 +255,7 @@ export function VipBlessingPage() {
             poster={VIP_VIDEO_POSTER}
             autoPlayMuted={false}
             onProgress={onVideoProgress}
-            onEnded={unlock}
+            onEnded={() => unlock(true)}
             progressPlacement="below"
             className="relative mx-auto aspect-video w-full overflow-hidden rounded-xl border border-[#c9a24a] bg-black shadow-[0_0_24px_rgba(201,162,74,0.28)]"
             startOverlay={
@@ -262,35 +269,6 @@ export function VipBlessingPage() {
                   Tap to Watch Your Private Blessing Message
                 </span>
               </span>
-            }
-            pitchOverlay={
-              revealed ? (
-                <>
-                  <div className="absolute left-1/2 top-2.5 -translate-x-1/2 rounded-full border border-[#c9a24a]/80 bg-black/60 px-3 py-1 text-[8px] font-bold tracking-[0.12em] text-[#f0d78a]">
-                    PRIVATE INVITATION UNLOCKED BELOW
-                  </div>
-                  <p
-                    className="absolute left-1/2 top-[36%] -translate-x-1/2 text-center text-[1.65rem] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                  >
-                    for ${featured.usd}.
-                  </p>
-                  <a
-                    href={checkoutHref(featured.key)}
-                    onClick={(event) => onCheckout(featured, event)}
-                    data-checkout-url={checkoutHref(featured.key)}
-                    className="pointer-events-auto absolute bottom-2.5 left-2.5 w-[48%] max-w-[12.5rem] rounded-lg border border-[#c9a24a] bg-[#2a1c10]/92 px-2 py-1.5 text-center shadow-lg"
-                  >
-                    <p className="text-[9px] font-semibold leading-tight text-[#f6efe2]">
-                      The 40-Day Breakthrough Audio Sanctuary
-                    </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#f0c14b]">${featured.usd}</p>
-                    <span className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-[#f0c14b] px-2 py-1 text-[9px] font-bold tracking-wide text-[#1a1208]">
-                      CHOOSE THIS PATH
-                    </span>
-                  </a>
-                </>
-              ) : null
             }
           />
         </div>
