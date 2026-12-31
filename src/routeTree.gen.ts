@@ -55,7 +55,6 @@ import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/m
 import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
-import { Route as ApiPublicUtmifyResendRouteImport } from './routes/api/public/utmify-resend'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -287,11 +286,6 @@ const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
   path: '/api/public/support',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicUtmifyResendRoute = ApiPublicUtmifyResendRouteImport.update({
-  id: '/api/public/utmify-resend',
-  path: '/api/public/utmify-resend',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -340,7 +334,6 @@ export interface FileRoutesByFullPath {
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
-  '/api/public/utmify-resend': typeof ApiPublicUtmifyResendRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -388,7 +381,6 @@ export interface FileRoutesByTo {
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
-  '/api/public/utmify-resend': typeof ApiPublicUtmifyResendRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -438,7 +430,6 @@ export interface FileRoutesById {
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/support': typeof ApiPublicSupportRoute
-  '/api/public/utmify-resend': typeof ApiPublicUtmifyResendRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -489,7 +480,6 @@ export interface FileRouteTypes {
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
-    | '/api/public/utmify-resend'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -537,7 +527,6 @@ export interface FileRouteTypes {
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
-    | '/api/public/utmify-resend'
   id:
     | '__root__'
     | '/'
@@ -586,7 +575,6 @@ export interface FileRouteTypes {
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
     | '/api/public/support'
-    | '/api/public/utmify-resend'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -627,7 +615,6 @@ export interface RootRouteChildren {
   ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
-  ApiPublicUtmifyResendRoute: typeof ApiPublicUtmifyResendRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -954,13 +941,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/utmify-resend': {
-      id: '/api/public/utmify-resend'
-      path: '/api/public/utmify-resend'
-      fullPath: '/api/public/utmify-resend'
-      preLoaderRoute: typeof ApiPublicUtmifyResendRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1029,7 +1009,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
-  ApiPublicUtmifyResendRoute: ApiPublicUtmifyResendRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
