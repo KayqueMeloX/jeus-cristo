@@ -279,19 +279,6 @@ export function VipBlessingPage() {
           </p>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#efe4cc]">
-          <p>☁ Delivered instantly by email</p>
-          <p>🔒 100% digital – instant access</p>
-          <p>🔒 Secure checkout</p>
-        </div>
-
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-[#cbb892]">
-          Every collection is delivered immediately by email with organized direct links to your PDFs, journals, and MP3 prayer audios.
-        </p>
-        <p className="mt-2 text-center text-[11px] text-[#e0c98a]">
-          One-time payment · 7-day money-back guarantee · Instant access
-        </p>
-
         {revealed && (
           <section id="vip-plans" className="mt-6">
             <h2
@@ -372,32 +359,34 @@ export function VipBlessingPage() {
           </section>
         )}
 
-        <footer className="mt-8 text-center text-[11px] text-[#d7c49a]">
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <a href="/faith-app">Members Area</a>
-            <span aria-hidden="true">·</span>
-            <a href="/terms">Terms of Use</a>
-            <span aria-hidden="true">·</span>
-            <a href="/privacy">Privacy Policy</a>
-            <span aria-hidden="true">·</span>
-            <a href="/refund">Refund Policy</a>
-            <span aria-hidden="true">·</span>
-            <a href="/support">Support</a>
-          </p>
-          <p className="mt-3 text-[10px] text-[#b9a888]">
-            © 2026 My Faith Sanctuary. All rights reserved. 30-Day Peace-of-Mind Guarantee
-          </p>
-          <p className="mt-2 text-[10px] text-[#b9a888]">
-            Support:{" "}
-            <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>
-              {SUPPORT_EMAIL}
-            </a>{" "}
-            Digital product delivered by email after purchase.
-          </p>
-          <p className="mx-auto mt-2 max-w-[22rem] text-[9px] leading-relaxed text-[#8d7d62]">
-            Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.
-          </p>
-        </footer>
+        {revealed && (
+          <footer className="mt-8 text-center text-[11px] text-[#d7c49a]">
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+              <a href="/faith-app">Members Area</a>
+              <span aria-hidden="true">·</span>
+              <a href="/terms">Terms of Use</a>
+              <span aria-hidden="true">·</span>
+              <a href="/privacy">Privacy Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="/refund">Refund Policy</a>
+              <span aria-hidden="true">·</span>
+              <a href="/support">Support</a>
+            </p>
+            <p className="mt-3 text-[10px] text-[#b9a888]">
+              © 2026 My Faith Sanctuary. All rights reserved. 7-Day Money-Back Guarantee
+            </p>
+            <p className="mt-2 text-[10px] text-[#b9a888]">
+              Support:{" "}
+              <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              Digital product delivered by email after purchase.
+            </p>
+            <p className="mx-auto mt-2 max-w-[22rem] text-[9px] leading-relaxed text-[#8d7d62]">
+              Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.
+            </p>
+          </footer>
+        )}
       </main>
     </div>
   );
