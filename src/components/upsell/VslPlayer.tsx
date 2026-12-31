@@ -17,6 +17,10 @@ export interface VslPlayerProps {
   startOverlay?: ReactNode;
   /** Overlay shown while paused after playback has started. */
   pausedOverlay?: ReactNode;
+  /** Persistent overlay on the video, used for pitch-time offer cards. */
+  pitchOverlay?: ReactNode;
+  /** Thin non-seekable progress bar. Default sits inside the video frame. */
+  progressPlacement?: "inside" | "below";
 }
 
 /** Ignore tiny currentTime jitter so normal playback is never treated as a seek. */
@@ -56,6 +60,8 @@ export function VslPlayer({
   className,
   startOverlay,
   pausedOverlay,
+  pitchOverlay,
+  progressPlacement = "inside",
 }: VslPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const watchedTime = useRef(0);
@@ -164,7 +170,24 @@ export function VslPlayer({
     if (SEEK_KEYS.has(e.key)) e.preventDefault();
   };
 
+  const progressBar = (!clickToStart || started) && (
+    <div
+      className={
+        progressPlacement === "below"
+          ? "pointer-events-none mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#3a2a16]"
+          : "pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-background/30"
+      }
+      aria-hidden="true"
+    >
+      <div
+        className={`h-full transition-[width] duration-500 ease-linear ${progressPlacement === "below" ? "bg-[#f0c14b]" : "bg-primary"}`}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+
   return (
+    <div className={progressPlacement === "below" ? "relative mx-auto w-full" : undefined}>
     <div className={`vsl-locked-player ${className ?? DEFAULT_FRAME}`}>
       <video
         ref={ref}
@@ -210,7 +233,7 @@ export function VslPlayer({
           type="button"
           onClick={startWithSound}
           aria-label="Play video"
-          className="absolute inset-0"
+          className="absolute inset-0 z-30"
         >
           {startOverlay ?? (
             <span className="flex h-full w-full items-center justify-center bg-background/40">
@@ -249,7 +272,7 @@ export function VslPlayer({
           type="button"
           onClick={toggle}
           aria-label="Resume video"
-          className="absolute inset-0 flex items-center justify-center bg-background/40"
+          className="absolute inset-0 z-10 flex items-center justify-center bg-background/40"
         >
           {pausedOverlay ?? (
             <span className="rounded-full bg-primary p-5 text-primary-foreground shadow-2xl">
@@ -260,17 +283,10 @@ export function VslPlayer({
           )}
         </button>
       )}
-      {(!clickToStart || started) && (
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-background/30"
-          aria-hidden="true"
-        >
-          <div
-            className="h-full bg-primary transition-[width] duration-500 ease-linear"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      )}
+      {pitchOverlay ? <div className="pointer-events-none absolute inset-0 z-40">{pitchOverlay}</div> : null}
+      {progressPlacement === "inside" ? progressBar : null}
+    </div>
+    {progressPlacement === "below" ? progressBar : null}
     </div>
   );
 }
