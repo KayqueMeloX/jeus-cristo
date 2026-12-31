@@ -37,15 +37,15 @@ async function deliverPayment(fields: Record<string, string>, productId: string)
   const files = filesForDsProduct(productId);
   const links = linksForDsProduct(productId, name);
   const amount = paidAmount(fields) ?? 0;
-  const orderId = fields.order_id || "";
+  const orderId = fields["order_id"] || "";
   const eventName = isFrontKitProduct(productId) ? "Purchase" : "UpsellPurchase";
   try {
     await sendMetaConversionEvent({
       eventName,
-      eventId: orderId || undefined,
+      ...(orderId ? { eventId: orderId } : {}),
       eventSourceUrl: `${SITE}/order-complete`,
       userData: { email, externalId: email, ...(name !== "there" ? { name } : {}) },
-      customData: { value: amount, currency: fields.currency || "USD" },
+      customData: { value: amount, currency: fields["currency"] || "USD" },
     });
   } catch (error) {
     console.error("[ds24] meta error", error instanceof Error ? error.message : "Unknown failure");
@@ -60,7 +60,7 @@ async function deliverPayment(fields: Record<string, string>, productId: string)
         name,
         amount,
         prayerCount: 0,
-        productName: fields.product_name || `Digistore24 ${productId}`,
+        productName: fields["product_name"] || `Digistore24 ${productId}`,
         platform: "Digistore24",
         approvedAt: new Date(),
         tracking: trackingFromIpn(fields),
@@ -114,17 +114,17 @@ export async function handleDs24Ipn(request: Request): Promise<Response> {
     return new Response("Bad form", { status: 400 });
   }
   const expected = await ds24Signature(passphrase, fields);
-  if (!signaturesMatch(expected, (fields.sha_sign ?? "").toUpperCase())) {
+  if (!signaturesMatch(expected, (fields["sha_sign"] ?? "").toUpperCase())) {
     return new Response("Invalid signature", { status: 403 });
   }
-  const event = (fields.event ?? "").trim();
+  const event = (fields["event"] ?? "").trim();
   if (event === "connection_test") return OK();
-  const orderId = (fields.order_id ?? "").trim();
+  const orderId = (fields["order_id"] ?? "").trim();
   if (!orderId) return OK();
   const email = buyerEmail(fields);
   const name = buyerName(fields);
   const amount = paidAmount(fields);
-  const currency = (fields.currency ?? "").trim() || null;
+  const currency = (fields["currency"] ?? "").trim() || null;
   for (const productId of productIds(fields)) {
     let fresh = false;
     try {

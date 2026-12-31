@@ -40,7 +40,7 @@ function mountLogin(): void {
 
 afterEach(() => {
   document.body.innerHTML = "";
-  delete (document.body as HTMLElement & { innerText?: string }).innerText;
+  delete (document.body as unknown as { innerText?: string }).innerText;
   document.head.querySelector("#mfs-vip-blessing-cta-style")?.remove();
   document.head.querySelector("#mfs-app-theme-fonts")?.remove();
   delete (window as Window & { __mfsVipCtaStarted?: boolean }).__mfsVipCtaStarted;

@@ -6,7 +6,7 @@ export type CheckoutProvider = "digistore24" | "mundpay";
 
 export const CHECKOUT_PROVIDER: CheckoutProvider = "mundpay";
 
-export const MONEY_BACK_DAYS = CHECKOUT_PROVIDER === "digistore24" ? 60 : 30;
+export const MONEY_BACK_DAYS = isDigistoreCheckout() ? 60 : 30;
 
 /** Exact sentence Digistore24 asked to show where the buyer is told who bills them. */
 export const DS24_BILLING_SENTENCE =

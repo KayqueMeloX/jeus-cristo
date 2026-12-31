@@ -41,7 +41,7 @@ export function productIds(fields: Record<string, string>): string[] {
     const id = (value ?? "").trim();
     if (id && !ids.includes(id)) ids.push(id);
   };
-  push(fields.product_id);
+  push(fields["product_id"]);
   for (const key of Object.keys(fields).sort()) {
     if (/^product_id_\d+$/.test(key)) push(fields[key]);
   }
@@ -49,17 +49,17 @@ export function productIds(fields: Record<string, string>): string[] {
 }
 
 export function buyerEmail(fields: Record<string, string>): string {
-  return (fields.buyer_email || fields.email || "").trim();
+  return (fields["buyer_email"] || fields["email"] || "").trim();
 }
 
 export function buyerName(fields: Record<string, string>): string {
-  const joined = [fields.buyer_first_name, fields.buyer_last_name].map((part) => (part ?? "").trim()).filter(Boolean).join(" ");
-  return joined || (fields.address_first_name ?? "").trim();
+  const joined = [fields["buyer_first_name"], fields["buyer_last_name"]].map((part) => (part ?? "").trim()).filter(Boolean).join(" ");
+  return joined || (fields["address_first_name"] ?? "").trim();
 }
 
 /** Gross amount the buyer paid, when Digistore24 sends it. */
 export function paidAmount(fields: Record<string, string>): number | null {
-  const raw = fields.amount_brutto || fields.amount || fields.transaction_amount || "";
+  const raw = fields["amount_brutto"] || fields["amount"] || fields["transaction_amount"] || "";
   if (!raw) return null;
   const value = Number(raw);
   return Number.isFinite(value) ? value : null;
@@ -70,7 +70,7 @@ const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "ut
 /** UTMs we placed in the order-form `custom` value, plus any utm_* Digistore24 echoed as its own field. */
 export function trackingFromIpn(fields: Record<string, string>): Partial<Record<(typeof UTM_KEYS)[number], string>> {
   const out: Partial<Record<(typeof UTM_KEYS)[number], string>> = {};
-  const custom = new URLSearchParams(fields.custom ?? "");
+  const custom = new URLSearchParams(fields["custom"] ?? "");
   for (const key of UTM_KEYS) {
     const value = (fields[key] || custom.get(key) || "").trim();
     if (value) out[key] = value;

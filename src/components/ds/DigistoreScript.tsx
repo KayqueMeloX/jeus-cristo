@@ -27,10 +27,10 @@ export function DigistoreScript({ src, onLoad }: DigistoreScriptProps) {
     const notify = () => {
       if (notified) return;
       notified = true;
-      script!.dataset.dsReady = "1";
+      script!.dataset["dsReady"] = "1";
       onLoadRef.current?.();
     };
-    if (script.dataset.dsReady === "1") {
+    if (script.dataset["dsReady"] === "1") {
       notify();
       return;
     }
@@ -38,7 +38,7 @@ export function DigistoreScript({ src, onLoad }: DigistoreScriptProps) {
     // A server-rendered script can finish before this effect, so the load event is already gone.
     const settled = window.setTimeout(() => {
       const ready = (window as DigistoreWindow).digistoreUpsell;
-      if (script?.dataset.dsReady === "1" || typeof ready === "function") notify();
+      if (script?.dataset["dsReady"] === "1" || typeof ready === "function") notify();
     }, 0);
     return () => {
       window.clearTimeout(settled);

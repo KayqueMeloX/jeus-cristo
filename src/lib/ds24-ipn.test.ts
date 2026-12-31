@@ -24,7 +24,7 @@ vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: vi.fn(asyn
 
 async function post(fields: Record<string, string>, secret = passphrase): Promise<Response> {
   const body = new URLSearchParams(fields);
-  if (!fields.sha_sign) body.set("sha_sign", await ds24Signature(secret, Object.fromEntries(body.entries())));
+  if (!fields["sha_sign"]) body.set("sha_sign", await ds24Signature(secret, Object.fromEntries(body.entries())));
   return handleDs24Ipn(new Request("https://jesuscristoapp.com/api/public/ds24-ipn", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
